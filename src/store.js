@@ -14,11 +14,19 @@ export const store = {
   treinosEditKey: null,
   perfilOpen: false,
   perfilEditingName: false,
+  perfilEditData: false, // v10.7: formulário "Meus dados" aberto no Perfil
   dadosBackupOpen: false,
   resetCode: null, // v10.5: código do link "nova senha" do e-mail (?mode=resetPassword&oobCode=…)
   linkPending: null,
   rolePending: null,
-  gestorList: null, // v10.6: conta aluno+gestor esperando escolher como entrar // v10.5: primeiro login por e-mail esperando escolher o perfil do aparelho
+  forgotMode: false,
+  historyView: "mes", // v10.7: Histórico "Por mês" | "Todos"
+  historyAllLimit: 30, // v10.7: tela "Recuperar senha"
+  gestorList: null,
+  gestorFilter: "todos",
+  gestorQuery: "",
+  gestorOpen: null,
+  gestorAddOpen: false, // v10.6: conta aluno+gestor esperando escolher como entrar // v10.5: primeiro login por e-mail esperando escolher o perfil do aparelho
   authInfo: "",
   ajustesSection: null, // v10.4: subtela aberta em Ajustes ("conta" | "treino" | "aparencia" | "sobre")
   data: {

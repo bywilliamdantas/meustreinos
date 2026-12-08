@@ -171,6 +171,11 @@ export function migrateSettings(s) {
     s.settings.backupSnoozedUntil = null;
   if (s.settings.avatarUrl === undefined) s.settings.avatarUrl = null;
   if (s.settings.displayName === undefined) s.settings.displayName = "";
+  /* v10.7: "Meus dados" no Perfil (opcionais) */
+  const h = Number(s.settings.heightCm);
+  s.settings.heightCm = Number.isFinite(h) && h >= 80 && h <= 250 ? Math.round(h) : null;
+  const by = Number(s.settings.birthYear);
+  s.settings.birthYear = Number.isInteger(by) && by >= 1900 && by <= new Date().getFullYear() ? by : null;
 }
 
 export function migrateActiveSession(s) {

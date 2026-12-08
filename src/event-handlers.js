@@ -183,6 +183,54 @@ export function attachHandlers() {
         }
       );
     });
+  /* Ajustes (v10.7): compartilhar e sair */
+  const shareAppBtn = $("shareAppBtn");
+  if (shareAppBtn)
+    shareAppBtn.addEventListener("click", async () => {
+      const url = appUrl();
+      try {
+        if (navigator.share) return await navigator.share({ title: "Meus Treinos", text: "Organize seus treinos com o Meus Treinos", url });
+      } catch (ex) {
+        if (ex && ex.name === "AbortError") return;
+      }
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast("Link copiado");
+      } catch (ex) {
+        showToast(url);
+      }
+    });
+  const ajustesLogoutBtn = $("ajustesLogoutBtn");
+  if (ajustesLogoutBtn)
+    ajustesLogoutBtn.addEventListener("click", () =>
+      openConfirm("Sair da conta? Seus treinos continuam salvos neste aparelho.", () => doLogout(), { yesLabel: "Sair", noLabel: "Cancelar" })
+    );
+  /* Histórico (v10.7): "Por mês" / "Todos" e "Mostrar mais" */
+  document.querySelectorAll("[data-hview]").forEach((b) =>
+    b.addEventListener("click", () => {
+      haptic(6);
+      store.historyView = b.dataset.hview;
+      store.historyAllLimit = 30;
+      render();
+    })
+  );
+  const histMoreBtn = $("histMoreBtn");
+  if (histMoreBtn)
+    histMoreBtn.addEventListener("click", () => {
+      store.historyAllLimit = (store.historyAllLimit || 30) + 30;
+      render();
+    });
+  /* Início (v10.7): atalhos e "Ver meu progresso" */
+  document.querySelectorAll(".shortcut[data-goto]").forEach((b) =>
+    b.addEventListener("click", () => {
+      haptic(6);
+      goTab(b.dataset.goto);
+    })
+  );
+  const goProgressBtn = $("goProgressBtn");
+  if (goProgressBtn) goProgressBtn.addEventListener("click", () => goTab("progresso"));
+  const shortcutWeightBtn = $("shortcutWeightBtn");
+  if (shortcutWeightBtn) shortcutWeightBtn.addEventListener("click", () => openBodySheet());
   const greetBellBtn = $("greetBellBtn");
   if (greetBellBtn)
     greetBellBtn.addEventListener("click", () => {
@@ -272,6 +320,39 @@ export function attachHandlers() {
         ev.preventDefault();
         $("perfilEditBtn")?.click();
       }
+    });
+  }
+  const perfilDadosBtn = $("perfilDadosBtn");
+  if (perfilDadosBtn)
+    perfilDadosBtn.addEventListener("click", () => {
+      store.perfilEditData = !store.perfilEditData;
+      render();
+      if (store.perfilEditData) $("mdNome")?.focus();
+    });
+  const perfilMetasBtn = $("perfilMetasBtn");
+  if (perfilMetasBtn) perfilMetasBtn.addEventListener("click", () => goTab("ajustes", { ajustesSection: "treino" }));
+  const meusDadosForm = $("meusDadosForm");
+  if (meusDadosForm) {
+    $("mdCancel").addEventListener("click", () => {
+      store.perfilEditData = false;
+      render();
+    });
+    meusDadosForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nome = $("mdNome").value.trim();
+      const alt = $("mdAltura").value.trim();
+      const ano = $("mdAno").value.trim();
+      const h = alt ? parseInt(alt, 10) : null;
+      const y = ano ? parseInt(ano, 10) : null;
+      if (h !== null && !(h >= 80 && h <= 250)) return ($("mdError").textContent = "Altura em centímetros, entre 80 e 250.");
+      if (y !== null && !(y >= 1900 && y <= new Date().getFullYear())) return ($("mdError").textContent = "Ano de nascimento inválido.");
+      store.data.settings.displayName = nome;
+      store.data.settings.heightCm = h;
+      store.data.settings.birthYear = y;
+      store.perfilEditData = false;
+      render();
+      await persist({ flush: true });
+      showToast("Dados salvos");
     });
   }
   const perfilAjustesBtn = $("perfilAjustesBtn");

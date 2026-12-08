@@ -4,7 +4,7 @@ import { THEME_KEY } from "./data/constants.js";
    Tem de ser igual ao --bg do tema em src/styles/tokens.css — e o claro também
    o escuro (tema padrão do app desde a v10.3) é o valor estático do index.html.
    tests/tokens.test.mjs confere os três. */
-export const THEME_COLOR = { light: "#f2f3f5", dark: "#0b0c0e" };
+export const THEME_COLOR = { light: "#f2f3f5", dark: "#090b0a" };
 
 export function getThemePref() {
   try {
