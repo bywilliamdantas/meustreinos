@@ -1,0 +1,105 @@
+/* ---------- seções ---------- */
+.section-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-label);
+  text-transform: uppercase;
+  margin: 0 4px var(--s3);
+}
+.section-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 4px var(--s3);
+}
+.section-title-row.spaced {
+  margin-top: 24px;
+}
+.toggle-visibility-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  min-height: 32px;
+  padding: 4px 2px 4px 10px;
+  border-radius: var(--r-sm);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  -webkit-appearance: none;
+  transition: background 0.15s ease;
+}
+.toggle-visibility-btn:active {
+  background: var(--surface-2);
+}
+
+.workout-card {
+  padding: var(--s4);
+}
+.workout-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  margin-bottom: var(--s3);
+}
+.workout-chip {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--r-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--on-tone);
+  flex-shrink: 0;
+  background: var(--tone);
+}
+.workout-title-input {
+  flex: 1;
+  background: none;
+  border: none;
+  border-bottom: 1.5px dashed var(--card-border);
+  color: var(--text-primary);
+  font-size: 16px;
+  font-weight: 700;
+  padding: 4px 2px 6px;
+  -webkit-appearance: none;
+  min-width: 0;
+  transition: border-color 0.15s ease;
+}
+.workout-title-input:focus {
+  outline: none;
+  border-bottom: 1.5px solid var(--accent);
+}
+.edit-pencil {
+  color: var(--text-muted);
+  flex-shrink: 0;
+  margin-left: -4px;
+  display: flex;
+}
+.reorder-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.reorder-btn {
+  background: var(--surface-3);
+  border: 14px solid transparent;
+  border-inline-width: 12px;
+  background-clip: padding-box;
+  color: var(--text-muted);
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: 19px; /* pílula pintada de 20×16 com cantos de ~5px */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-appearance: none;
+}
+.reorder-btn:disabled {
+  opacity: 0.25;
+}

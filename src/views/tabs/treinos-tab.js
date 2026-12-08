@@ -1,0 +1,186 @@
+import { ICONS } from "../../data/icons.js";
+import { exThumbHtml } from "../../exercises/exercise-visuals.js";
+import { exerciseHistory, groupOptionsHtml, isCustomExerciseName } from "../../exercises/exercises.js";
+import { store } from "../../store.js";
+import { colorFor, toneVars } from "../../ui/helpers.js";
+import { escapeAttr, escapeHtml } from "../../utils/dom.js";
+import { todayKey } from "../../utils/format.js";
+import { isCardio } from "../../utils/numbers.js";
+import { sessionsFor } from "../../workouts/sessions.js";
+import { categoryForWorkout, estimateWorkoutMs, nextWorkoutLetter } from "../../workouts/workouts.js";
+import { isLinkedNext } from "../overlays/day-overlay.js";
+import { workoutGroups } from "./workout-groups.js";
+
+/* Aba Treinos (lista e edição) — separado de render.js na v10.4 (antes, render() montava TODAS as abas a cada toque). */
+export function renderTreinosTab() {
+  const next = nextWorkoutLetter();
+  const a = store.data.activeSession;
+  const hasActive = a.state === "running" || a.state === "paused";
+  const todayArr = sessionsFor(todayKey());
+  /* -------- workout edit card -------- */
+  function renderWorkoutEditCard(key) {
+    const w = store.data.workouts[key];
+    if (!w) return "";
+    const color = colorFor(key, store.data.order);
+    return `<div class="card workout-card" data-letter="${escapeAttr(key)}">
+      <div class="workout-head">
+        <div class="workout-chip" style="${toneVars(color)}">${w.isRest ? ICONS.moonSmall : key}</div>
+        <input class="workout-title-input" data-role="wname" data-letter="${escapeAttr(key)}" value="${escapeAttr(w.name)}" placeholder="${w.isRest ? "Nome do descanso" : "Nome do treino"}" aria-label="Nome de ${w.isRest ? "descanso" : "treino " + escapeAttr(key)}">
+        <span class="edit-pencil">${ICONS.pencil}</span>
+        ${w.isRest ? "" : `<button class="icon-btn" data-role="dupworkout" data-letter="${escapeAttr(key)}" aria-label="duplicar treino ${escapeAttr(key)}">${ICONS.copy}</button>`}
+        ${store.data.order.length > 1 ? `<button class="icon-btn" data-role="delworkout" data-letter="${escapeAttr(key)}" aria-label="remover ${w.isRest ? "descanso" : "treino " + escapeAttr(key)}">${ICONS.close}</button>` : ""}
+      </div>
+      ${
+        w.isRest
+          ? `<div class="rest-note">Dia de descanso — sem exercícios para registrar.</div>`
+          : `
+      ${
+        w.exercises.length > 0
+          ? w.exercises
+              .map((ex, exIdx) => {
+                const cardio = isCardio(ex);
+                const hasHist = exerciseHistory(ex.id).length > 0;
+                return `
+        <div class="exercise-row${isLinkedNext(w, exIdx) || (exIdx > 0 && isLinkedNext(w, exIdx - 1)) ? " linked" : ""}" data-exid="${escapeAttr(ex.id)}">
+          <div class="ex-row-top">
+            <button type="button" class="ex-name-input ex-name-btn" data-role="openexname" data-letter="${escapeAttr(key)}" data-exid="${escapeAttr(ex.id)}" aria-label="Escolher nome do exercício">
+              ${exThumbHtml(ex, "sm")}
+              <span class="ex-name-text ${ex.name ? "" : "placeholder"}">${ex.name ? escapeHtml(ex.name) : cardio ? "Escolher exercício (Esteira, Bike...)" : "Escolher exercício"}</span>
+              ${ICONS.pencil}
+            </button>
+            <button class="progress-btn" data-role="viewprogress" data-exid="${escapeAttr(ex.id)}" data-name="${escapeAttr(ex.name || "Exercício")}" ${hasHist ? "" : "disabled"} aria-label="Ver progresso">${ICONS.chart}</button>
+            <button class="ex-del" data-role="delex" data-letter="${escapeAttr(key)}" data-exid="${escapeAttr(ex.id)}" aria-label="remover exercício">${ICONS.close}</button>
+          </div>
+          <details class="ex-more" data-exid="${escapeAttr(ex.id)}"${store.exMoreOpen && store.exMoreOpen.has(ex.id) ? " open" : ""}>
+          <summary class="ex-more-summary"><span>Mais opções</span><span class="ex-more-tags">${cardio ? "Cardio" : "Força"}${ex.ss ? " · Superset" : ""}${ex.link ? " · Link" : ""}</span></summary>
+          <div class="ex-type-toggle">
+            <button class="ex-type-btn ${cardio ? "" : "active"}" data-role="extype" data-letter="${escapeAttr(key)}" data-exid="${escapeAttr(ex.id)}" data-type="strength">${ICONS.dumbbell} Força</button>
+            <button class="ex-type-btn ${cardio ? "active" : ""}" data-role="extype" data-letter="${escapeAttr(key)}" data-exid="${escapeAttr(ex.id)}" data-type="cardio">${ICONS.cardio} Cardio</button>
+          </div>
+          ${
+            !cardio && isCustomExerciseName(ex.name)
+              ? `<label class="ex-picker-group-select">
+            <span>Grupo muscular</span>
+            <select data-role="exgroup" data-letter="${escapeAttr(key)}" data-exid="${escapeAttr(ex.id)}" aria-label="Grupo muscular de ${escapeAttr(ex.name)}">
+              ${groupOptionsHtml(ex.group)}
+            </select>
+          </label>`
+              : ""
+          }
+          <div class="ex-tools">
+            <button class="tool-btn icon" data-role="exmove" data-dir="-1" data-letter="${escapeAttr(key)}" data-exid="${escapeAttr(ex.id)}" ${exIdx === 0 ? "disabled" : ""} aria-label="mover exercício para cima">${ICONS.up}</button>
+            <button class="tool-btn icon" data-role="exmove" data-dir="1" data-letter="${escapeAttr(key)}" data-exid="${escapeAttr(ex.id)}" ${exIdx === w.exercises.length - 1 ? "disabled" : ""} aria-label="mover exercício para baixo">${ICONS.down}</button>
+            ${exIdx < w.exercises.length - 1 ? `<button class="tool-btn ${ex.ss ? "active" : ""}" data-role="exss" data-letter="${escapeAttr(key)}" data-exid="${escapeAttr(ex.id)}" aria-pressed="${!!ex.ss}">Superset com o próximo</button>` : ""}
+            <button class="tool-btn ${ex.link ? "active" : ""}" data-role="exlink" data-letter="${escapeAttr(key)}" data-exid="${escapeAttr(ex.id)}" aria-label="link de vídeo ou técnica">${ICONS.link} Link</button>
+          </div>
+          </details>
+          ${
+            cardio
+              ? `
+            <div class="ex-row-bottom">
+              <label class="ex-field"><span>Minutos</span><input data-role="exmins" data-letter="${escapeAttr(key)}" data-exid="${escapeAttr(ex.id)}" value="${escapeAttr(ex.mins || "")}" placeholder="30" inputmode="numeric" aria-label="Minutos"></label>
+            </div>
+          `
+              : `
+            <div class="ex-row-bottom">
+              <label class="ex-field"><span>Séries</span><input data-role="exsets" data-letter="${escapeAttr(key)}" data-exid="${escapeAttr(ex.id)}" value="${escapeAttr(ex.sets)}" placeholder="3" inputmode="numeric" aria-label="Séries"></label>
+              <label class="ex-field"><span>Reps</span><input data-role="exreps" data-letter="${escapeAttr(key)}" data-exid="${escapeAttr(ex.id)}" value="${escapeAttr(ex.reps)}" placeholder="12" inputmode="numeric" aria-label="Repetições"></label>
+              <label class="ex-field"><span>Descanso (s)</span><input data-role="exrest" data-letter="${escapeAttr(key)}" data-exid="${escapeAttr(ex.id)}" value="${escapeAttr(ex.rest || "")}" placeholder="90" inputmode="numeric" aria-label="Descanso em segundos"></label>
+            </div>
+          `
+          }
+        </div>`;
+              })
+              .join("")
+          : `<div class="empty-state">
+          <div class="empty-icon">${ICONS.dumbbell}</div>
+          <p class="empty-title">Nenhum exercício ainda</p>
+          <p class="empty-sub">Toque em "Adicionar exercício" para começar a montar este treino.</p>
+        </div>`
+      }
+      <button class="add-exercise-btn" data-role="addex" data-letter="${escapeAttr(key)}">${ICONS.plus} Adicionar exercício</button>
+      `
+      }
+    </div>`;
+  }
+  let workoutsHtml = "";
+  if (store.treinosView === "edit" && store.treinosEditKey && store.data.workouts[store.treinosEditKey]) {
+    workoutsHtml = `<button type="button" class="back-link" id="treinosBackBtn">${ICONS.left} Treinos</button>` + renderWorkoutEditCard(store.treinosEditKey);
+  } else {
+    store.treinosView = "list";
+    const cats = [];
+    store.data.order.forEach((k) => {
+      const c = categoryForWorkout(store.data.workouts[k]);
+      if (!cats.includes(c)) cats.push(c);
+    });
+    if (!cats.includes(store.treinosFilter)) store.treinosFilter = "all";
+    const filterChipsHtml =
+      cats.length > 1
+        ? `<div class="wf-seg" role="tablist" aria-label="Filtrar treinos">
+      <button type="button" role="tab" aria-selected="${store.treinosFilter === "all"}" class="wf-chip ${store.treinosFilter === "all" ? "active" : ""}" data-role="wfilter" data-cat="all">Todos</button>
+      ${cats.map((c) => `<button type="button" role="tab" aria-selected="${store.treinosFilter === c}" class="wf-chip ${store.treinosFilter === c ? "active" : ""}" data-role="wfilter" data-cat="${escapeAttr(c)}">${escapeHtml(c)}</button>`).join("")}
+    </div>`
+        : "";
+    const lastDoneLetter = todayArr.length ? todayArr[todayArr.length - 1].letter : null;
+    const reordering = !!store.treinosReorder && store.data.order.length > 1;
+    const canStart = !hasActive;
+    const canDelete = store.data.order.length > 1;
+    workoutsHtml = filterChipsHtml;
+    store.data.order.forEach((key, idx) => {
+      const w = store.data.workouts[key];
+      const cat = categoryForWorkout(w);
+      if (store.treinosFilter !== "all" && cat !== store.treinosFilter) return;
+      const color = colorFor(key, store.data.order);
+      const estMs = estimateWorkoutMs(w);
+      const nEx = w.exercises.length;
+      const metaTxt = w.isRest
+        ? "Dia de recuperação no ciclo"
+        : `${nEx} exercício${nEx === 1 ? "" : "s"}${estMs ? ` · ~${Math.round(estMs / 60000)} min` : ""}`;
+      const groups = workoutGroups(w);
+      const tagsHtml = groups.length ? `<span class="wl-tags">${groups.map((g) => `<span class="wl-tag">${escapeHtml(g)}</span>`).join("")}</span>` : "";
+      const doneToday = key === lastDoneLetter;
+      const isNext = !w.isRest && key === next && !doneToday;
+      let sideHtml = "";
+      if (reordering) {
+        sideHtml = `<span class="wl-reorder">
+          <button type="button" class="reorder-btn" data-role="moveup" data-letter="${escapeAttr(key)}" ${idx === 0 ? "disabled" : ""} aria-label="mover para cima">${ICONS.up}</button>
+          <button type="button" class="reorder-btn" data-role="movedown" data-letter="${escapeAttr(key)}" ${idx === store.data.order.length - 1 ? "disabled" : ""} aria-label="mover para baixo">${ICONS.down}</button>
+        </span>`;
+      } else if (doneToday) {
+        sideHtml = `<span class="wl-side"><span class="wl-check">${ICONS.checkSm}</span></span>`;
+      } else if (!w.isRest && canStart && nEx) {
+        sideHtml = `<span class="wl-side">${isNext ? `<span class="wl-next">Próximo</span>` : ""}<button type="button" class="wl-play ${isNext ? "primary" : ""}" data-role="startworkout" data-letter="${escapeAttr(key)}" aria-label="Iniciar ${escapeAttr(w.name || "treino " + key)}">${ICONS.playSm}</button></span>`;
+      } else if (isNext) {
+        sideHtml = `<span class="wl-side"><span class="wl-next">Próximo</span></span>`;
+      }
+      const swipeable = !reordering;
+      workoutsHtml += `<div class="wl-swipe${w.isRest ? " rest" : ""}" data-letter="${escapeAttr(key)}"${swipeable ? ' data-swipe="1"' : ""}>
+        ${
+          swipeable
+            ? `<button type="button" class="wl-swipe-action edit" data-role="swipeedit" data-letter="${escapeAttr(key)}" tabindex="-1" aria-label="Editar ${escapeAttr(w.name || key)}">${ICONS.pencil}<span>Editar</span></button>
+        <button type="button" class="wl-swipe-action delete" data-role="swipedelete" data-letter="${escapeAttr(key)}" tabindex="-1" aria-label="Excluir ${escapeAttr(w.name || key)}"${canDelete ? "" : " disabled"}>${ICONS.trash}<span>Delete</span></button>`
+            : ""
+        }
+        <div class="workout-list-card${reordering ? " reordering" : ""}${w.isRest ? " rest" : ""}" data-role="openworkout" data-letter="${escapeAttr(key)}" role="button" tabindex="0">
+          <span class="wl-letter" style="${toneVars(color)}">${w.isRest ? ICONS.moon : escapeHtml(key)}</span>
+          <span class="wl-info">
+            <span class="wl-name">${escapeHtml(w.name)}</span>
+            <span class="wl-meta">${metaTxt}</span>
+            ${tagsHtml}
+          </span>
+          ${sideHtml}
+        </div>
+      </div>`;
+    });
+    const cycleTxt = store.data.order.map((k) => (store.data.workouts[k]?.isRest ? "Descanso" : escapeHtml(k))).join(" → ");
+    workoutsHtml += `<div class="wl-footer">
+      <span class="wl-cycle">Ciclo: ${cycleTxt}</span>
+      ${store.data.order.length > 1 ? `<button type="button" class="wl-toolbar-btn${reordering ? " active" : ""}" id="reorderToggleBtn" aria-pressed="${reordering}">${reordering ? "Concluir" : "Reordenar"}</button>` : ""}
+    </div>
+    <p class="wl-swipe-hint">Arraste um treino para a direita para editar ou para a esquerda para excluir.</p>
+    <div class="row-2">
+      <button class="add-workout-btn" id="addRestBtn">${ICONS.moonSmall} Adicionar descanso</button>
+    </div>`;
+  }
+  return workoutsHtml;
+}

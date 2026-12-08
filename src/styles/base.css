@@ -1,0 +1,127 @@
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  min-height: 100vh;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", system-ui, sans-serif;
+  color: var(--text-primary);
+  display: flex;
+  justify-content: center;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0;
+  -webkit-font-smoothing: antialiased;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+  position: relative;
+}
+
+.screen {
+  position: relative;
+  width: 100%;
+  max-width: 430px;
+  padding: var(--s4) var(--s4) var(--s7);
+}
+
+svg {
+  display: block;
+}
+button {
+  font-family: inherit;
+}
+input {
+  font-family: inherit;
+}
+input,
+.stat-num,
+.sheet-input,
+.ex-field input,
+.step-value {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+.sync-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+  padding: 0 6px var(--s3);
+  min-height: 16px;
+}
+.sync-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  flex-shrink: 0;
+}
+.sync-dot.ok {
+  background: var(--ok);
+}
+.sync-dot.err {
+  background: var(--danger);
+}
+.sync-dot.busy {
+  background: var(--gold);
+}
+.sync-row.hidden {
+  visibility: hidden;
+}
+.sync-retry {
+  color: var(--danger-text);
+  text-decoration: underline;
+  background: none;
+  border: none;
+  font-size: 12px;
+  padding: 0;
+  margin-left: 4px;
+  -webkit-appearance: none;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--card-border);
+  margin-bottom: var(--s4);
+}
+.card.flat {
+  box-shadow: none;
+  background: var(--surface-3);
+  border-color: transparent;
+}
+
+.banners {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  margin-bottom: var(--s4);
+}
+.banner {
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  color: var(--danger-text);
+  font-size: 12px;
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.banner button {
+  background: none;
+  border: none;
+  font-size: 12px;
+  -webkit-appearance: none;
+  flex-shrink: 0;
+}
+.banner.info {
+  background: var(--info-bg);
+  border-color: var(--info-border);
+  color: var(--info);
+}

@@ -1,0 +1,49 @@
+.tab-panel {
+  animation: tabFadeIn 0.18s ease;
+}
+@keyframes tabFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.spaced-title {
+  margin-top: 24px;
+}
+.tabbar {
+  display: flex;
+}
+.tab-btn {
+  display: flex;
+  background: none;
+  color: var(--text-muted);
+}
+.tab-btn-icon {
+  display: flex;
+  transition:
+    background 0.18s var(--ease),
+    color 0.18s var(--ease);
+}
+
+/* Movimento reduzido: TODA animação/transição do app (inclusive as de ::before/::after e as futuras)
+     termina na hora, sem rolagem suave; o confete nem aparece (e confetti.js já nem o cria).
+     O count-up da Home e a vibração também checam isso em JS (utils/dom.js → prefersReducedMotion). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+  .confetti {
+    display: none;
+  }
+}

@@ -1,0 +1,208 @@
+/* ============================================================
+   tokens.css — ÚNICA fonte de cores, raios, sombras e espaçamentos.
+
+   - `:root` traz o tema claro e tudo o que não muda entre temas.
+   - O tema escuro só redeclara o que muda e aparece em dois seletores
+     com o MESMO conteúdo: um para o modo "auto" (preferência do sistema)
+     e outro para o modo forçado (`data-theme="dark"`). Ao editar um,
+     edite o outro — `npm test` (tests/tokens.test.mjs) confere.
+   - `--bg` de cada tema também é a cor da barra do navegador
+     (`<meta name="theme-color">`): se mudar aqui, mude em
+     src/theme.js (THEME_COLOR) e em index.html.
+   ============================================================ */
+
+:root {
+  /* ---------- espaçamento ---------- */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --tap: 44px; /* alvo de toque mínimo (iOS HIG / WCAG 2.5.5): botões só com ícone */
+
+  /* ---------- raios (Atlético Pro: cantos firmes, sem exagero) ---------- */
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 16px;
+  --r-xl: 18px;
+  --r-2xl: 20px;
+  --r-card: 16px; /* faixa de estatísticas */
+  --r-ctl: 12px; /* botões e campos de toque */
+  --r-hero: 20px; /* card do treino do dia */
+  --r-float: 20px; /* tab bar e timer de descanso flutuantes */
+  --r-sheet: 24px; /* topo das folhas (sheets) */
+
+  /* ---------- tipografia ---------- */
+  --font-display: "Inter Tight", "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-score: "Inter Tight", "Inter", -apple-system, system-ui, sans-serif; /* números grandes (tabulares) */
+
+  /* ---------- superfícies e texto (tema claro) ---------- */
+  --bg: #f2f3f5;
+  --surface: #ffffff;
+  --surface-2: #ffffff;
+  --surface-3: #e9ebee;
+  --card-border: rgba(11, 12, 14, 0.08);
+  --divider: rgba(11, 12, 14, 0.07);
+
+  --text-primary: #0b0c0e;
+  --text-secondary: #464b53;
+  --text-muted: #5f646c;
+  --text-label: #464b53;
+
+  --dot-off: #e3e5e9;
+  --dot-future: #d5d8dd;
+
+  /* ---------- "tinta": o elemento escuro e dominante de cada tela (hero, login, timer) ---------- */
+  --ink: #111316;
+  --ink-2: #1c1f24;
+  --on-ink-fill: rgba(255, 255, 255, 0.08); /* botões/chips sobre a tinta */
+  --on-ink-fill-strong: rgba(255, 255, 255, 0.12);
+  --on-ink-line: rgba(255, 255, 255, 0.14); /* trilho do anel do timer */
+  --on-ink-text: rgba(255, 255, 255, 0.68); /* texto secundário sobre a tinta */
+  --on-ink-text-soft: rgba(255, 255, 255, 0.6);
+  --hero-badge-bg: rgba(198, 244, 50, 0.14); /* etiqueta do hero ("Próximo treino") */
+  --tabbar-bg: rgba(255, 255, 255, 0.92);
+  --tab-active-bg: transparent; /* aba ativa: sem pílula, só cor + marcador */
+  --tab-active-fg: #0b0c0e;
+
+  /* ---------- estados ---------- */
+  --danger: #ff4d5e;
+  --danger-bg: rgba(255, 77, 94, 0.1);
+  --danger-border: rgba(255, 77, 94, 0.3);
+  --danger-text: #c0142a;
+  --danger-on-ink: #ff8a96; /* texto vermelho sobre a tinta (botão "desfazer" do hero) */
+  --danger-on-ink-soft: #ffb1b8; /* aviso de erro do login (sempre sobre a tinta) */
+
+  --ok: #22c55e;
+  --ok-bg: rgba(34, 197, 94, 0.12);
+  --ok-border: rgba(34, 197, 94, 0.32);
+
+  --info: #38bdf8;
+  --info-bg: rgba(56, 189, 248, 0.1);
+  --info-border: rgba(56, 189, 248, 0.28);
+
+  /* ---------- marca: verde-limão ---------- */
+  --accent: #c6f432;
+  --accent-2: #b8ea1f;
+  --accent-hi: #d4fa5a; /* topo do gradiente do botão principal */
+  --accent-deep: #a6d60f; /* fim do gradiente */
+  --accent-text: #456000; /* TEXTO "limão" no tema claro: oliva escuro (o limão puro não lê sobre branco) */
+  --accent-soft: rgba(166, 214, 15, 0.14);
+  --accent-border: rgba(166, 214, 15, 0.4);
+  --accent-on: #0b0c0e; /* texto/ícone sobre fundo limão */
+  --accent-fill: #86b300; /* PREENCHIMENTO de dado (barras, metas, anel "hoje") sobre superfície clara: o limão puro some no branco */
+  --on-tone: #0b0c0e; /* texto sobre a cor de um treino (paleta clara e viva) */
+
+  --photo-bg: #ffffff; /* fundo das fotos de exercício (as fotos de origem têm fundo branco) */
+  --photo-caption-bg: #f2f3f5; /* legenda sob a foto ampliada */
+  --photo-caption-text: #464b53;
+  --white: #ffffff; /* branco fixo: texto sobre a tinta, miolo do switch */
+  --ink-3: #07080a; /* fim do gradiente do login */
+  --drop: #a78bfa; /* série "drop set" */
+  --drop-bg: rgba(167, 139, 250, 0.15);
+
+  /* categorias de exercício (miniaturas); o -soft é a mesma cor a 12% */
+  --cat-chest: #f97352;
+  --cat-chest-soft: #f973521f;
+  --cat-back: #38bdf8;
+  --cat-back-soft: #38bdf81f;
+  --cat-legs: #a3d90f;
+  --cat-legs-soft: #a3d90f1f;
+  --cat-shoulders: #a78bfa;
+  --cat-shoulders-soft: #a78bfa1f;
+  --cat-arms: #f472b6;
+  --cat-arms-soft: #f472b61f;
+  --cat-core: #fbbf24;
+  --cat-core-soft: #fbbf241f;
+  --cat-cardio: #2dd4bf;
+  --cat-cardio-soft: #2dd4bf1f;
+  --cat-default: #8b9099;
+  --cat-default-soft: #8b90991f;
+
+  --violet: #a78bfa;
+  --violet-soft: rgba(167, 139, 250, 0.12);
+  --violet-border: rgba(167, 139, 250, 0.3);
+  --gold: #fbbf24;
+  --gold-trophy: #fbbf24; /* troféu */
+  --fire: #f97352; /* chama */
+
+  /* ---------- sombras ---------- */
+  --shadow-card: 0 1px 2px rgba(11, 12, 14, 0.04);
+  --shadow-sheet: 0 -20px 60px rgba(0, 0, 0, 0.18);
+  --shadow-accent: 0 8px 20px rgba(166, 214, 15, 0.22);
+  --shadow-hero: 0 14px 34px rgba(11, 12, 14, 0.18);
+  --shadow-float: 0 10px 30px rgba(11, 12, 14, 0.12); /* tab bar */
+  --shadow-float-ink: 0 16px 40px rgba(0, 0, 0, 0.4); /* timer de descanso */
+  --shadow-cta: 0 6px 18px rgba(166, 214, 15, 0.28); /* botão principal do hero */
+
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  color-scheme: light;
+}
+
+/* ---------- tema escuro: modo "auto" (preferência do sistema) ---------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b0c0e;
+    --surface: #15171b;
+    --surface-2: #1a1d22;
+    --surface-3: #22252b;
+    --card-border: rgba(255, 255, 255, 0.07);
+    --divider: rgba(255, 255, 255, 0.06);
+    --text-primary: #f4f5f6;
+    --text-secondary: #b4b9c1;
+    --text-muted: #8e939c;
+    --text-label: #a3a8b0;
+    --dot-off: #23262c;
+    --dot-future: #2e3238;
+    --ink: #15171b;
+    --ink-2: #1f2228;
+    --tabbar-bg: rgba(16, 18, 21, 0.92);
+    --tab-active-fg: #c6f432;
+    --accent-text: #c6f432;
+    --accent-soft: rgba(198, 244, 50, 0.12);
+    --accent-border: rgba(198, 244, 50, 0.32);
+    --accent-fill: #c6f432;
+    --danger-text: #ff7080;
+    --shadow-card: none;
+    --shadow-hero: none;
+    --shadow-float: 0 10px 30px rgba(0, 0, 0, 0.5);
+    --shadow-sheet: 0 -20px 60px rgba(0, 0, 0, 0.6);
+    --shadow-cta: none;
+    --shadow-accent: none;
+    color-scheme: dark;
+  }
+}
+
+/* ---------- tema escuro: modo forçado (mesmo conteúdo do bloco acima) — é o PADRÃO do app ---------- */
+:root[data-theme="dark"] {
+  --bg: #0b0c0e;
+  --surface: #15171b;
+  --surface-2: #1a1d22;
+  --surface-3: #22252b;
+  --card-border: rgba(255, 255, 255, 0.07);
+  --divider: rgba(255, 255, 255, 0.06);
+  --text-primary: #f4f5f6;
+  --text-secondary: #b4b9c1;
+  --text-muted: #8e939c;
+  --text-label: #a3a8b0;
+  --dot-off: #23262c;
+  --dot-future: #2e3238;
+  --ink: #15171b;
+  --ink-2: #1f2228;
+  --tabbar-bg: rgba(16, 18, 21, 0.92);
+  --tab-active-fg: #c6f432;
+  --accent-text: #c6f432;
+  --accent-soft: rgba(198, 244, 50, 0.12);
+  --accent-border: rgba(198, 244, 50, 0.32);
+  --accent-fill: #c6f432;
+  --danger-text: #ff7080;
+  --shadow-card: none;
+  --shadow-hero: none;
+  --shadow-float: 0 10px 30px rgba(0, 0, 0, 0.5);
+  --shadow-sheet: 0 -20px 60px rgba(0, 0, 0, 0.6);
+  --shadow-cta: none;
+  --shadow-accent: none;
+  color-scheme: dark;
+}

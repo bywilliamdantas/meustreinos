@@ -1,0 +1,898 @@
+/* ============================================================
+   v10.css — visual 10.0 (referência: telas Início, Treinos,
+   Histórico, Progresso, Ajustes). Só usa tokens de tokens.css.
+   Carregado depois de design.css para prevalecer.
+   ============================================================ */
+
+/* ---------- tab bar (Atlético Pro): sem pílula; ícone e rótulo na cor ativa + traço em cima ---------- */
+.tab-btn {
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  border: none;
+  gap: 2px;
+  -webkit-appearance: none;
+  position: relative;
+}
+.tab-btn.active {
+  color: var(--tab-active-fg);
+}
+.tab-btn.active .tab-btn-icon {
+  background: var(--tab-active-bg);
+  color: var(--tab-active-fg);
+}
+.tab-btn.active::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 22px;
+  height: 3px;
+  margin-left: -11px;
+  border-radius: 0 0 3px 3px;
+  background: var(--accent);
+}
+.tab-btn-label {
+  font-size: 12px;
+  font-weight: 500;
+}
+.tab-btn.active .tab-btn-label {
+  font-weight: 700;
+}
+
+/* ---------- saudação ---------- */
+.greet-row {
+  justify-content: space-between;
+  align-items: center;
+}
+.greet-date {
+  margin: 0 0 2px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.greet-hello {
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  color: var(--text-primary);
+}
+.greet-hello .accent {
+  color: var(--text-primary);
+}
+.greet-avatar {
+  justify-content: center;
+  background: var(--accent);
+  color: var(--accent-on);
+  border: none;
+}
+.greet-avatar .avatar-fallback {
+  color: var(--accent-on);
+}
+.greet-bell {
+  justify-content: center;
+  background: var(--surface);
+  border: 1px solid var(--card-border);
+}
+
+/* ---------- hero ---------- */
+.hero-card-v2 {
+  color: var(--white);
+  border: 1px solid var(--on-ink-fill);
+  min-height: 0;
+  box-shadow: var(--shadow-hero);
+  background:
+    radial-gradient(70% 60% at 100% 0%, color-mix(in srgb, var(--accent) 16%, transparent) 0%, transparent 70%),
+    linear-gradient(160deg, var(--ink-2), var(--ink));
+}
+.hero-v2-name {
+  font-size: 30px;
+  line-height: 1.08;
+  margin-bottom: 6px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+/* barra do ciclo: um segmento por treino da rotina */
+.hero-cycle {
+  margin: 0 0 18px;
+}
+.hero-cycle-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--on-ink-text-soft);
+  font-variant-numeric: tabular-nums;
+}
+.hero-cycle-bar {
+  display: flex;
+  gap: 4px;
+}
+.hero-cycle-seg {
+  flex: 1;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--on-ink-fill);
+  color: var(--on-ink-text-soft);
+  font-size: 12px;
+  font-weight: 800;
+}
+.hero-cycle-seg.done {
+  background: var(--accent);
+  color: var(--accent-on);
+}
+.hero-cycle-seg.current {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  color: var(--white);
+}
+.hero-v2-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+}
+.hero-v2-badge::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: 1px;
+}
+.hero-v2-est {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--on-ink-fill);
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 600;
+}
+.hero-v2-est svg {
+  width: 14px;
+  height: 14px;
+}
+.hero-v2-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: var(--s3);
+}
+.hero-ex-chip {
+  padding: 6px 11px;
+  border-radius: 10px;
+  background: var(--on-ink-fill);
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 600;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- estatísticas: 3 cards separados ---------- */
+.stats-row-v3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+}
+.stat-card-v3,
+.stat-card-v3 + .stat-card-v3 {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 2px;
+  padding: 14px 14px 14px;
+  background: var(--surface);
+  border: 1px solid var(--card-border);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-card);
+}
+.stat-card-v3 {
+  position: relative;
+}
+.stat-card-v3 .stat-mini {
+  position: absolute;
+  top: 14px;
+  right: 12px;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  background: none;
+  color: var(--text-muted);
+  opacity: 1;
+}
+.stat-card-v3 .stat-mini svg {
+  width: 18px;
+  height: 18px;
+}
+/* meta da semana: barrinha de progresso (card "Esta semana") */
+.week-goal-pill strong {
+  color: var(--text-primary);
+}
+.week-goal-pill.met {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.week-goal-pill.met strong {
+  color: var(--accent-text);
+}
+.stat-meter,
+.week-meter {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  margin-top: 10px;
+  border-radius: 2px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.stat-meter::after,
+.week-meter::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--pct, 0%);
+  border-radius: 2px;
+  background: var(--accent-fill);
+}
+.week-meter {
+  display: block;
+  margin: -2px 0 14px;
+}
+.stat-card-v3 .stat-num,
+.stat-card-v3.streak .stat-num,
+.stat-card-v3.week .stat-num,
+.stat-card-v3.month .stat-num {
+  font-family: var(--font-score);
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1;
+  margin-top: 22px;
+  color: var(--text-primary);
+  letter-spacing: -0.04em;
+}
+.stat-card-v3 .stat-of {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+.stat-card-v3 .stat-label {
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 600;
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--text-muted);
+  text-align: left;
+}
+
+/* ---------- esta semana ---------- */
+.week-dots-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--s3);
+}
+.week-dots-head .section-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-primary);
+  text-transform: none;
+  letter-spacing: -0.01em;
+}
+.week-goal-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+}
+.week-dot-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* ---------- títulos das abas ---------- */
+.tab-title {
+  font-family: var(--font-display);
+  margin: 6px 4px 18px;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.tab-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+.tab-title-row .tab-title {
+  margin-bottom: 0;
+}
+.tab-title-add {
+  width: var(--tap);
+  height: var(--tap);
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--white);
+  cursor: pointer;
+}
+.tab-title-add svg {
+  width: 20px;
+  height: 20px;
+}
+.tab-title-add:active {
+  transform: scale(0.94);
+}
+
+/* ---------- filtro segmentado ---------- */
+.wf-seg {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin: var(--s4) 0;
+  border-radius: 14px;
+  background: var(--surface-3);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.wf-seg::-webkit-scrollbar {
+  display: none;
+}
+.wf-seg .wf-chip {
+  flex: 1 0 auto;
+  min-height: 38px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: none;
+}
+.wf-seg .wf-chip.active {
+  background: var(--surface);
+  color: var(--text-primary);
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(20, 18, 26, 0.08);
+}
+
+/* ---------- lista de treinos com gesto ---------- */
+.wl-swipe {
+  position: relative;
+  margin-bottom: 12px;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  isolation: isolate;
+}
+.wl-swipe-action {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: none;
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.wl-swipe-action svg {
+  width: 20px;
+  height: 20px;
+}
+.wl-swipe-action.edit {
+  left: 0;
+  background: var(--info);
+  padding-right: calc(50% - 92px);
+}
+.wl-swipe-action.delete {
+  right: 0;
+  background: var(--danger);
+  padding-left: calc(50% - 92px);
+}
+.wl-swipe-action:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.wl-swipe[data-state="edit"] .wl-swipe-action.edit,
+.wl-swipe[data-dir="right"].dragging .wl-swipe-action.edit,
+.wl-swipe[data-state="delete"] .wl-swipe-action.delete,
+.wl-swipe[data-dir="left"].dragging .wl-swipe-action.delete {
+  opacity: 1;
+}
+.wl-swipe[data-state="delete"] .wl-swipe-action.delete:disabled {
+  opacity: 0.6;
+}
+
+.wl-swipe .workout-list-card {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--card-border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-card);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 0.28s var(--ease);
+  will-change: transform;
+}
+.wl-swipe.dragging .workout-list-card {
+  transition: none;
+}
+.wl-swipe.rest .workout-list-card {
+  align-items: center;
+  background: transparent;
+  border: 1.5px dashed var(--card-border);
+  box-shadow: none;
+}
+.wl-swipe.rest[data-state="edit"] .workout-list-card,
+.wl-swipe.rest[data-state="delete"] .workout-list-card,
+.wl-swipe.rest.dragging .workout-list-card {
+  background: var(--bg);
+}
+.wl-letter {
+  width: 54px;
+  height: 54px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: var(--tone, var(--accent));
+  color: var(--on-tone);
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 800;
+  margin-top: 4px;
+}
+.wl-swipe.rest .wl-letter {
+  margin-top: 0;
+  background: var(--surface-3);
+  color: var(--text-muted);
+}
+.wl-letter svg {
+  width: 24px;
+  height: 24px;
+}
+.wl-swipe .wl-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.wl-swipe .wl-name {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+.wl-swipe .wl-meta {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+.wl-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.wl-tag {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--surface-3);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+.wl-side {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  align-self: center;
+}
+.wl-next {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+.wl-play {
+  width: var(--tap);
+  height: var(--tap);
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 50%;
+  background: var(--surface-3);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.wl-play.primary {
+  background: var(--accent);
+  color: var(--white);
+  box-shadow: var(--shadow-accent);
+}
+.wl-play svg {
+  width: 18px;
+  height: 18px;
+}
+.wl-play:active {
+  transform: scale(0.94);
+}
+.wl-swipe .wl-check {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+.wl-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  margin: var(--s2) 4px 0;
+}
+.wl-cycle {
+  font-size: 14px;
+  color: var(--text-muted);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wl-footer .wl-toolbar-btn {
+  flex: none;
+  background: none;
+  border: none;
+  padding: 8px 0;
+  color: var(--accent-text);
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: none;
+}
+.wl-swipe-hint {
+  margin: var(--s2) 4px var(--s4);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ---------- histórico: resumo do mês ---------- */
+.hist-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: var(--s4) 0 var(--s3);
+}
+.hist-sum-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  border-radius: var(--r-card);
+  background: var(--surface);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--shadow-card);
+}
+.hist-sum-label {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.hist-sum-num {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wl-swipe .workout-list-card {
+    transition: none;
+  }
+}
+
+/* ---------- esta semana: cada dia é um bloco (dia da semana, número, treino e status) ---------- */
+.week-dots {
+  justify-content: space-between;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.week-dot-col {
+  flex-direction: column;
+  min-width: 0;
+  gap: 6px;
+}
+.week-day {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 54px;
+  padding: 18px 2px 6px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: var(--surface-3);
+  color: var(--text-muted);
+  font: inherit;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+button.week-day {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.week-day-main {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  max-width: 100%;
+}
+.week-day-num {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+}
+.week-day-letter {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  background: var(--tone, var(--accent));
+  color: var(--on-tone);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+}
+.week-day.done {
+  background: color-mix(in srgb, var(--tone, var(--accent)) 12%, var(--surface));
+  border-color: color-mix(in srgb, var(--tone, var(--accent)) 45%, transparent);
+}
+/* número na cor do treino (levemente escurecida para ler bem também em tons claros, como o amarelo) */
+.week-day.done .week-day-num {
+  color: color-mix(in srgb, var(--tone, var(--accent)) 72%, var(--text-primary));
+}
+/* visto duplo branco, no canto superior direito, sobre um selo na cor do treino */
+.week-day.done .week-day-mark {
+  position: absolute;
+  top: -5px;
+  right: -4px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--tone, var(--accent));
+  color: var(--on-tone);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.week-day.done .week-day-mark svg {
+  width: 11px;
+  height: 11px;
+}
+.week-day.rest .week-day-mark {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  color: var(--text-muted);
+}
+.week-day.rest .week-day-mark svg {
+  width: 12px;
+  height: 12px;
+}
+.week-day.today:not(.done) {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--accent-fill);
+  color: var(--accent-text);
+}
+.week-day.today.done {
+  box-shadow: 0 0 0 2px var(--accent-fill);
+}
+.week-day:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (max-width: 340px) {
+  .week-dots {
+    gap: 2px;
+  }
+  .week-day-letter {
+    width: 16px;
+    height: 16px;
+    font-size: 12px;
+  }
+  .week-day-num {
+    font-size: 12px;
+  }
+}
+
+/* ---------- detalhes do treino (somente leitura) ---------- */
+.wd-session + .wd-session {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--divider);
+}
+.wd-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.wd-name {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+.wd-exercises,
+.wd-sets {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.wd-exercises {
+  display: grid;
+  gap: 10px;
+}
+.wd-ex {
+  padding: 12px;
+  border-radius: var(--r-md);
+  background: var(--surface-3);
+  border: 1px solid var(--card-border);
+}
+.wd-ex-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.wd-ex-name {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.wd-set {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+.wd-set-num {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+.wd-set-val {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.wd-set-tag {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.wd-set-pr {
+  color: var(--gold-trophy);
+  display: inline-flex;
+}
+.wd-set-pr svg {
+  width: 14px;
+  height: 14px;
+}
+.wd-ex-extra,
+.wd-note {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.week-day-sheet .sheet-date,
+.week-day-sheet .ssh-date {
+  text-transform: none;
+}
+
+/* ---------- histórico: o calendário do mês usa os mesmos blocos da semana do Início ---------- */
+.cal-grid.cal-grid-week {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.cal-weekdays {
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.cal-weekdays .week-dot-label {
+  text-align: center;
+}
+.week-day.cal-day {
+  aspect-ratio: auto;
+  transition: transform 0.12s var(--ease);
+}
+button.week-day.cal-day:active {
+  transform: scale(0.94);
+}
+.week-day.cal-day.future {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.week-day.cal-day .cal-badge {
+  position: absolute;
+  top: -5px;
+  left: -4px;
+  background: var(--text-primary);
+  color: var(--surface);
+  font-size: 12px;
+  font-weight: 800;
+  padding: 2px 4px;
+  border-radius: 6px;
+  line-height: 1;
+  pointer-events: none;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+@media (max-width: 340px) {
+  .cal-grid.cal-grid-week,
+  .cal-weekdays {
+    gap: 2px;
+  }
+}

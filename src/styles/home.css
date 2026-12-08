@@ -1,0 +1,276 @@
+/* ---------- home: greet + hero + stats ---------- */
+.greet-row {
+  display: flex;
+  margin: 2px 4px 18px;
+  gap: 12px;
+}
+.greet-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.greet-bell {
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  color: var(--text-label);
+  cursor: pointer;
+}
+.greet-avatar {
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: 50%;
+  flex-shrink: 0;
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* Hero: o visual (tinta escura, anéis, sombra) mora em design.css */
+.hero-card-v2 {
+  position: relative;
+  overflow: hidden;
+}
+.hero-v2-top {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 14px;
+}
+.hero-v2-badge {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 5px 10px;
+  border-radius: 20px;
+  border: 1px solid var(--accent-border);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 70%;
+}
+.hero-card-v2 .hero-clock {
+  flex: none;
+}
+.hero-v2-body {
+  position: relative;
+}
+.hero-v2-actions {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.hero-v2-btn {
+  width: 100%;
+  min-width: 0;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  -webkit-appearance: none;
+  border: none;
+  transition:
+    transform 0.12s var(--ease),
+    opacity 0.15s ease;
+}
+.hero-v2-btn:active {
+  transform: scale(0.97);
+}
+.hero-v2-btn svg {
+  display: block;
+}
+.hero-v2-btn.ghost {
+  border: 1px solid var(--card-border);
+}
+.hero-v2-link {
+  position: relative;
+  display: block;
+  width: 100%;
+  text-align: center;
+  background: none;
+  border: none;
+  font-weight: 600;
+  font-family: inherit;
+  padding-top: 12px;
+}
+.hero-v2-secondary-row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.hero-v2-chip {
+  flex: 1;
+  padding: 10px 6px;
+  border-radius: 12px;
+  border: 1px solid var(--card-border);
+  font-weight: 700;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.hero-v2-chip svg {
+  display: block;
+}
+
+/* Stats: 3 cards separados */
+.stats-row-v3 {
+  margin-bottom: var(--s4);
+}
+.stat-card-v3 {
+  text-align: center;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.stat-card-v3 .stat-num {
+  font-weight: 800;
+  line-height: 1;
+}
+.stat-card-v3.week .stat-num {
+  color: var(--accent-text);
+}
+.stat-card-v3.month .stat-num {
+  color: var(--accent-text);
+}
+.stat-card-v3.year .stat-mini {
+  color: var(--fire);
+  opacity: 0.85;
+}
+
+.week-dots-card {
+  margin-top: 0;
+}
+.week-dots-card .section-title {
+  margin: 0 0 10px;
+}
+.week-dot-col {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.last-record-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  -webkit-appearance: none;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.lr-title {
+  display: block;
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.lr-name {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+.lr-arrow {
+  color: var(--text-muted);
+  flex-shrink: 0;
+  display: flex;
+}
+
+.quick-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 0;
+}
+.quick-action-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--card-border);
+  border-radius: var(--r-lg);
+  padding: 16px 12px;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 700;
+  -webkit-appearance: none;
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+}
+.quick-action-btn svg {
+  color: var(--accent-text);
+  flex-shrink: 0;
+}
+
+/* ---------- cards stat inline (dentro do sheet de treino) ---------- */
+.ssh-stats {
+  display: flex;
+  background: var(--surface-3);
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+.ssh-stat {
+  flex: 1;
+  text-align: center;
+  padding: 10px 4px;
+  border-right: 1px solid var(--card-border);
+}
+.ssh-stat:last-child {
+  border-right: none;
+}
+.ssh-stat-num {
+  display: block;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+.ssh-stat-label {
+  display: block;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  font-weight: 600;
+}
+
+/* ---------- dias da semana (week dots) ---------- */
+
+/* ---------- Home: treino sem exercícios ---------- */
+.hero-empty-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 40px;
+  margin-top: 10px;
+  border: 1px dashed currentColor;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: inherit;
+  opacity: 0.85;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
