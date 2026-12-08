@@ -1,6 +1,5 @@
 import { JSDOM } from "jsdom";
 import fs from "fs";
-import crypto from "crypto";
 
 const indexHtml = fs.readFileSync(new URL("../dist/index.html", import.meta.url), "utf8");
 const cleanedHtml = indexHtml.replace(/<script type="module".*?<\/script>/s, "").replace(/<link rel="stylesheet".*?>/s, "");
@@ -30,20 +29,11 @@ navigator.serviceWorker = {
   controller: null
 };
 
-// senha de teste conhecida — recria exatamente o sha256Hex(salt+senha) do próprio app
-const SALT = "abc123";
+// v10.5: login pela conta (Firebase falso, mesmas funções do real)
+const { makeFakeAuth } = await import("./helpers/fake-auth.mjs");
 const PASSWORD = "testpass";
-const hash = crypto
-  .createHash("sha256")
-  .update(SALT + PASSWORD, "utf8")
-  .digest("hex");
-const FAKE_USERS = { users: [{ username: "teste", name: "Usuário Teste", salt: SALT, hash }] };
-
-global.fetch = async (url) => {
-  const u = String(url);
-  if (u.includes("users.json")) return { ok: true, json: async () => FAKE_USERS };
-  return { ok: false, status: 404, json: async () => ({}) };
-};
+window.__MT_FAKE_AUTH__ = makeFakeAuth({ accounts: [{ uid: "u1", email: "teste@exemplo.com", password: PASSWORD }] });
+global.fetch = async () => ({ ok: false, status: 404, json: async () => ({}) });
 
 const errors = [];
 process.on("unhandledRejection", (e) => errors.push("(promise) " + ((e && e.stack) || e)));
@@ -68,7 +58,7 @@ if (!userInput || !passInput || !submitBtn) {
   process.exit(1);
 }
 
-setNativeValue(userInput, "teste");
+setNativeValue(userInput, "teste@exemplo.com");
 setNativeValue(passInput, PASSWORD);
 submitBtn.click();
 

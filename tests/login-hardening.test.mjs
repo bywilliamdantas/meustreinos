@@ -1,133 +1,87 @@
-// Etapa 14: login endurecido (PBKDF2 em users.json, só apelido, gerar-hash fora do build)
-// e lembretes via service worker (registration.showNotification, com toast como reserva).
+// Login endurecido. v10.5: o login é pela conta (Firebase); o users.json público e o gerador
+// de hash saíram. Aqui: nada do login antigo sobra no app/build, vínculo conta ↔ perfil do aparelho,
+// mensagens de erro em português. E lembretes via service worker (showNotification, toast como reserva).
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { JSDOM } from "jsdom";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
-const b64 = (buf) => Buffer.from(buf).toString("base64");
+const exists = (p) => fs.existsSync(path.join(root, p));
 
-const { verifyPassword, tryLogin } = await import("../src/auth/crypto.js");
 const { notifyViaServiceWorker } = await import("../src/notify.js");
 const { store } = await import("../src/store.js");
+const account = await import("../src/auth/account.js");
+const { authErrorMessage, isEmail } = await import("../src/auth/provider.js");
 
-// registro no formato novo, igual ao que tools/gerar-hash.html produz
-function newRecord(password, extra = {}) {
-  const salt = crypto.randomBytes(16);
-  const hash = crypto.pbkdf2Sync(password, salt, 600000, 32, "sha256");
-  return { username: "ana", name: "Ana", alg: "PBKDF2-SHA256", iter: 600000, salt: b64(salt), hash: b64(hash), ...extra };
-}
-// registro no formato antigo (SHA-256 de salt + senha, em hexadecimal)
-function legacyRecord(password) {
-  const salt = "abc123def456";
+const memLs = (init = {}) => {
+  const m = new Map(Object.entries(init));
   return {
-    username: "bia",
-    name: "Bia",
-    salt,
-    hash: crypto
-      .createHash("sha256")
-      .update(salt + password, "utf8")
-      .digest("hex")
+    get length() {
+      return m.size;
+    },
+    key: (i) => [...m.keys()][i] ?? null,
+    getItem: (k) => (m.has(k) ? m.get(k) : null),
+    setItem: (k, v) => m.set(k, String(v)),
+    removeItem: (k) => m.delete(k)
   };
-}
+};
 
-test("formato novo: senha certa confere, errada não", async () => {
-  const u = newRecord("senha-longa-1");
-  assert.equal(await verifyPassword(u, "senha-longa-1"), true);
-  assert.equal(await verifyPassword(u, "senha-longa-2"), false);
+test("login antigo removido: sem users.json, sem gerar-hash, sem crypto.js (repositório e build)", () => {
+  for (const f of ["public/users.json", "public/gerar-hash.html", "tools/gerar-hash.html", "src/auth/crypto.js"]) assert.ok(!exists(f), f);
+  if (exists("dist")) for (const f of ["dist/users.json", "dist/gerar-hash.html"]) assert.ok(!exists(f), f);
+  assert.ok(!/users\.json/.test(read("src/config.js")));
 });
 
-test("formato antigo continua valendo durante a transição", async () => {
-  const u = legacyRecord("velha123");
-  assert.equal(await verifyPassword(u, "velha123"), true);
-  assert.equal(await verifyPassword(u, "velha124"), false);
+test("SDK do Firebase só no pedaço carregado sob demanda (abrir o app não depende dele)", () => {
+  assert.match(read("src/auth/provider.js"), /import\("\.\/firebase-impl\.js"\)/);
+  for (const f of ["src/boot.js", "src/auth/session.js", "src/views/login-view.js", "src/event-handlers.js"]) assert.ok(!/from "firebase\//.test(read(f)), f);
 });
 
-test("registro novo malformado ou com iterações baixas nunca confere", async () => {
-  const ok = newRecord("x-senha-x");
-  assert.equal(await verifyPassword({ ...ok, iter: 1000 }, "x-senha-x"), false);
-  assert.equal(await verifyPassword({ ...ok, iter: "abc" }, "x-senha-x"), false);
-  assert.equal(await verifyPassword({ ...ok, salt: "" }, "x-senha-x"), false);
-  assert.equal(await verifyPassword({ ...ok, salt: "%%%" }, "x-senha-x"), false);
+test("perfis do aparelho: lidos das chaves de dados (formatos antigo e novo)", () => {
+  const ls = memLs({ "gym-data:william": "{}", "gym-data-v2:mariana": "{}", "gym-data-v2": "{}", "gym-session": "{}" });
+  assert.deepEqual(account.localProfiles(ls), ["mariana", "william"]);
 });
 
-test("salt único: dois registros da mesma senha têm salt e hash diferentes", () => {
-  const a = newRecord("mesma-senha"),
-    b = newRecord("mesma-senha");
-  assert.notEqual(a.salt, b.salt);
-  assert.notEqual(a.hash, b.hash);
-  assert.equal(Buffer.from(a.salt, "base64").length, 16);
-  assert.equal(Buffer.from(a.hash, "base64").length, 32);
+test("sugestão de perfil pelo começo do e-mail; nenhuma se não bater", () => {
+  assert.equal(account.suggestProfile("williamadrianodantas@gmail.com", ["mariana", "william"]), "william");
+  assert.equal(account.suggestProfile("Mariana.Souza@x.com", ["mariana", "william"]), "mariana");
+  assert.equal(account.suggestProfile("joao@x.com", ["mariana", "william"]), null);
 });
 
-test("tryLogin aceita os dois formatos e mantém as mensagens existentes", async () => {
-  const users = [newRecord("nova-senha-9"), legacyRecord("velha123")];
-  globalThis.fetch = async () => ({ ok: true, json: async () => ({ users }) });
-  const a = await tryLogin("ANA", "nova-senha-9");
-  assert.deepEqual(a, { ok: true, user: { username: "ana", name: "Ana" } });
-  const b = await tryLogin("bia", "velha123");
-  assert.deepEqual(b, { ok: true, user: { username: "bia", name: "Bia" } });
-  assert.equal((await tryLogin("ana", "errada")).msg, "Usuário ou senha inválidos.");
-  assert.equal((await tryLogin("zeca", "qualquer")).msg, "Usuário ou senha inválidos.");
-  assert.equal((await tryLogin("ana", "")).msg, "Preencha usuário e senha.");
+test("username novo vindo do e-mail: sem acento/símbolos e sem colidir com perfis existentes", () => {
+  assert.equal(account.usernameFromEmail("José.Silva+gym@x.com"), "josesilvagym");
+  assert.equal(account.usernameFromEmail("ana@x.com", ["ana"]), "ana2");
 });
 
-test("public/users.json: só apelido (sem sobrenome) e nenhum campo extra de identificação", () => {
-  const { users } = JSON.parse(read("public/users.json"));
-  assert.ok(users.length > 0);
-  for (const u of users) {
-    assert.ok(u.name, "sem apelido");
-    assert.ok(!/\s/.test(u.name.trim()), `nome completo exposto: ${u.name}`);
-    assert.deepEqual(
-      Object.keys(u).filter((k) => !["username", "name", "salt", "hash", "alg", "iter"].includes(k)),
-      []
-    );
-  }
+test("vínculo conta ↔ perfil gravado no aparelho (para PIN e uso offline)", () => {
+  const ls = memLs();
+  account.rememberAccount("william", "uid-1", "William@X.com", ls);
+  assert.deepEqual(account.accountOf("william", ls), { uid: "uid-1", email: "William@X.com" });
+  assert.equal(account.usernameForEmail("william@x.com", ls), "william");
 });
 
-test("gerar-hash.html fica no repositório (tools/) e fora do build de produção", () => {
-  assert.ok(fs.existsSync(path.join(root, "tools/gerar-hash.html")));
-  assert.ok(!fs.existsSync(path.join(root, "public/gerar-hash.html")));
-  assert.ok(!fs.existsSync(path.join(root, "dist/gerar-hash.html")), "dist/ não pode ter gerar-hash.html");
-  assert.ok(!read("public/sw.js").includes("gerar-hash"), "sw.js não deve pré-cachear gerar-hash.html");
-  assert.ok(!read("dist/sw.js").includes("gerar-hash"));
+test("nome de exibição: o salvo nos dados ou o apelido com inicial maiúscula", () => {
+  const ls = memLs({ "gym-data-v2:ana": JSON.stringify({ settings: { displayName: "Ana Paula" } }) });
+  assert.equal(account.profileDisplayName("ana", ls), "Ana Paula");
+  assert.equal(account.profileDisplayName("beto", ls), "Beto");
 });
 
-test("tools/gerar-hash.html gera o formato novo e o app aceita o resultado", async () => {
-  const dom = new JSDOM(read("tools/gerar-hash.html"), {
-    runScripts: "dangerously",
-    url: "https://exemplo.test/",
-    beforeParse(w) {
-      Object.defineProperty(w, "crypto", { value: crypto.webcrypto });
-      w.TextEncoder = TextEncoder;
-    }
-  });
-  const d = dom.window.document;
-  const gerar = async (username, name, password) => {
-    d.getElementById("username").value = username;
-    d.getElementById("name").value = name;
-    d.getElementById("password").value = password;
-    d.getElementById("genBtn").click();
-    for (let i = 0; i < 100 && !d.getElementById("out").value.includes(username); i++) await new Promise((r) => setTimeout(r, 100));
-    return JSON.parse(d.getElementById("out").value).users;
-  };
-  const u1 = await gerar("carla", "Carla", "uma-senha-boa-1");
-  const u2 = await gerar("dudu", "Dudu", "uma-senha-boa-1");
-  const [c, e] = [u2.find((u) => u.username === "carla"), u2.find((u) => u.username === "dudu")];
-  assert.equal(u1.length, 1);
-  assert.equal(c.alg, "PBKDF2-SHA256");
-  assert.equal(c.iter, 600000);
-  assert.notEqual(c.salt, e.salt, "salt tem de ser único por usuário");
-  assert.notEqual(c.hash, e.hash);
-  assert.ok(!JSON.stringify(u2).includes("uma-senha-boa-1"), "senha nunca vai para o JSON");
-  assert.equal(await verifyPassword(c, "uma-senha-boa-1"), true);
-  assert.equal(await verifyPassword(c, "outra"), false);
-  dom.window.close();
+test("mensagens de erro do Firebase em português (sem revelar se o e-mail existe)", () => {
+  assert.equal(authErrorMessage({ code: "auth/invalid-credential" }), "E-mail ou senha inválidos.");
+  assert.equal(authErrorMessage({ code: "auth/user-not-found" }), "E-mail ou senha inválidos.");
+  assert.match(authErrorMessage({ code: "auth/too-many-requests" }), /Muitas tentativas/);
+  assert.match(authErrorMessage({ code: "auth/expired-action-code" }), /expirou/);
+  assert.match(authErrorMessage({ code: "algo/desconhecido" }), /Não foi possível/);
+  assert.ok(isEmail("a@b.co") && !isEmail("william") && !isEmail("a@b"));
+});
+
+test("configuração do Firebase só com dados públicos (nenhuma chave privada/conta de serviço no app)", () => {
+  const impl = read("src/auth/firebase-impl.js");
+  assert.ok(!/private_key|service_account|client_secret/i.test(impl));
+  assert.match(impl, /projectId: "meus-treinos-e6f58"/);
 });
 
 /* ---------- lembretes ---------- */

@@ -21,8 +21,7 @@ const CORE = [
   "./index.html",
   "./app.js",
   "./app.css",
-  "./manifest.json",
-  "./users.json"
+  "./manifest.json"
 ];
 // Ícones: se algum faltar, não impede a instalação.
 const OPTIONAL = [
@@ -30,13 +29,14 @@ const OPTIONAL = [
   "./icons/icon-512.png",
   "./icons/apple-touch-icon.png",
   "./icons/logo.png",
-  "./assets/inter-latin.woff2"
+  "./assets/inter-latin.woff2",
+  "./assets/inter-tight-latin.woff2"
 ];
 const ASSETS = CORE.concat(OPTIONAL);
 
-// users.json define quem pode entrar: continua "rede primeiro" (com o cache só
-// como reserva offline) para que remover usuário ou trocar senha valha logo.
-const NETWORK_FIRST_FILES = ["users.json"];
+// Arquivos "rede primeiro" (cache só como reserva offline). Vazio desde a v10.5:
+// o users.json saiu — o login agora é pela conta (Firebase).
+const NETWORK_FIRST_FILES = [];
 const NETWORK_TIMEOUT_MS = 4000;
 
 // Lê a versão publicada no app.js (o build grava /*! APP_VERSION="vX.Y.Z" */ no topo).
@@ -237,7 +237,7 @@ async function exerciseImage(request){
   }
 }
 
-/* ---------- users.json: rede primeiro, cache como reserva (offline) ---------- */
+/* ---------- rede primeiro, cache como reserva (offline) — para NETWORK_FIRST_FILES ---------- */
 async function networkFirst(request){
   const cache = await caches.open(CACHE_NAME);
   const key = cacheKey(request);

@@ -2,7 +2,6 @@
 import { spawnSync } from "child_process";
 import { JSDOM } from "jsdom";
 import fs from "fs";
-import crypto from "crypto";
 
 const SCENARIOS = ["midnight", "expired", "expired-active", "idle7", "within", "live-expire", "live-active", "pin"];
 const SCEN = process.argv[2];
@@ -41,19 +40,17 @@ window.scrollTo = () => {};
 Element.prototype.scrollIntoView = () => {};
 navigator.serviceWorker = { register: async () => ({ addEventListener() {}, waiting: null }), addEventListener() {}, controller: null };
 
-const SALT = "abc123",
-  PASSWORD = "testpass";
-const hash = crypto
-  .createHash("sha256")
-  .update(SALT + PASSWORD, "utf8")
-  .digest("hex");
-const USERS = {
-  users: [
-    { username: "a", name: "Ana", salt: SALT, hash },
-    { username: "b", name: "Beto", salt: SALT, hash }
-  ]
-};
-global.fetch = async (url) => (String(url).includes("users.json") ? { ok: true, json: async () => USERS } : { ok: false, status: 404, json: async () => ({}) });
+// v10.5: conta por e-mail (Firebase falso). "a" e "b" são perfis do aparelho; a conta diz qual é de quem.
+const { makeFakeAuth } = await import("./helpers/fake-auth.mjs");
+const PASSWORD = "testpass";
+window.__MT_FAKE_AUTH__ = makeFakeAuth({
+  accounts: [
+    { uid: "ua", email: "a@x.com", password: PASSWORD, profile: { username: "a", name: "Ana" } },
+    { uid: "ub", email: "b@x.com", password: PASSWORD, profile: { username: "b", name: "Beto" } }
+  ],
+  signedIn: "ua"
+});
+global.fetch = async () => ({ ok: false, status: 404, json: async () => ({}) });
 
 const DAY = 86400000;
 const pad = (n) => String(n).padStart(2, "0");
@@ -84,7 +81,7 @@ if (SCEN === "idle7") {
 }
 if (SCEN === "within") seed({ v: 2, lastOpenAt: now - 29 * DAY });
 if (SCEN === "live-expire" || SCEN === "live-active") seed({ v: 2, lastOpenAt: now - 1000 });
-if (SCEN === "pin") seed({ v: 2, lastOpenAt: now - 1000 });
+if (SCEN === "pin") seed({ v: 2, lastOpenAt: now - 1000, uid: "ua", email: "a@x.com" });
 
 const errors = [];
 process.on("unhandledRejection", (e) => errors.push("(promise) " + ((e && e.stack) || e)));
@@ -194,7 +191,7 @@ if (SCEN === "pin") {
   $("#confirmYes").click();
   await wait();
   check("saiu para o login", onLogin());
-  setVal($("#loginUser"), "a");
+  setVal($("#loginUser"), "a@x.com");
   check(
     "usuário com PIN vê o campo de PIN e não a senha",
     !$("#loginPinWrap").classList.contains("hidden") && $("#loginPass").closest("label").classList.contains("hidden")
@@ -203,7 +200,7 @@ if (SCEN === "pin") {
   await wait(1200);
   check(
     "PIN errado: mensagem com tentativas e usuário mantido",
-    /incorreto.*4 tentativa/.test($(".login-error")?.textContent || "") && $("#loginUser").value === "a",
+    /incorreto.*4 tentativa/.test($(".login-error")?.textContent || "") && $("#loginUser").value === "a@x.com",
     $(".login-error")?.textContent
   );
   check("PIN errado: segue na tela de PIN", onLogin() && !$("#loginPinWrap").classList.contains("hidden"));
@@ -223,14 +220,14 @@ if (SCEN === "pin") {
     $("#confirmYes").click();
     await wait();
   }
-  setVal($("#loginUser"), "b");
+  setVal($("#loginUser"), "b@x.com");
   check(
     "outro usuário (sem PIN) continua só com senha",
     $("#loginPinWrap").classList.contains("hidden") && !$("#loginPass").closest("label").classList.contains("hidden")
   );
 
   // bloqueio após 5 erros e recuperação pela senha
-  setVal($("#loginUser"), "a");
+  setVal($("#loginUser"), "a@x.com");
   for (let i = 0; i < 5; i++) {
     setVal($("#loginPin"), "0001");
     await wait(1100);

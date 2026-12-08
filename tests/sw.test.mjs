@@ -135,13 +135,13 @@ function setup() {
 }
 
 const seedCore = (t) => {
-  for (const f of ["", "index.html", "app.js", "app.css", "manifest.json", "users.json"]) {
+  for (const f of ["", "index.html", "app.js", "app.css", "manifest.json"]) {
     t.net.set(BASE + f, { body: "novo:" + f });
   }
 };
 // cache já igual à rede em todos os arquivos essenciais (isola o efeito do que o teste mexer)
 const seedCoreCache = async (t) => {
-  for (const f of ["", "index.html", "app.js", "app.css", "manifest.json", "users.json"]) {
+  for (const f of ["", "index.html", "app.js", "app.css", "manifest.json"]) {
     await t.seedCache("./" + f, "novo:" + f);
   }
 };
@@ -204,20 +204,11 @@ test("parâmetros da URL (?_u=) não geram cópia nova no cache", async () => {
   assert.equal(await t.cacheText("./app.js"), "novo");
 });
 
-test("users.json continua rede primeiro (usuário removido/senha trocada valem logo)", async () => {
-  const t = setup();
-  await t.seedCache("./users.json", "usuarios-velhos");
-  t.net.set(BASE + "users.json", { body: "usuarios-novos" });
-  const { responded } = await t.doFetch(BASE + "users.json");
-  assert.equal(await (await responded).text(), "usuarios-novos");
-});
-
-test("users.json offline: usa o cache como reserva", async () => {
-  const t = setup();
-  await t.seedCache("./users.json", "usuarios-guardados");
-  t.net.set("*", "offline");
-  const { responded } = await t.doFetch(BASE + "users.json");
-  assert.equal(await (await responded).text(), "usuarios-guardados");
+test("v10.5: users.json saiu (login pela conta) — não é pré-cacheado nem tratado como rede primeiro", () => {
+  const sw = fs.readFileSync(new URL("../public/sw.js", import.meta.url), "utf8");
+  assert.ok(!/["']\.\/users\.json["']/.test(sw));
+  assert.match(sw, /NETWORK_FIRST_FILES = \[\]/);
+  assert.ok(sw.includes("./assets/inter-tight-latin.woff2"));
 });
 
 test("banner: versão nova baixada em segundo plano continua sendo avisada", async () => {

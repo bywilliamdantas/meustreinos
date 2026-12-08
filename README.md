@@ -268,6 +268,15 @@ A ilustração do logo (`src/icons-svg.js`) e os PNGs não são do Lucide.
 > TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 > THIS SOFTWARE.
 
+## Conta e login (Firebase)
+
+O app usa o projeto Firebase `meus-treinos-e6f58` (plano gratuito Spark). No console (console.firebase.google.com):
+
+- **Cadastrar alguém:** Segurança → Authentication → Usuários → Adicionar usuário (e-mail e senha). No primeiro login, a pessoa escolhe qual perfil do aparelho é dela.
+- **Link do e-mail abrir o app:** Authentication → Templates → Redefinição de senha → lápis → "Personalizar URL de ação" → `https://bywilliamdantas.github.io/meustreinos/`. (Sem isso o link abre a página padrão do Firebase, que também funciona.)
+- **Regras do Firestore:** cada conta só lê/grava `usuarios/{uid}/…` (veja a regra no passo a passo da conversa de configuração).
+- A configuração do Firebase em `src/auth/firebase-impl.js` é pública por natureza; quem protege os dados são as regras.
+
 ## Backup na nuvem (Google Drive)
 
 O app não tem servidor, então o backup na nuvem usa um pequeno script do Google (Apps Script) publicado **na sua conta**. Faça uma vez:
@@ -281,6 +290,16 @@ O app não tem servidor, então o backup na nuvem usa um pequeno script do Googl
 Os arquivos ficam na pasta "Meus Treinos - backups" do seu Drive: um atual por usuário e uma cópia por dia (30 mais recentes). A chave fica só no aparelho (`gym-cloud:<usuário>` no localStorage) e não vai junto nos backups exportados. Se alterar o script, publique uma **nova versão** da mesma implantação para manter a URL.
 
 ## Novidades desta versão
+
+### v10.5 — Conta por e-mail (Firebase)
+- **Login por e-mail e senha** (Firebase Authentication). O `users.json` público e o gerador de hash saíram.
+- **Primeiro login:** o app pergunta, uma única vez, qual perfil deste aparelho é seu (já vem marcado pelo começo do e-mail) e mantém todos os treinos. Quem estava logado pelo login antigo continua logado e vê o convite "Novo login por e-mail".
+- **Esqueci minha senha:** o Firebase manda um link por e-mail que abre a tela "Nova senha" do próprio app.
+- **Alterar senha:** Ajustes → Conta e acesso (pede a senha atual; se não lembrar, há o link por e-mail).
+- **Backup na sua conta (Firestore):** automático ao finalizar cada treino, "Enviar agora" e "Restaurar". Num aparelho novo, o app oferece restaurar sozinho. O Google Drive continua como opção.
+- **PIN** continua como atalho neste aparelho (sair com PIN ativo só tranca o app).
+- Corrigido: depois de sair pelo Perfil, o próximo login abria no Perfil em vez do Início.
+- O SDK do Firebase é baixado só quando precisa (login, senha, backup): abrir o app com a sessão salva continua rápido e offline.
 
 ### v10.4 — Nuvem, Ajustes em categorias e correções
 - **Grupos musculares corrigidos:** nomes do dia a dia ("Leg press", "Rosca direta", "Crucifixo", "Remada curvada"...) não caem mais em "Outros". A busca ignora acentos, pontuação e complementos ("Leg Press 45°"), sem confundir variações que mudam o músculo (crucifixo *inverso*, supino *inclinado*...).

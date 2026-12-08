@@ -33,13 +33,7 @@ navigator.serviceWorker = {
   controller: null
 };
 
-global.fetch = async (url) => {
-  const u = String(url);
-  if (u.includes("users.json")) {
-    return { ok: true, json: async () => JSON.parse(fs.readFileSync(new URL("../dist/users.json", import.meta.url), "utf8")) };
-  }
-  return { ok: false, status: 404, json: async () => ({}) };
-};
+global.fetch = async () => ({ ok: false, status: 404, json: async () => ({}) });
 
 const errors = [];
 process.on("unhandledRejection", (e) => errors.push("(promise) " + ((e && e.stack) || e)));
