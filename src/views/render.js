@@ -15,6 +15,7 @@ import { renderHistoricoTab } from "./tabs/historico-tab.js";
 import { renderAjustesTab } from "./tabs/ajustes-tab.js";
 import { renderDadosBackupTab } from "./tabs/dados-backup-tab.js";
 import { renderPerfilTab } from "./tabs/perfil-tab.js";
+import { attachGestorHandlers, renderGestorHtml } from "./gestor-view.js";
 
 /* ============================================================
    RENDER PRINCIPAL — monta só a tela visível (cada aba mora em views/tabs/).
@@ -35,6 +36,15 @@ export function render() {
     ajustes: "Ajustes"
   };
   let content;
+  if (store.currentUser.role === "gestor") {
+    // v10.6: modo gestor — só o painel de gestão, sem abas de treino
+    app.innerHTML = `<div class="tab-panel" id="tabPanel">${renderGestorHtml()}</div>`;
+    attachHandlers();
+    attachGestorHandlers();
+    renderOverlay();
+    renderTabBar();
+    return;
+  }
   if (store.perfilOpen) {
     content = renderPerfilTab();
   } else if (store.dadosBackupOpen) {

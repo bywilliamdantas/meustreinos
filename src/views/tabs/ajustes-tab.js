@@ -191,7 +191,7 @@ export function renderAjustesTab() {
 }
 
 /* Conta por e-mail (v10.5): e-mail, alterar senha e link de redefinição. */
-function accountCardHtml() {
+export function accountCardHtml() {
   const u = store.currentUser;
   if (!u.uid)
     return `<div class="card account-card">
@@ -211,5 +211,6 @@ function accountCardHtml() {
         <button type="submit" class="footer-btn primary" id="cpSubmit">Alterar senha</button>
       </form>
       <button type="button" class="account-link" id="cpSendLinkBtn">Esqueci a senha atual: enviar link para meu e-mail</button>
+      ${u.role !== "gestor" && u.roles && u.roles.gestor ? `<button type="button" class="footer-btn" id="asGestorBtn">${ICONS.user} Entrar como gestor</button>` : ""}
     </div>`;
 }

@@ -10,12 +10,14 @@
    O backup vai comprimido (gzip) e em partes de até 700 mil caracteres, porque
    um documento do Firestore aceita no máximo 1 MiB.
    ============================================================ */
-import { initializeApp } from "firebase/app";
+import { deleteApp, initializeApp } from "firebase/app";
 import {
   browserLocalPersistence,
   browserSessionPersistence,
   confirmPasswordReset,
+  createUserWithEmailAndPassword,
   EmailAuthProvider,
+  inMemoryPersistence,
   indexedDBLocalPersistence,
   initializeAuth,
   reauthenticateWithCredential,
@@ -26,7 +28,7 @@ import {
   updatePassword,
   verifyPasswordResetCode
 } from "firebase/auth";
-import { doc, getDoc, getFirestore, setDoc, writeBatch } from "firebase/firestore/lite";
+import { collection, doc, getDoc, getDocs, getFirestore, setDoc, writeBatch } from "firebase/firestore/lite";
 import { gunzipBase64, gzipBase64, splitParts } from "../backup/backup-codec.js";
 
 /* Configuração pública do projeto (não é segredo: quem protege os dados são as regras do Firestore). */
@@ -125,4 +127,50 @@ export async function loadBackup(uid) {
   }
   const text = await gunzipBase64(chunks.join(""), !!m.gzip);
   return { data: JSON.parse(text), savedAt: m.savedAt || null };
+}
+
+/* ---------- acessos (v10.6): quem pode entrar e com qual papel ---------- */
+const accessId = (email) =>
+  String(email || "")
+    .trim()
+    .toLowerCase();
+
+export async function getAccess(email) {
+  const snap = await getDoc(doc(db, "acessos", accessId(email)));
+  return snap.exists() ? { email: accessId(email), ...snap.data() } : null;
+}
+
+export async function listAccess() {
+  const snap = await getDocs(collection(db, "acessos"));
+  return snap.docs.map((d) => ({ email: d.id, ...d.data() }));
+}
+
+export async function setAccess(email, data) {
+  await setDoc(doc(db, "acessos", accessId(email)), data, { merge: true });
+}
+
+/* O próprio usuário grava o uid no acesso liberado para o e-mail dele (só uma vez; ver regras). */
+export async function claimAccess(email, uid) {
+  await setDoc(doc(db, "acessos", accessId(email)), { uid }, { merge: true });
+}
+
+/* Cria a conta de um aluno SEM trocar o login do gestor: usa uma 2ª instância do app,
+   com sessão só em memória, e a descarta em seguida. */
+export async function createAccount(email, password) {
+  const tmp = initializeApp(firebaseConfig, "cadastro-" + Date.now());
+  try {
+    const tmpAuth = initializeAuth(tmp, { persistence: inMemoryPersistence });
+    const cred = await createUserWithEmailAndPassword(tmpAuth, email, password);
+    const uid = cred.user.uid;
+    await fbSignOut(tmpAuth);
+    return { uid };
+  } finally {
+    deleteApp(tmp).catch(() => {});
+  }
+}
+
+/* Data do último backup de cada conta (o gestor só lê o "meta", nunca os treinos). */
+export async function getBackupMeta(uid) {
+  const snap = await getDoc(doc(db, "usuarios", uid, "backup", "meta"));
+  return snap.exists() ? snap.data() : null;
 }

@@ -299,8 +299,11 @@ body:has(.login-wrap) .tabbar {
 .login-form.hidden {
   display: none;
 }
+.link-wrap {
+  justify-content: center;
+}
 .link-wrap .login-title {
-  margin-top: auto;
+  margin-top: 0;
 }
 .link-wrap .login-sub {
   margin-bottom: 20px;
@@ -345,4 +348,41 @@ body:has(.login-wrap) .tabbar {
   font-size: 12px;
   line-height: 1.45;
   color: var(--on-ink-text-soft);
+}
+
+/* ---------- v10.6: entrar como aluno ou gestor ---------- */
+.role-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+  z-index: 1;
+}
+.role-opt {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 16px;
+  border-radius: var(--r-ctl);
+  background: var(--on-ink-fill);
+  border: 1px solid var(--on-ink-line);
+  color: var(--white);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.role-opt:active,
+.role-opt:focus-visible {
+  border-color: var(--accent);
+}
+.role-ico {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-sm);
+  background: var(--accent);
+  color: var(--accent-on);
 }

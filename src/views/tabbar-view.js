@@ -8,8 +8,8 @@ import { haptic } from "../utils/dom.js";
    ============================================================ */
 export function renderTabBar() {
   let bar = document.getElementById("tabBar");
-  if (!store.currentUser) {
-    if (bar) bar.innerHTML = "";
+  if (!store.currentUser || store.currentUser.role === "gestor") {
+    if (bar) bar.innerHTML = ""; // gestor não tem abas de treino
     return;
   }
   if (!bar) return;

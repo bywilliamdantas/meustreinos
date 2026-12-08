@@ -9,7 +9,7 @@ import { renderLogin } from "../views/login-view.js";
 import { renderOverlay } from "../views/overlays/overlay-manager.js";
 import { accountOf, localProfiles, profileDisplayName, rememberAccount, suggestProfile, usernameForEmail, usernameFromEmail } from "./account.js";
 import { hasPin, isValidPin, resetPinFails, verifyPin } from "./pin.js";
-import { authErrorMessage, isEmail, loadProvider } from "./provider.js";
+import { authErrorMessage, GESTOR_INICIAL, isEmail, loadProvider } from "./provider.js";
 
 export function migrateUserDataIfNeeded(username) {
   try {
@@ -124,7 +124,7 @@ export function touchSession(force) {
     const last = lastOpenOf(s);
     if (!force && s.v === 2 && Date.now() - last < TOUCH_EVERY_MS) return;
     const store_ = cur.area === "local" ? window.localStorage : window.sessionStorage;
-    store_.setItem(SESSION_KEY, JSON.stringify({ v: 2, username: s.username, name: s.name, uid: s.uid, email: s.email, lastOpenAt: Date.now() }));
+    store_.setItem(SESSION_KEY, JSON.stringify({ ...s, v: 2, lastOpenAt: Date.now() }));
   } catch (e) {}
 }
 
@@ -146,7 +146,7 @@ export function readSession() {
     }
     const user = { username: s.username, name: s.name || s.username };
     // v10.5: sessões abertas pelo login por e-mail trazem a conta; as antigas (apelido) não
-    if (s.uid) Object.assign(user, { uid: s.uid, email: s.email || "" });
+    if (s.uid) Object.assign(user, { uid: s.uid, email: s.email || "", role: s.role === "gestor" ? "gestor" : "aluno", roles: s.roles || { aluno: true } });
     return user;
   } catch (e) {}
   return null;
@@ -159,6 +159,8 @@ export function writeSession(user, keep) {
     name: user.name,
     uid: user.uid || undefined,
     email: user.email || undefined,
+    role: user.role || undefined,
+    roles: user.roles || undefined,
     lastOpenAt: Date.now()
   });
   try {
@@ -198,7 +200,7 @@ export function enforceSessionExpiry() {
 
 async function finishLogin(user, keep, password) {
   migrateUserDataIfNeeded(user.username);
-  if (user.uid) rememberAccount(user.username, user.uid, user.email);
+  if (user.uid && user.role !== "gestor") rememberAccount(user.username, user.uid, user.email, user.roles);
   if (password) resetPinFails(user.username); // entrou com a senha: destrava o PIN
   store.currentUser = user;
   writeSession(user, keep);
@@ -209,9 +211,10 @@ async function finishLogin(user, keep, password) {
   store.loginUser = "";
   store.loginMode = null;
   store.linkPending = null;
+  store.rolePending = null;
   store.activeTab = getTabFromHash() || "inicio";
   await bootApp();
-  if (user.uid) offerCloudRestoreIfEmpty(); // aparelho novo: oferece trazer o backup da conta
+  if (user.uid && user.role !== "gestor") offerCloudRestoreIfEmpty(); // aparelho novo: oferece trazer o backup da conta
 }
 
 const loginFail = (msg) => {
@@ -238,31 +241,106 @@ export async function doLogin(email, password, keep) {
   } catch (e) {
     return loginFail(authErrorMessage(e));
   }
-  let profile = null;
+  let access;
   try {
+    access = await resolveAccess(p, fb);
+  } catch (e) {
+    p.signOut().catch(() => {});
+    return loginFail(authErrorMessage(e));
+  }
+  store.authBusy = false;
+  const roles = { aluno: !!access.aluno, gestor: !!access.gestor };
+  if (roles.aluno && roles.gestor) {
+    // v10.6: conta com os dois papéis → pergunta como quer entrar
+    store.rolePending = { fb, keep, password, roles };
+    return renderLogin();
+  }
+  return enterAs(roles.gestor ? "gestor" : "aluno", { fb, keep, password, roles });
+}
+
+/* Confere a liberação da conta (acessos/{e-mail}). O primeiro gestor (GESTOR_INICIAL) se libera sozinho. */
+async function resolveAccess(p, fb) {
+  const email = String(fb.email || "").toLowerCase();
+  let acc = await p.getAccess(email);
+  if (!acc && email === GESTOR_INICIAL) {
+    acc = {
+      nome: profileDisplayName(usernameForEmail(email) || "") || email.split("@")[0],
+      aluno: true,
+      gestor: true,
+      bloqueado: false,
+      uid: fb.uid,
+      criadoEm: new Date().toISOString()
+    };
+    await p.setAccess(email, acc);
+  }
+  if (!acc || (!acc.aluno && !acc.gestor)) throw Object.assign(new Error("sem acesso"), { code: "app/no-access" });
+  if (acc.bloqueado) throw Object.assign(new Error("bloqueado"), { code: "app/blocked" });
+  if (!acc.uid) {
+    await p.claimAccess(email, fb.uid); // 1º login de uma conta liberada pelo gestor
+    acc.uid = fb.uid;
+  } else if (acc.uid !== fb.uid) throw Object.assign(new Error("outra conta"), { code: "app/no-access" });
+  return acc;
+}
+
+/* Tela "Entrar como Aluno / Gestor". */
+export function chooseRole(role) {
+  const rp = store.rolePending;
+  if (!rp) return;
+  store.rolePending = null;
+  return enterAs(role, rp);
+}
+
+const GESTOR_USERNAME = "__gestor__"; // perfil técnico do modo gestor (sem treinos; fora da lista de perfis)
+
+async function enterAs(role, { fb, keep, password, roles }) {
+  if (role === "gestor") {
+    const user = { username: GESTOR_USERNAME, name: "Gestor", uid: fb.uid, email: fb.email, role: "gestor", roles };
+    return finishLogin(user, keep, password);
+  }
+  let p,
+    profile = null;
+  try {
+    p = await loadProvider();
     profile = await p.getProfile(fb.uid);
   } catch (e) {}
   const known = (profile && profile.username) || usernameForEmail(fb.email);
   if (known) {
-    const user = { username: known, name: (profile && profile.name) || profileDisplayName(known), uid: fb.uid, email: fb.email };
-    if (!profile) p.setProfile(fb.uid, { username: user.username, name: user.name, email: fb.email }).catch(() => {});
-    store.authBusy = false;
+    const user = { username: known, name: (profile && profile.name) || profileDisplayName(known), uid: fb.uid, email: fb.email, role: "aluno", roles };
+    if (!profile && p) p.setProfile(fb.uid, { username: user.username, name: user.name, email: fb.email }).catch(() => {});
     return finishLogin(user, keep, password);
   }
   const profiles = localProfiles();
-  store.authBusy = false;
-  if (!profiles.length) return completeLink(usernameFromEmail(fb.email), { fb, keep, password });
+  if (!profiles.length) return completeLink(usernameFromEmail(fb.email), { fb, keep, password, roles });
   // primeira vez com treinos já salvos neste aparelho: pergunta de quem são
-  store.linkPending = { fb, keep, password, options: profiles, suggested: suggestProfile(fb.email, profiles) };
+  store.linkPending = { fb, keep, password, roles, options: profiles, suggested: suggestProfile(fb.email, profiles) };
   renderLogin();
+}
+
+/* Trocar de papel sem sair da conta (botões "Entrar como gestor/aluno"). */
+export async function switchRole(role) {
+  const u = store.currentUser;
+  if (!u || !u.uid || !u.roles || !u.roles[role]) return;
+  persistOnHide();
+  const cur = readRawSession();
+  const keep = !cur || cur.area === "local";
+  store.currentUser = null;
+  store.perfilOpen = false;
+  store.dadosBackupOpen = false;
+  store.ajustesSection = null;
+  store.overlay = null;
+  renderOverlay();
+  try {
+    window.location.hash = "";
+  } catch (e) {}
+  await enterAs(role, { fb: { uid: u.uid, email: u.email }, keep, password: null, roles: u.roles });
 }
 
 /* Conclui o vínculo escolhido na tela "Seus treinos neste aparelho". choice: username ou null (começar do zero). */
 export async function completeLink(choice, pending = store.linkPending) {
   if (!pending) return;
-  const { fb, keep, password } = pending;
+  const { fb, keep, password, roles } = pending;
   const username = choice || usernameFromEmail(fb.email, localProfiles());
-  const user = { username, name: profileDisplayName(username), uid: fb.uid, email: fb.email };
+  const user = { username, name: profileDisplayName(username), uid: fb.uid, email: fb.email, role: "aluno", roles: roles || { aluno: true } };
   try {
     const p = await loadProvider();
     await p.setProfile(fb.uid, { username, name: user.name, email: fb.email });
@@ -289,7 +367,7 @@ export async function doLoginPin(identifier, pin, keep) {
   }
   const acc = accountOf(r.rec.username);
   const user = { username: r.rec.username, name: r.rec.name || profileDisplayName(r.rec.username) };
-  if (acc && acc.uid) Object.assign(user, { uid: acc.uid, email: acc.email || "" });
+  if (acc && acc.uid) Object.assign(user, { uid: acc.uid, email: acc.email || "", role: "aluno", roles: acc.roles || { aluno: true } });
   store.authBusy = false;
   await finishLogin(user, keep, null);
 }
@@ -330,7 +408,10 @@ export function doLogout() {
   persistOnHide(); // grava o núcleo e inicia o flush das sessões antes de trocar de usuário
   clearSession();
   // sem PIN, sair desconecta a conta; com PIN, só tranca (o PIN volta a abrir sem senha)
-  if (user && user.uid && !hasPin(user.username)) loadProvider().then((p) => p.signOut()).catch(() => {});
+  if (user && user.uid && !hasPin(user.username))
+    loadProvider()
+      .then((p) => p.signOut())
+      .catch(() => {});
   store.currentUser = null;
   store.authError = "";
   store.overlay = null;
@@ -357,5 +438,32 @@ async function offerCloudRestoreIfEmpty() {
     const { openImportChoice } = await import("../views/overlays/overlay-manager.js");
     openImportChoice(got.parsed);
     showToast("Encontramos o backup da sua conta");
+  } catch (e) {}
+}
+
+/* Ao abrir o app (com internet): confere se a liberação continua valendo. Bloqueado ou sem o
+   papel em uso → sai. Sem conexão ou erro, não faz nada (o app segue offline). */
+export async function verifyAccessInBackground() {
+  const u = store.currentUser;
+  if (!u || !u.uid || (typeof navigator !== "undefined" && navigator.onLine === false)) return;
+  try {
+    const p = await loadProvider();
+    const fb = await p.currentUser();
+    if (!fb || fb.uid !== u.uid) return;
+    const acc = await p.getAccess(u.email);
+    if (store.currentUser !== u) return;
+    const lost = !acc || acc.bloqueado || !acc[u.role || "aluno"];
+    if (lost) {
+      doLogout();
+      store.authError = acc && acc.bloqueado ? authErrorMessage({ code: "app/blocked" }) : authErrorMessage({ code: "app/no-access" });
+      renderLogin();
+      return;
+    }
+    const roles = { aluno: !!acc.aluno, gestor: !!acc.gestor };
+    if (JSON.stringify(roles) !== JSON.stringify(u.roles || {})) {
+      u.roles = roles;
+      const cur = readRawSession();
+      writeSession(u, !cur || cur.area === "local");
+    }
   } catch (e) {}
 }

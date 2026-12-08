@@ -1,4 +1,4 @@
-import { completeLink, doLogin, doLoginPin, doSendReset, readRememberedUser, readSession } from "../auth/session.js";
+import { chooseRole, completeLink, doLogin, doLoginPin, doSendReset, readRememberedUser, readSession } from "../auth/session.js";
 import { usernameForEmail } from "../auth/account.js";
 import { authErrorMessage, loadProvider, MIN_PASSWORD } from "../auth/provider.js";
 import { hasPin } from "../auth/pin.js";
@@ -17,6 +17,7 @@ export function renderLogin() {
   if (!app) return;
   if (store.resetCode) return renderResetPassword(app);
   if (store.linkPending) return renderLinkProfile(app);
+  if (store.rolePending) return renderRoleChoice(app);
   app.innerHTML = `<div class="login-wrap">
     <div class="login-logo"><img src="icons/logo.png" alt="Meus Treinos" width="104" height="104" draggable="false"></div>
     <h1 class="login-title">Meus <span class="accent">Treinos</span></h1>
@@ -126,7 +127,6 @@ export function renderLogin() {
    BOOT
    ============================================================ */
 
-
 /* ============================================================
    PRIMEIRO LOGIN POR E-MAIL (v10.5): de quem são os treinos deste aparelho?
    ============================================================ */
@@ -233,4 +233,32 @@ async function renderResetPassword(app) {
     store.loginUser = email;
     back("Senha alterada! Entre com a nova senha.");
   });
+}
+
+/* ============================================================
+   CONTA ALUNO + GESTOR (v10.6): como quer entrar?
+   ============================================================ */
+function renderRoleChoice(app) {
+  const rp = store.rolePending;
+  app.innerHTML = `<div class="login-wrap link-wrap">
+    <h1 class="login-title">Entrar como</h1>
+    <p class="login-sub">Conectado como <strong>${escapeHtml(rp.fb.email)}</strong></p>
+    <div class="role-opts">
+      <button type="button" class="role-opt" data-role-choice="aluno">
+        <span class="role-ico">${ICONS.dumbbell}</span>
+        <span class="link-opt-text"><strong>Aluno</strong><span>Meus treinos, histórico e progresso</span></span>
+      </button>
+      <button type="button" class="role-opt" data-role-choice="gestor">
+        <span class="role-ico">${ICONS.user}</span>
+        <span class="link-opt-text"><strong>Gestor</strong><span>Cadastrar alunos e gerenciar acessos</span></span>
+      </button>
+    </div>
+    <p class="link-note">Dá para trocar depois sem sair da conta.</p>
+  </div>`;
+  app.querySelectorAll("[data-role-choice]").forEach((b) =>
+    b.addEventListener("click", () => {
+      app.querySelectorAll("[data-role-choice]").forEach((x) => (x.disabled = true));
+      chooseRole(b.dataset.roleChoice);
+    })
+  );
 }

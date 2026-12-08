@@ -39,13 +39,21 @@ export function authErrorMessage(e) {
     "auth/expired-action-code": "Este link expirou. Peça um novo em “Esqueci minha senha”.",
     "auth/invalid-action-code": "Este link já foi usado ou não é válido. Peça um novo.",
     "permission-denied": "Sem permissão no banco de dados. Confira as regras do Firestore.",
-    "unavailable": "Sem conexão com o servidor. Tente de novo.",
+    unavailable: "Sem conexão com o servidor. Tente de novo.",
     "app/offline": "Sem conexão. Verifique a internet e tente de novo.",
     "app/no-user": "Entre com seu e-mail para usar esta função.",
-    "app/partial-backup": "O backup na conta está incompleto. Envie um novo."
+    "app/partial-backup": "O backup na conta está incompleto. Envie um novo.",
+    "auth/email-already-in-use": "Já existe uma conta com esse e-mail.",
+    "auth/operation-not-allowed": "Cadastro por e-mail desativado no Firebase (Authentication → Configurações → Ações do usuário).",
+    "app/no-access": "Seu acesso ainda não foi liberado. Fale com seu treinador.",
+    "app/blocked": "Seu acesso está bloqueado. Fale com seu treinador."
   };
   return MAP[code] || MAP[code.replace(/^firestore\//, "")] || "Não foi possível concluir. Tente de novo.";
 }
 
 export const MIN_PASSWORD = 6;
 export const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v || "").trim());
+
+/* Primeiro gestor do app (também precisa estar nas regras do Firestore — ver README).
+   Os demais gestores são marcados no painel de gestão. */
+export const GESTOR_INICIAL = "williamadrianodantas@gmail.com";

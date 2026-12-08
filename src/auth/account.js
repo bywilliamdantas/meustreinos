@@ -11,9 +11,10 @@
    ============================================================ */
 
 const ACCOUNT_KEY = (username) => `gym-account:${String(username || "").toLowerCase()}`;
-const EMAIL_KEY = (email) => `gym-email-user:${String(email || "")
-  .trim()
-  .toLowerCase()}`;
+const EMAIL_KEY = (email) =>
+  `gym-email-user:${String(email || "")
+    .trim()
+    .toLowerCase()}`;
 
 /* Perfis com dados de treino neste aparelho (pelas chaves do localStorage). */
 export function localProfiles(ls = window.localStorage) {
@@ -21,7 +22,7 @@ export function localProfiles(ls = window.localStorage) {
   for (let i = 0; i < ls.length; i++) {
     const k = ls.key(i) || "";
     const m = /^gym-data(?:-v2)?:(.+)$/.exec(k);
-    if (m && m[1]) out.add(m[1].toLowerCase());
+    if (m && m[1] && !m[1].startsWith("__")) out.add(m[1].toLowerCase()); // "__gestor__" é técnico
   }
   return [...out].sort();
 }
@@ -63,9 +64,11 @@ export function usernameFromEmail(email, taken = []) {
   return name;
 }
 
-export function rememberAccount(username, uid, email, ls = window.localStorage) {
+export function rememberAccount(username, uid, email, roles, ls) {
+  if (roles && typeof roles.getItem === "function") [roles, ls] = [undefined, roles]; // chamada sem roles
+  ls = ls || window.localStorage;
   try {
-    ls.setItem(ACCOUNT_KEY(username), JSON.stringify({ uid, email }));
+    ls.setItem(ACCOUNT_KEY(username), JSON.stringify(roles ? { uid, email, roles } : { uid, email }));
     if (email) ls.setItem(EMAIL_KEY(email), username);
   } catch (e) {}
 }

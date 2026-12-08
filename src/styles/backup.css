@@ -430,3 +430,106 @@
 .drive-details[open] > summary::after {
   content: " ▴";
 }
+
+/* ---------- v10.6: painel do gestor ---------- */
+.gestor-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 8px;
+}
+.gestor-head > div:first-child {
+  min-width: 0;
+}
+.gestor-title {
+  margin-bottom: 2px;
+}
+.gestor-sub {
+  margin: 0 4px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.gestor-head-actions {
+  display: flex;
+  gap: 6px;
+  flex: none;
+  margin-top: 6px;
+}
+.gestor-head-actions .footer-btn {
+  flex: none;
+  min-height: 40px;
+  padding: 0 12px;
+  white-space: nowrap;
+}
+.gestor-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.gestor-list {
+  padding: 4px 16px;
+}
+.gestor-empty {
+  padding: 16px 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.gestor-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--divider);
+}
+.gestor-row:last-child {
+  border-bottom: none;
+}
+.gestor-row.blocked .gestor-row-main {
+  opacity: 0.6;
+}
+.gestor-name {
+  font-size: 15px;
+  font-weight: 700;
+}
+.g-me {
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.gestor-email,
+.gestor-meta {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+.gestor-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.g-tag {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--surface-3);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+.g-tag.gestor {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.g-tag.blocked {
+  background: var(--danger-bg);
+  color: var(--danger-text);
+}
+.gestor-row-actions {
+  display: flex;
+  gap: 8px;
+}
+.gestor-row-actions .footer-btn {
+  flex: 1;
+  min-height: 40px;
+}
