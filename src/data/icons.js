@@ -56,5 +56,12 @@ export const ICONS = {
   camera: lucideSvg(14, "camera"),
   cloudCheck: lucideSvg(22, "cloudCheck"),
   broom: lucideSvg(18, "brushCleaning"),
-  info: lucideSvg(18, "info")
+  info: lucideSvg(18, "info"),
+  mail: lucideSvg(18, "mail"),
+  mailBig: lucideSvg(40, "mail"),
+  share: lucideSvg(18, "share2"),
+  target: lucideSvg(18, "target"),
+  search: lucideSvg(16, "search"),
+  more: lucideSvg(18, "moreVertical"),
+  users: lucideSvg(18, "users")
 };

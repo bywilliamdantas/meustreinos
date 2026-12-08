@@ -30,16 +30,18 @@ export const PRIMARY_GROUP = {
   "face pull": "Deltoide posterior",
   "y-raise no cabo": "Trapézio",
   "rosca martelo": "Bíceps",
-  "paralelas": "Tríceps"
+  paralelas: "Tríceps"
 };
 
 /* Nome (minúsculas) → todos os grupos da biblioteca em que ele aparece, na ordem da biblioteca. */
 export function libraryGroupsByName(library = EXERCISE_LIBRARY) {
   const map = {};
-  Object.keys(library).forEach(g => library[g].forEach(n => {
-    const k = n.toLowerCase();
-    (map[k] ||= []).includes(g) || map[k].push(g);
-  }));
+  Object.keys(library).forEach((g) =>
+    library[g].forEach((n) => {
+      const k = n.toLowerCase();
+      (map[k] ||= []).includes(g) || map[k].push(g);
+    })
+  );
   return map;
 }
 
@@ -47,7 +49,7 @@ export function libraryGroupsByName(library = EXERCISE_LIBRARY) {
 export function buildPrimaryGroupMap(library = EXERCISE_LIBRARY, overrides = PRIMARY_GROUP) {
   const out = {};
   const byName = libraryGroupsByName(library);
-  Object.keys(byName).forEach(k => {
+  Object.keys(byName).forEach((k) => {
     const gs = byName[k];
     out[k] = gs.length > 1 && gs.includes(overrides[k]) ? overrides[k] : gs[0];
   });

@@ -1,4 +1,7 @@
 import { backupOffer, workoutsSinceBackup } from "../../backup/backup-reminder.js";
+import { effectiveLastBackupAt } from "../../backup/account-backup.js";
+import { bodySorted } from "../../body-tracking.js";
+import { fmtW, unit } from "../../utils/format.js";
 import { MONTH_NAMES_FULL, WEEKDAY_FULL } from "../../data/constants.js";
 import { ICONS } from "../../data/icons.js";
 import { heroMuscleSvg } from "../../icons-svg.js";
@@ -49,11 +52,12 @@ export function renderHomeTab() {
     banners += `<div class="banner info"><span>Nova versão do app disponível.</span><button id="updateBtn">atualizar</button></div>`;
   }
   const bkSettings = store.data.settings;
+  const lastAnyBackup = effectiveLastBackupAt(); // v10.7: conta/Drive também contam
   const bkOffer = backupOffer({
     every: bkSettings.backupEvery,
-    lastBackupAt: bkSettings.lastBackupAt,
+    lastBackupAt: lastAnyBackup,
     snoozedUntil: bkSettings.backupSnoozedUntil,
-    workoutsSince: workoutsSinceBackup(store.data.sessions, store.data.workouts, bkSettings.lastBackupAt),
+    workoutsSince: workoutsSinceBackup(store.data.sessions, store.data.workouts, lastAnyBackup),
     hasData: totalDays() > 0
   });
   if (bkOffer.offer) {
@@ -153,31 +157,59 @@ export function renderHomeTab() {
     ${heroActionsHtml}
     ${heroSecondaryRowHtml}
   </div>`;
-  const statsRowHtml = `<div class="stats-row-v3">
-    <div class="stat-card-v3 year${yearTotal === 0 ? " zero" : ""}">
-      <span class="stat-mini">${ICONS.calendarSmall}</span>
-      <span class="stat-num" data-count="${yearTotal}">0</span>
-      <span class="stat-label">${yearTotal === 1 ? "treino no ano" : "treinos no ano"}</span>
+  /* ---- Seu progresso (v10.7): anel da meta semanal + números reais ---- */
+  const pct = Math.min(100, Math.round((thisWeek / Math.max(1, weeklyGoal)) * 100));
+  const R = 42;
+  const C = 2 * Math.PI * R;
+  const lastWeight = bodySorted()
+    .filter((e) => e.weight != null)
+    .pop();
+  const progressHtml = `<div class="card progress-card">
+    <div class="pc-head"><p class="section-title m-0">Seu progresso</p><span class="pc-period">esta semana</span></div>
+    <div class="pc-body">
+      <div class="pc-ring" role="img" aria-label="${thisWeek} de ${weeklyGoal} treinos da meta semanal (${pct}%)">
+        <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="pc-ring-bg" cx="50" cy="50" r="${R}"/><circle class="pc-ring-fg" cx="50" cy="50" r="${R}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - pct / 100)).toFixed(1)}"/></svg>
+        <span class="pc-ring-num">${pct}<small>%</small></span>
+      </div>
+      <div class="pc-stats">
+        <div class="pc-stat"><span class="pc-label">Meta da semana</span><span class="pc-val"><span data-count="${thisWeek}">0</span><small>/${weeklyGoal} treinos</small></span></div>
+        <div class="pc-stat"><span class="pc-label">Sequência</span><span class="pc-val"><span data-count="${streak}">0</span><small> ${streak === 1 ? "semana" : "semanas"}</small></span></div>
+        ${
+          lastWeight
+            ? `<div class="pc-stat"><span class="pc-label">Peso atual</span><span class="pc-val">${fmtW(lastWeight.weight)}<small> ${unit()}</small></span></div>`
+            : `<div class="pc-stat"><span class="pc-label">No mês · no ano</span><span class="pc-val">${total}<small> · ${yearTotal} treinos</small></span></div>`
+        }
+      </div>
     </div>
-    <div class="stat-card-v3 streak${streak === 0 ? " zero" : ""}">
-      <span class="stat-mini">${ICONS.flame}</span>
-      <span class="stat-num" data-count="${streak}">0</span>
-      <span class="stat-label">${streak === 1 ? "semana seguida" : "semanas seguidas"}</span>
-    </div>
-    <div class="stat-card-v3 month">
-      <span class="stat-mini">${ICONS.trophy}</span>
-      <span class="stat-num" data-count="${total}">0</span>
-      <span class="stat-label">${total === 1 ? "treino no mês" : "treinos no mês"}</span>
-    </div>
+    <button type="button" class="footer-btn primary pc-cta" id="goProgressBtn">Ver meu progresso ${ICONS.right}</button>
   </div>`;
+  const shortcutsHtml = `<p class="section-title spaced-title">Atalhos</p>
+  <div class="shortcuts">
+    <button type="button" class="shortcut" data-goto="treinos">${ICONS.dumbbell}<span>Treinos</span></button>
+    <button type="button" class="shortcut" data-goto="historico">${ICONS.calendarSmall}<span>Histórico</span></button>
+    <button type="button" class="shortcut" data-goto="progresso">${ICONS.chart}<span>Estatísticas</span></button>
+    <button type="button" class="shortcut" id="shortcutWeightBtn">${ICONS.target}<span>Registrar peso</span></button>
+  </div>`;
+  const PHRASES = [
+    "Disciplina é o que te leva mais longe!",
+    "Um treino de cada vez. Constância vence.",
+    "O difícil de hoje é o aquecimento de amanhã.",
+    "Seu único adversário é você de ontem.",
+    "Feito é melhor que perfeito. Bora!",
+    "Pequenos progressos ainda são progressos.",
+    "Quem treina com constância colhe resultado."
+  ];
+  const phraseHtml = `<div class="card motivation-card"><span class="mc-ico">${ICONS.trophy}</span><p>${PHRASES[(now.getFullYear() * 400 + now.getMonth() * 31 + now.getDate()) % PHRASES.length]}</p></div>`;
   const hour = now.getHours();
-  const greetWord = hour < 5 ? "Boa madrugada," : hour < 12 ? "Bom dia," : hour < 18 ? "Boa tarde," : "Boa noite,";
+  const greetSub =
+    hour < 5 ? "Treino de madrugada? Respeito." : hour < 12 ? "Bora evoluir hoje?" : hour < 18 ? "Bora evoluir hoje?" : "Ainda dá tempo de treinar hoje.";
   const dateLabel = `${weekdayLabel}, ${now.getDate()} de ${MONTH_NAMES_FULL[now.getMonth()]}`;
   const firstName = (userDisplayName() || "Treinador").split(" ")[0];
   const greetHtml = `<div class="greet-row">
     <div>
       <div class="greet-date">${dateLabel}</div>
-      <div class="greet-hello">${greetWord} <span class="accent">${escapeHtml(firstName)}</span></div>
+      <div class="greet-hello">Olá, <span class="accent">${escapeHtml(firstName)}</span>!</div>
+      <div class="greet-sub">${greetSub}</div>
     </div>
     <div class="greet-actions">
       <button type="button" class="greet-bell" id="greetBellBtn" aria-label="Lembretes">${ICONS.bell}</button>
@@ -190,8 +222,7 @@ export function renderHomeTab() {
   weekStart.setDate(now.getDate() - wOffset);
   weekStart.setHours(0, 0, 0, 0);
   let weekDotsHtml = `<div class="card week-dots-card">
-    <div class="week-dots-head"><p class="section-title">Esta semana</p><span class="week-goal-pill${thisWeek >= weeklyGoal ? " met" : ""}"><strong>${thisWeek}</strong>/${weeklyGoal} da meta</span></div>
-    <span class="week-meter" style="--pct:${Math.min(100, Math.round((thisWeek / Math.max(1, weeklyGoal)) * 100))}%" aria-hidden="true"></span>
+    <div class="week-dots-head"><p class="section-title">Frequência da semana</p><span class="week-goal-pill${thisWeek >= weeklyGoal ? " met" : ""}"><strong>${thisWeek}</strong>/${weeklyGoal} da meta</span></div>
     <div class="week-dots">`;
   for (let i = 0; i < 7; i++) {
     const d = new Date(weekStart);
@@ -222,6 +253,6 @@ export function renderHomeTab() {
     </div>`;
   }
   weekDotsHtml += `</div></div>`;
-  const homeHtml = `${greetHtml}${bannersHtml}${heroHtml}${statsRowHtml}${weekDotsHtml}`;
+  const homeHtml = `${greetHtml}${bannersHtml}${heroHtml}${progressHtml}${weekDotsHtml}${shortcutsHtml}${phraseHtml}`;
   return homeHtml;
 }

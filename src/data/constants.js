@@ -20,27 +20,33 @@ export const STORAGE_KEY = "gym-data",
   TABS = ["inicio", "treinos", "historico", "progresso", "ajustes"],
   KG_PER_LB = 0.45359237,
   SET_TYPES = ["normal", "warm", "drop", "fail"],
-  PALETTE = ["#c6f432", "#38bdf8", "#a78bfa", "#fbbf24", "#f472b6", "#2dd4bf"],
+  PALETTE = ["#c5ff00", "#38bdf8", "#a78bfa", "#fbbf24", "#f472b6", "#2dd4bf"],
   WEEKDAY_FULL = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"],
   MONTH_NAMES_FULL = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"],
-  TAB_DEFS = [{
-    id: "inicio",
-    label: "Início",
-    icon: lucideSvg(22, "house")
-  }, {
-    id: "treinos",
-    label: "Treinos",
-    icon: lucideSvg(22, "bicepsFlexed")
-  }, {
-    id: "historico",
-    label: "Histórico",
-    icon: lucideSvg(22, "calendar")
-  }, {
-    id: "progresso",
-    label: "Progresso",
-    icon: lucideSvg(22, "chartLine")
-  }, {
-    id: "ajustes",
-    label: "Ajustes",
-    icon: lucideSvg(22, "settings")
-  }];
+  TAB_DEFS = [
+    {
+      id: "inicio",
+      label: "Início",
+      icon: lucideSvg(22, "house")
+    },
+    {
+      id: "treinos",
+      label: "Treinos",
+      icon: lucideSvg(22, "bicepsFlexed")
+    },
+    {
+      id: "historico",
+      label: "Histórico",
+      icon: lucideSvg(22, "calendar")
+    },
+    {
+      id: "progresso",
+      label: "Progresso",
+      icon: lucideSvg(22, "chartLine")
+    },
+    {
+      id: "ajustes",
+      label: "Ajustes",
+      icon: lucideSvg(22, "settings")
+    }
+  ];

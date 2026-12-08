@@ -62,7 +62,7 @@
   --on-ink-line: rgba(255, 255, 255, 0.14); /* trilho do anel do timer */
   --on-ink-text: rgba(255, 255, 255, 0.68); /* texto secundário sobre a tinta */
   --on-ink-text-soft: rgba(255, 255, 255, 0.6);
-  --hero-badge-bg: rgba(198, 244, 50, 0.14); /* etiqueta do hero ("Próximo treino") */
+  --hero-badge-bg: rgba(197, 255, 0, 0.14); /* etiqueta do hero ("Próximo treino") */
   --tabbar-bg: rgba(255, 255, 255, 0.92);
   --tab-active-bg: transparent; /* aba ativa: sem pílula, só cor + marcador */
   --tab-active-fg: #0b0c0e;
@@ -84,16 +84,20 @@
   --info-border: rgba(56, 189, 248, 0.28);
 
   /* ---------- marca: verde-limão ---------- */
-  --accent: #c6f432;
-  --accent-2: #b8ea1f;
-  --accent-hi: #d4fa5a; /* topo do gradiente do botão principal */
-  --accent-deep: #a6d60f; /* fim do gradiente */
+  --accent: #c5ff00;
+  --accent-2: #b8ee00;
+  --accent-hi: #d4ff3d; /* topo do gradiente do botão principal */
+  --accent-deep: #a3d600; /* fim do gradiente */
   --accent-text: #456000; /* TEXTO "limão" no tema claro: oliva escuro (o limão puro não lê sobre branco) */
   --accent-soft: rgba(166, 214, 15, 0.14);
   --accent-border: rgba(166, 214, 15, 0.4);
   --accent-on: #0b0c0e; /* texto/ícone sobre fundo limão */
   --accent-fill: #86b300; /* PREENCHIMENTO de dado (barras, metas, anel "hoje") sobre superfície clara: o limão puro some no branco */
   --on-tone: #0b0c0e; /* texto sobre a cor de um treino (paleta clara e viva) */
+  /* brilho neon (v10.7): só em ações e destaques — nunca em todo card */
+  --glow-accent: 0 0 0 1px rgba(197, 255, 0, 0.5), 0 6px 22px rgba(197, 255, 0, 0.28);
+  --glow-soft: 0 0 0 1px rgba(197, 255, 0, 0.28), 0 0 26px rgba(197, 255, 0, 0.1);
+  --glow-text: 0 0 18px rgba(197, 255, 0, 0.45);
 
   --photo-bg: #ffffff; /* fundo das fotos de exercício (as fotos de origem têm fundo branco) */
   --photo-caption-bg: #f2f3f5; /* legenda sob a foto ampliada */
@@ -144,26 +148,26 @@
 /* ---------- tema escuro: modo "auto" (preferência do sistema) ---------- */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0b0c0e;
-    --surface: #15171b;
-    --surface-2: #1a1d22;
-    --surface-3: #22252b;
+    --bg: #090b0a;
+    --surface: #131615;
+    --surface-2: #191c1b;
+    --surface-3: #232826;
     --card-border: rgba(255, 255, 255, 0.07);
     --divider: rgba(255, 255, 255, 0.06);
     --text-primary: #f4f5f6;
     --text-secondary: #b4b9c1;
     --text-muted: #8e939c;
     --text-label: #a3a8b0;
-    --dot-off: #23262c;
-    --dot-future: #2e3238;
-    --ink: #15171b;
-    --ink-2: #1f2228;
-    --tabbar-bg: rgba(16, 18, 21, 0.92);
-    --tab-active-fg: #c6f432;
-    --accent-text: #c6f432;
-    --accent-soft: rgba(198, 244, 50, 0.12);
-    --accent-border: rgba(198, 244, 50, 0.32);
-    --accent-fill: #c6f432;
+    --dot-off: #232826;
+    --dot-future: #2d3230;
+    --ink: #131615;
+    --ink-2: #1d2120;
+    --tabbar-bg: rgba(15, 18, 17, 0.94);
+    --tab-active-fg: #c5ff00;
+    --accent-text: #c5ff00;
+    --accent-soft: rgba(197, 255, 0, 0.12);
+    --accent-border: rgba(197, 255, 0, 0.34);
+    --accent-fill: #c5ff00;
     --danger-text: #ff7080;
     --shadow-card: none;
     --shadow-hero: none;
@@ -177,26 +181,26 @@
 
 /* ---------- tema escuro: modo forçado (mesmo conteúdo do bloco acima) — é o PADRÃO do app ---------- */
 :root[data-theme="dark"] {
-  --bg: #0b0c0e;
-  --surface: #15171b;
-  --surface-2: #1a1d22;
-  --surface-3: #22252b;
+  --bg: #090b0a;
+  --surface: #131615;
+  --surface-2: #191c1b;
+  --surface-3: #232826;
   --card-border: rgba(255, 255, 255, 0.07);
   --divider: rgba(255, 255, 255, 0.06);
   --text-primary: #f4f5f6;
   --text-secondary: #b4b9c1;
   --text-muted: #8e939c;
   --text-label: #a3a8b0;
-  --dot-off: #23262c;
-  --dot-future: #2e3238;
-  --ink: #15171b;
-  --ink-2: #1f2228;
-  --tabbar-bg: rgba(16, 18, 21, 0.92);
-  --tab-active-fg: #c6f432;
-  --accent-text: #c6f432;
-  --accent-soft: rgba(198, 244, 50, 0.12);
-  --accent-border: rgba(198, 244, 50, 0.32);
-  --accent-fill: #c6f432;
+  --dot-off: #232826;
+  --dot-future: #2d3230;
+  --ink: #131615;
+  --ink-2: #1d2120;
+  --tabbar-bg: rgba(15, 18, 17, 0.94);
+  --tab-active-fg: #c5ff00;
+  --accent-text: #c5ff00;
+  --accent-soft: rgba(197, 255, 0, 0.12);
+  --accent-border: rgba(197, 255, 0, 0.34);
+  --accent-fill: #c5ff00;
   --danger-text: #ff7080;
   --shadow-card: none;
   --shadow-hero: none;

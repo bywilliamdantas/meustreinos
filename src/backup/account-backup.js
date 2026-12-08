@@ -81,3 +81,19 @@ export function autoAccountBackup() {
   if (!u || !u.uid || !readAccountBackupState().auto) return Promise.resolve(null);
   return sendAccountBackup({ silent: true });
 }
+
+/* Último backup de qualquer tipo (arquivo exportado, conta ou Google Drive), para os
+   avisos "Backup recomendado" e "Último backup" não ignorarem o backup na conta (v10.7). */
+export function effectiveLastBackupAt() {
+  const dates = [store.data && store.data.settings && store.data.settings.lastBackupAt];
+  if (store.currentUser && store.currentUser.uid) {
+    const acc = readAccountBackupState();
+    if (!acc.lastError) dates.push(acc.lastSyncAt);
+  }
+  try {
+    const drive = JSON.parse(window.localStorage.getItem(`gym-cloud:${store.currentUser ? store.currentUser.username : "_default"}`) || "null");
+    if (drive && !drive.lastError) dates.push(drive.lastSyncAt);
+  } catch (e) {}
+  const ts = dates.map((d) => (d ? new Date(d).getTime() : NaN)).filter((n) => Number.isFinite(n));
+  return ts.length ? new Date(Math.max(...ts)).toISOString() : null;
+}

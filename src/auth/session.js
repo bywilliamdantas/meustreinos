@@ -212,6 +212,7 @@ async function finishLogin(user, keep, password) {
   store.loginMode = null;
   store.linkPending = null;
   store.rolePending = null;
+  store.forgotMode = false;
   store.activeTab = getTabFromHash() || "inicio";
   await bootApp();
   if (user.uid && user.role !== "gestor") offerCloudRestoreIfEmpty(); // aparelho novo: oferece trazer o backup da conta
@@ -376,7 +377,7 @@ export async function doLoginPin(identifier, pin, keep) {
 export async function doSendReset(email) {
   email = String(email || "").trim();
   if (!isEmail(email)) {
-    store.authError = "Digite seu e-mail no campo acima e toque de novo em “Esqueci minha senha”.";
+    store.authError = "Digite um e-mail válido.";
     renderLogin();
     return;
   }

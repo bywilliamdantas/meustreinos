@@ -18,6 +18,7 @@ export function renderLogin() {
   if (store.resetCode) return renderResetPassword(app);
   if (store.linkPending) return renderLinkProfile(app);
   if (store.rolePending) return renderRoleChoice(app);
+  if (store.forgotMode) return renderForgot(app);
   app.innerHTML = `<div class="login-wrap">
     <div class="login-logo"><img src="icons/logo.png" alt="Meus Treinos" width="104" height="104" draggable="false"></div>
     <h1 class="login-title">Meus <span class="accent">Treinos</span></h1>
@@ -112,7 +113,12 @@ export function renderLogin() {
     document.getElementById("loginPwToggle").innerHTML = show ? ICONS.eyeOff : ICONS.eye;
   });
   document.getElementById("loginForgot").addEventListener("click", () => {
-    if (!store.authBusy) doSendReset(userInput.value);
+    if (store.authBusy) return;
+    store.forgotMode = true;
+    store.loginUser = userInput.value.trim();
+    store.authError = "";
+    store.authInfo = "";
+    renderLogin();
   });
   const helpLink = document.getElementById("loginHelpLink");
   if (helpLink)
@@ -261,4 +267,39 @@ function renderRoleChoice(app) {
       chooseRole(b.dataset.roleChoice);
     })
   );
+}
+
+/* ============================================================
+   RECUPERAR SENHA (v10.7): tela própria
+   ============================================================ */
+function renderForgot(app) {
+  app.innerHTML = `<div class="login-wrap link-wrap forgot-wrap">
+    <button type="button" class="forgot-back" id="forgotBack" aria-label="Voltar para o login">${ICONS.left}</button>
+    <div class="forgot-ico">${ICONS.mailBig}</div>
+    <h1 class="login-title">Recuperar senha</h1>
+    <p class="login-sub">Digite seu e-mail para receber o link de criar uma nova senha.</p>
+    <form class="login-form" id="forgotForm">
+      <label class="login-input-wrap">
+        <span class="li-icon">${ICONS.mail}</span>
+        <input type="email" id="forgotEmail" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="E-mail" aria-label="E-mail" value="${escapeAttr(store.loginUser || "")}">
+      </label>
+      ${store.authError ? `<div class="login-error" role="alert">${escapeHtml(store.authError)}</div>` : ""}
+      ${store.authInfo ? `<div class="login-info" role="status">${escapeHtml(store.authInfo)}</div>` : ""}
+      <button type="submit" class="cta-btn" id="forgotSubmit" ${store.authBusy ? "disabled" : ""}>${store.authBusy ? "Enviando…" : "Enviar link"}</button>
+      <button type="button" class="login-forgot" id="forgotBackLink">Voltar para o login</button>
+    </form>
+  </div>`;
+  const back = () => {
+    store.forgotMode = false;
+    store.loginUser = document.getElementById("forgotEmail").value.trim();
+    store.authError = "";
+    renderLogin();
+  };
+  document.getElementById("forgotBack").addEventListener("click", back);
+  document.getElementById("forgotBackLink").addEventListener("click", back);
+  document.getElementById("forgotForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!store.authBusy) doSendReset(document.getElementById("forgotEmail").value);
+  });
+  if (!store.authInfo) document.getElementById("forgotEmail").focus();
 }

@@ -19,6 +19,21 @@ const when = (iso) => {
   return Number.isNaN(d.getTime()) ? "—" : d.toLocaleDateString("pt-BR");
 };
 
+const statusOf = (a) => (a.bloqueado ? "bloqueados" : !a.uid ? "pendentes" : "ativos");
+
+function overviewHtml() {
+  const list = store.gestorList || [];
+  const count = (k) => list.filter((a) => statusOf(a) === k).length;
+  const box = (n, label, cls) =>
+    `<div class="go-card ${cls}"><span class="go-num">${store.gestorList ? n : "…"}</span><span class="go-label">${label}</span></div>`;
+  return (
+    box(list.length, "Pessoas", "") +
+    box(count("ativos"), "Ativas", "ok") +
+    box(count("pendentes"), "1º acesso pendente", "warn") +
+    box(count("bloqueados"), "Bloqueadas", "err")
+  );
+}
+
 export function renderGestorHtml() {
   const u = store.currentUser;
   return `<div class="gestor-page">
@@ -33,8 +48,30 @@ export function renderGestorHtml() {
       </div>
     </div>
 
-    <p class="settings-section">Cadastrar pessoa</p>
-    <form class="card gestor-form" id="gestorAddForm" autocomplete="off">
+    <p class="settings-section">Visão geral</p>
+    <div class="gestor-overview" id="gestorOverview">${overviewHtml()}</div>
+    <div id="gestorAlert"></div>
+
+    <div class="section-title-row spaced"><p class="section-title m-0">Pessoas</p><button type="button" class="toggle-visibility-btn" id="gestorReloadBtn">${ICONS.refresh}<span class="tvb-label">Atualizar</span></button></div>
+    <label class="gestor-search">${ICONS.search}<input id="gestorSearch" type="search" placeholder="Buscar por nome ou e-mail" aria-label="Buscar pessoa" value="${escapeAttr(store.gestorQuery || "")}"></label>
+    <div class="wf-seg gestor-filters" role="tablist" aria-label="Filtrar pessoas">
+      ${[
+        ["todos", "Todos"],
+        ["ativos", "Ativos"],
+        ["pendentes", "Pendentes"],
+        ["bloqueados", "Bloqueados"]
+      ]
+        .map(
+          ([k, l]) =>
+            `<button type="button" role="tab" class="wf-chip ${(store.gestorFilter || "todos") === k ? "active" : ""}" aria-selected="${(store.gestorFilter || "todos") === k}" data-gfilter="${k}">${l}</button>`
+        )
+        .join("")}
+    </div>
+    <div class="card list gestor-list" id="gestorList"><div class="gestor-empty">Carregando…</div></div>
+
+    <p class="settings-section">Ações</p>
+    <button type="button" class="footer-btn primary gestor-add-toggle" id="gestorAddToggle" aria-expanded="${!!store.gestorAddOpen}">${ICONS.plus} Cadastrar pessoa</button>
+    <form class="card gestor-form${store.gestorAddOpen ? "" : " hidden"}" id="gestorAddForm" autocomplete="off">
       <label class="cloud-field"><span>Nome</span><input id="gaNome" autocomplete="off" maxlength="40" placeholder="Ex.: Mariana"></label>
       <label class="cloud-field"><span>E-mail</span><input id="gaEmail" type="email" inputmode="email" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="pessoa@exemplo.com"></label>
       <label class="cloud-field"><span>Senha inicial (mínimo ${MIN_PASSWORD} caracteres)</span><input id="gaSenha" type="text" autocomplete="new-password" autocapitalize="off" spellcheck="false"></label>
@@ -44,9 +81,6 @@ export function renderGestorHtml() {
       <div class="idle-hint">A pessoa entra com esse e-mail e a senha inicial, e pode trocar a senha em Ajustes → Conta e acesso. Se o e-mail já tiver conta no Firebase, o acesso é só liberado.</div>
     </form>
 
-    <div class="section-title-row spaced"><p class="section-title m-0">Pessoas</p><button type="button" class="toggle-visibility-btn" id="gestorReloadBtn">${ICONS.refresh}<span class="tvb-label">Atualizar</span></button></div>
-    <div class="card list gestor-list" id="gestorList"><div class="gestor-empty">Carregando…</div></div>
-
     <p class="settings-section">Minha conta</p>
     ${accountCardHtml()}
     <div class="app-footer">William Dantas - ©2026</div>
@@ -55,23 +89,30 @@ export function renderGestorHtml() {
 
 function personRowHtml(a, me) {
   const isMe = a.email === String(me.email || "").toLowerCase();
-  const tags = [
-    a.aluno ? `<span class="g-tag">Aluno</span>` : "",
-    a.gestor ? `<span class="g-tag gestor">Gestor</span>` : "",
-    a.bloqueado ? `<span class="g-tag blocked">Bloqueado</span>` : "",
-    !a.uid ? `<span class="g-tag">1º acesso pendente</span>` : ""
-  ].join("");
-  return `<div class="gestor-row${a.bloqueado ? " blocked" : ""}" data-email="${escapeAttr(a.email)}">
-      <div class="gestor-row-main">
-        <div class="gestor-name">${escapeHtml(a.nome || a.email.split("@")[0])}${isMe ? ' <span class="g-me">(você)</span>' : ""}</div>
-        <div class="gestor-email">${escapeHtml(a.email)}</div>
-        <div class="gestor-tags">${tags}</div>
-        ${a.aluno ? `<div class="gestor-meta">Último backup: ${a.backupAt === undefined ? "…" : when(a.backupAt)}</div>` : ""}
+  const st = statusOf(a);
+  const stLabel = { ativos: "Ativo", pendentes: "1º acesso pendente", bloqueados: "Bloqueado" }[st];
+  const open = store.gestorOpen === a.email;
+  const tags = [a.aluno ? `<span class="g-tag">Aluno</span>` : "", a.gestor ? `<span class="g-tag gestor">Gestor</span>` : ""].join("");
+  return `<div class="gestor-row ${st}${open ? " open" : ""}" data-email="${escapeAttr(a.email)}">
+      <div class="gestor-row-top">
+        <span class="g-avatar" aria-hidden="true">${escapeHtml((a.nome || a.email).charAt(0).toUpperCase())}</span>
+        <div class="gestor-row-main">
+          <div class="gestor-name">${escapeHtml(a.nome || a.email.split("@")[0])}${isMe ? ' <span class="g-me">(você)</span>' : ""}</div>
+          <div class="gestor-email">${escapeHtml(a.email)}</div>
+          <div class="gestor-tags"><span class="g-status ${st}">${stLabel}</span>${tags}</div>
+          ${a.aluno ? `<div class="gestor-meta">Último backup: ${a.backupAt === undefined ? "…" : when(a.backupAt)}</div>` : ""}
+        </div>
+        <button type="button" class="icon-btn g-menu-btn" data-g-menu="${escapeAttr(a.email)}" aria-expanded="${open}" aria-label="Ações para ${escapeAttr(a.nome || a.email)}">${ICONS.more}</button>
       </div>
-      <div class="gestor-row-actions">
-        <button type="button" class="footer-btn compact" data-g-action="reset" data-email="${escapeAttr(a.email)}">Link de senha</button>
+      ${
+        open
+          ? `<div class="gestor-row-actions" role="group" aria-label="Ações">
+        <button type="button" class="footer-btn compact" data-g-action="reset" data-email="${escapeAttr(a.email)}">${ICONS.mail} Link de nova senha</button>
+        ${isMe ? "" : `<button type="button" class="footer-btn compact" data-g-action="${a.gestor ? "ungestor" : "gestor"}" data-email="${escapeAttr(a.email)}">${a.gestor ? "Remover gestor" : "Tornar gestor"}</button>`}
         ${isMe ? "" : `<button type="button" class="footer-btn compact${a.bloqueado ? "" : " danger"}" data-g-action="${a.bloqueado ? "unblock" : "block"}" data-email="${escapeAttr(a.email)}">${a.bloqueado ? "Desbloquear" : "Bloquear"}</button>`}
-      </div>
+      </div>`
+          : ""
+      }
     </div>`;
 }
 
@@ -107,9 +148,28 @@ function paintList() {
   const box = document.getElementById("gestorList");
   if (!box || !store.gestorList) return;
   const me = store.currentUser;
-  box.innerHTML = store.gestorList.length
-    ? store.gestorList.map((a) => personRowHtml(a, me)).join("")
-    : `<div class="gestor-empty">Ninguém cadastrado ainda.</div>`;
+  const ov = document.getElementById("gestorOverview");
+  if (ov) ov.innerHTML = overviewHtml();
+  const pend = store.gestorList.filter((a) => statusOf(a) === "pendentes").length;
+  const alertBox = document.getElementById("gestorAlert");
+  if (alertBox)
+    alertBox.innerHTML = pend
+      ? `<div class="banner info backup-banner gestor-alert"><span class="banner-ico" aria-hidden="true">${ICONS.info}</span><span class="banner-text"><strong>${pend} ${pend === 1 ? "pessoa ainda não entrou" : "pessoas ainda não entraram"}</strong><span>Confirme se receberam o e-mail e a senha inicial.</span></span></div>`
+      : "";
+  const f = store.gestorFilter || "todos";
+  const q = String(store.gestorQuery || "")
+    .trim()
+    .toLowerCase();
+  const list = store.gestorList.filter((a) => (f === "todos" || statusOf(a) === f) && (!q || `${a.nome || ""} ${a.email}`.toLowerCase().includes(q)));
+  box.innerHTML = list.length
+    ? list.map((a) => personRowHtml(a, me)).join("")
+    : `<div class="gestor-empty">${store.gestorList.length ? "Ninguém encontrado com esse filtro." : "Ninguém cadastrado ainda."}</div>`;
+  box.querySelectorAll("[data-g-menu]").forEach((b) =>
+    b.addEventListener("click", () => {
+      store.gestorOpen = store.gestorOpen === b.dataset.gMenu ? null : b.dataset.gMenu;
+      paintList();
+    })
+  );
   box.querySelectorAll("[data-g-action]").forEach((b) => b.addEventListener("click", () => onRowAction(b.dataset.gAction, b.dataset.email, b)));
 }
 
@@ -125,6 +185,23 @@ async function onRowAction(action, email, btn) {
       showToast(authErrorMessage(e));
     }
     btn.disabled = false;
+    return;
+  }
+  if (action === "gestor" || action === "ungestor") {
+    const make = action === "gestor";
+    openConfirm(
+      make ? `Tornar ${email} gestor? A pessoa poderá cadastrar e bloquear acessos.` : `Remover o papel de gestor de ${email}?`,
+      async () => {
+        try {
+          await p.setAccess(email, { gestor: make, aluno: true });
+          showToast(make ? "Agora é gestor" : "Papel de gestor removido");
+          loadList();
+        } catch (e) {
+          showToast(authErrorMessage(e));
+        }
+      },
+      { yesLabel: make ? "Tornar gestor" : "Remover", noLabel: "Cancelar", yesStyle: make ? "" : "danger" }
+    );
     return;
   }
   const block = action === "block";
@@ -153,6 +230,26 @@ export function attachGestorHandlers() {
   const asAluno = $("gestorAsAlunoBtn");
   if (asAluno) asAluno.addEventListener("click", () => switchRole("aluno"));
   $("gestorReloadBtn").addEventListener("click", loadList);
+  $("gestorSearch").addEventListener("input", (e) => {
+    store.gestorQuery = e.target.value;
+    paintList();
+  });
+  document.querySelectorAll("[data-gfilter]").forEach((b) =>
+    b.addEventListener("click", () => {
+      store.gestorFilter = b.dataset.gfilter;
+      document.querySelectorAll("[data-gfilter]").forEach((x) => {
+        x.classList.toggle("active", x === b);
+        x.setAttribute("aria-selected", String(x === b));
+      });
+      paintList();
+    })
+  );
+  $("gestorAddToggle").addEventListener("click", () => {
+    store.gestorAddOpen = !store.gestorAddOpen;
+    $("gestorAddForm").classList.toggle("hidden", !store.gestorAddOpen);
+    $("gestorAddToggle").setAttribute("aria-expanded", String(!!store.gestorAddOpen));
+    if (store.gestorAddOpen) $("gaNome").focus();
+  });
   $("gestorAddForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const err = (m) => {

@@ -1,6 +1,7 @@
 import { APP_VERSION } from "../../data/constants.js";
 import { ICONS } from "../../data/icons.js";
 import { daysSince } from "../../exercises/exercises.js";
+import { effectiveLastBackupAt } from "../../backup/account-backup.js";
 import { store } from "../../store.js";
 import { getThemePref } from "../../theme.js";
 import { avatarInnerHtml, userDisplayName } from "../../ui/helpers.js";
@@ -16,12 +17,13 @@ export function renderAjustesTab() {
   /* -------- ajustes -------- */
   const r = store.data.settings.reminder;
   const themePref = getThemePref();
-  const bkDays = daysSince(store.data.settings.lastBackupAt);
+  const bkDays = daysSince(effectiveLastBackupAt()); // v10.7: conta/Drive também contam
   const bkTxt = bkDays === Infinity ? "nunca" : bkDays < 1 ? "hoje" : `há ${Math.floor(bkDays)} dia(s)`;
   const unitTxt = store.data.settings.unit === "lb" ? "lb" : "kg";
   const themeTxt = themePref === "light" ? "Tema claro" : themePref === "auto" ? "Tema automático" : "Tema escuro";
   const idleDays = readIdleDays(store.currentUser.username);
-  const pinTxt = pinSupported() && hasPin(store.currentUser.username) ? "PIN ativo" : store.currentUser.uid ? escapeHtml(store.currentUser.email) : "conta não conectada";
+  const pinTxt =
+    pinSupported() && hasPin(store.currentUser.username) ? "PIN ativo" : store.currentUser.uid ? escapeHtml(store.currentUser.email) : "conta não conectada";
   const SECTIONS = {
     conta: {
       title: "Conta e acesso",
@@ -185,6 +187,13 @@ export function renderAjustesTab() {
       ${item("aparencia", themePref === "light" ? ICONS.sunSmall : ICONS.moonSmall, "Aparência", `${themeTxt} · ${unitTxt}`)}
       ${item("", ICONS.download, "Dados e backup", `Último backup: ${bkTxt}`, "openDadosBackupBtn")}
       ${item("sobre", ICONS.info, "Sobre o app", `Versão ${APP_VERSION}`)}
+      ${item("", ICONS.share, "Compartilhar app", "Envie o link do Meus Treinos", "shareAppBtn")}
+    </div>
+    <div class="card list ajustes-menu danger-zone">
+      <button type="button" class="settings-row danger" id="ajustesLogoutBtn">
+        <span class="sr-icon">${ICONS.logout}</span>
+        <span class="sr-info"><span class="sr-title">Sair da conta</span><span class="sr-sub">Seus treinos continuam salvos neste aparelho</span></span>
+      </button>
     </div>
     <div class="app-footer">William Dantas - ©2026</div>`;
   return ajustesHtml;

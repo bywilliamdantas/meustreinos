@@ -14,7 +14,7 @@ import { escapeAttr, escapeHtml, haptic, safeUrl } from "../../utils/dom.js";
 import { fmtClock, fmtDuration, fmtW, fromDisp, toDisp, todayKey, unit, weightStep } from "../../utils/format.js";
 import { newSessionId } from "../../utils/ids.js";
 import { isCardio, isWork, parseNum, roundToStep } from "../../utils/numbers.js";
-import { activeElapsedMs, syncWakeLock } from "../../workouts/active-session.js";
+import { activeElapsedMs, pauseActiveSession, startActiveSession, syncWakeLock } from "../../workouts/active-session.js";
 import {
   describeIntensity,
   intensityBaseline,
@@ -268,6 +268,7 @@ export function renderDayOverlay(root) {
   const intensity = intensityDetail ? intensityDetail.label : null;
   const intensityTip = escapeAttr(describeIntensity(intensityDetail));
   const color = colorFor(letter, store.data.order);
+  const focusHtml = hasActiveHere && hasExercises ? `<div class="focus-card" id="focusCard">${focusInnerHtml(dayEx, a.state === "paused")}</div>` : "";
   const sessionHeadHtml = `<div class="sheet-session-head">
     <div class="ssh-top">
       <span class="ssh-badge" style="${toneVars(color)}">${w.isRest ? ICONS.moonSmall : letter}</span>
@@ -291,6 +292,7 @@ export function renderDayOverlay(root) {
   html += `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle sheetSubtitle" id="daySheet">
     <div class="sheet-handle" id="sheetHandle"></div>
     ${sessionHeadHtml}
+    ${focusHtml}
     <div class="sheet-chips">
       ${store.data.order
         .map((k) => {
@@ -341,9 +343,13 @@ export function renderDayOverlay(root) {
       const a2 = store.data.activeSession;
       const hasActive = (a2.state === "running" || a2.state === "paused") && dateKey === todayKey() && a2.letter === letter;
       if (!hasActive) return;
-      clockEl.textContent = fmtClock(Math.floor(activeElapsedMs() / 1000));
+      const t = fmtClock(Math.floor(activeElapsedMs() / 1000));
+      clockEl.textContent = t;
+      const fc = document.getElementById("focusClock");
+      if (fc) fc.textContent = t;
     }, 1000);
   }
+  bindFocusCard(root, dayEx);
   document.querySelectorAll('[data-role="sheetletter"]').forEach((b) => {
     b.addEventListener("click", () => {
       if (store.overlay.frozen && b.dataset.letter !== store.overlay.letter) {
@@ -473,6 +479,7 @@ export function renderDayOverlay(root) {
       }
       const numBtn = row.querySelector('[data-role="settype"]');
       if (numBtn) numBtn.innerHTML = setNumHtml(set, setidx);
+      refreshFocusCard(root, dayEx);
       autoSaveOverlay();
       if (set.done) {
         if (prMsg) {
@@ -780,4 +787,79 @@ export async function undoToday() {
   render();
   await persist();
   showToast("Desfeito");
+}
+
+/* ============================================================
+   EM FOCO (v10.7): exercício e série atuais, cronômetro grande,
+   Pausar/Retomar e "Concluir série" (marca a próxima série pendente).
+   ============================================================ */
+function currentFocus(dayEx) {
+  const log = store.overlay.log || {};
+  let doneSets = 0;
+  let totalSets = 0;
+  let cur = null;
+  dayEx.forEach((ex) => {
+    const sets = (log[ex.id] || []).filter((x) => x && x.type !== "warm");
+    totalSets += sets.length;
+    sets.forEach((x) => x.done && doneSets++);
+    if (!cur) {
+      const all = log[ex.id] || [];
+      const idx = all.findIndex((x) => x && !x.done);
+      if (idx >= 0) cur = { ex, idx, total: all.length };
+    }
+  });
+  return { cur, doneSets, totalSets };
+}
+
+function focusInnerHtml(dayEx, paused) {
+  const { cur, doneSets, totalSets } = currentFocus(dayEx);
+  const pct = totalSets ? Math.round((doneSets / totalSets) * 100) : 0;
+  const R = 44;
+  const C = 2 * Math.PI * R;
+  const elapsed = fmtClock(Math.floor(activeElapsedMs() / 1000));
+  return `<div class="fc-ring" role="img" aria-label="${doneSets} de ${totalSets} séries feitas">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="pc-ring-bg" cx="50" cy="50" r="${R}"/><circle class="pc-ring-fg" cx="50" cy="50" r="${R}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - pct / 100)).toFixed(1)}"/></svg>
+      <span class="fc-clock" id="focusClock">${elapsed}</span>
+      <span class="fc-ring-sub">${doneSets}/${totalSets} séries</span>
+    </div>
+    <div class="fc-info">
+      ${
+        cur
+          ? `<span class="fc-label">${paused ? "Pausado · " : ""}Exercício atual</span>
+      <span class="fc-name">${escapeHtml(cur.ex.name || "Exercício")}</span>
+      <span class="fc-set">Série ${cur.idx + 1} de ${cur.total}</span>`
+          : `<span class="fc-label">Tudo feito</span><span class="fc-name">Todas as séries concluídas</span><span class="fc-set">Finalize o treino na tela inicial</span>`
+      }
+      <div class="fc-actions">
+        <button type="button" class="footer-btn" id="focusPauseBtn">${paused ? ICONS.playSm + " Retomar" : ICONS.pauseSm + " Pausar"}</button>
+        ${cur ? `<button type="button" class="footer-btn primary" id="focusDoneBtn" data-exid="${escapeAttr(cur.ex.id)}" data-setidx="${cur.idx}">${ICONS.check} Concluir série</button>` : ""}
+      </div>
+    </div>`;
+}
+
+function refreshFocusCard(root, dayEx) {
+  const card = document.getElementById("focusCard");
+  if (!card) return;
+  card.innerHTML = focusInnerHtml(dayEx, store.data.activeSession.state === "paused");
+  bindFocusCard(root, dayEx);
+}
+
+function bindFocusCard(root, dayEx) {
+  const pauseBtn = document.getElementById("focusPauseBtn");
+  if (pauseBtn)
+    pauseBtn.addEventListener("click", () => {
+      const st = store.data.activeSession;
+      if (st.state === "running") pauseActiveSession();
+      else if (st.state === "paused") startActiveSession(st.letter);
+      refreshFocusCard(root, dayEx);
+    });
+  const doneBtn = document.getElementById("focusDoneBtn");
+  if (doneBtn)
+    doneBtn.addEventListener("click", () => {
+      const target = root.querySelector(`[data-role="toggleSet"][data-exid="${doneBtn.dataset.exid.replace(/"/g, "")}"][data-setidx="${doneBtn.dataset.setidx}"]`);
+      if (target) {
+        target.click(); // mesmo caminho do ✓ da série: recorde, descanso, salvamento
+        target.closest(".sheet-ex-row")?.scrollIntoView({ block: "center", behavior: "smooth" });
+      }
+    });
 }
