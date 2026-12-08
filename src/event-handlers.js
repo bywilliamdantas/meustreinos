@@ -1,6 +1,6 @@
 import { playBeep, unlockAudio } from "./audio/beep.js";
 import { setAvatar } from "./storage/avatar.js";
-import { doLogout, hasActiveWorkout, writeIdleDays } from "./auth/session.js";
+import { appUrl, doLogout, hasActiveWorkout, switchRole, writeIdleDays } from "./auth/session.js";
 import { openPinSheet } from "./views/pin-view.js";
 import { normalizeBackupEvery, snoozeUntilIso } from "./backup/backup-reminder.js";
 import { exportBackup, exportCsv } from "./backup/import-export.js";
@@ -32,6 +32,8 @@ import {
 } from "./views/overlays/overlay-manager.js";
 import { render } from "./views/render.js";
 import { cloudDownload, cloudUpload, validCloudUrl, writeCloudConfig } from "./backup/cloud-sync.js";
+import { fetchAccountBackup, sendAccountBackup, writeAccountBackupState } from "./backup/account-backup.js";
+import { authErrorMessage, loadProvider, MIN_PASSWORD } from "./auth/provider.js";
 import { cancelActiveSession, endActiveSession, pauseActiveSession, startActiveSession, syncWakeLock } from "./workouts/active-session.js";
 import { currentWeeklyGoal, isRestLetter, sessionsFor } from "./workouts/sessions.js";
 import { MAX_WEEKLY_GOAL, MIN_WEEKLY_GOAL } from "./workouts/weekly-goal.js";
@@ -746,6 +748,77 @@ export function attachHandlers() {
   if (exportBtn) exportBtn.addEventListener("click", exportBackup);
   const exportCsvBtn = $("exportCsvBtn");
   if (exportCsvBtn) exportCsvBtn.addEventListener("click", exportCsv);
+  /* Conta por e-mail (v10.5) */
+  document.querySelectorAll(".fb-connect-btn").forEach((b) =>
+    b.addEventListener("click", () => {
+      // sessão antiga: vai para o login por e-mail (os treinos continuam no aparelho)
+      store.loginMode = "password";
+      doLogout();
+    })
+  );
+  const changePassForm = $("changePassForm");
+  if (changePassForm)
+    changePassForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const err = (m) => {
+        $("cpError").textContent = m;
+        $("cpSubmit").disabled = false;
+      };
+      const cur = $("cpCurrent").value;
+      const a = $("cpNew").value;
+      if (!cur) return err("Digite sua senha atual.");
+      if (a.length < MIN_PASSWORD) return err(`A nova senha precisa ter pelo menos ${MIN_PASSWORD} caracteres.`);
+      if (a !== $("cpNew2").value) return err("As duas senhas novas não são iguais.");
+      if (a === cur) return err("A nova senha é igual à atual.");
+      $("cpSubmit").disabled = true;
+      $("cpError").textContent = "";
+      try {
+        const p = await loadProvider();
+        await p.changePassword(cur, a);
+      } catch (ex) {
+        const code = (ex && ex.code) || "";
+        return err(code === "auth/invalid-credential" || code === "auth/wrong-password" ? "Senha atual incorreta." : authErrorMessage(ex));
+      }
+      changePassForm.reset();
+      $("cpSubmit").disabled = false;
+      showToast("Senha alterada");
+    });
+  const asGestorBtn = $("asGestorBtn");
+  if (asGestorBtn) asGestorBtn.addEventListener("click", () => switchRole("gestor"));
+  const cpSendLinkBtn = $("cpSendLinkBtn");
+  if (cpSendLinkBtn)
+    cpSendLinkBtn.addEventListener("click", async () => {
+      cpSendLinkBtn.disabled = true;
+      try {
+        const p = await loadProvider();
+        await p.sendReset(store.currentUser.email, appUrl());
+        showToast(`Link enviado para ${store.currentUser.email}`);
+      } catch (ex) {
+        showToast(authErrorMessage(ex));
+      }
+      cpSendLinkBtn.disabled = false;
+    });
+  /* Backup na conta (v10.5) */
+  const acctAutoToggle = $("acctAutoToggle");
+  if (acctAutoToggle) acctAutoToggle.addEventListener("change", (e) => writeAccountBackupState({ auto: !!e.target.checked }));
+  const acctBackupNowBtn = $("acctBackupNowBtn");
+  if (acctBackupNowBtn)
+    acctBackupNowBtn.addEventListener("click", async () => {
+      acctBackupNowBtn.disabled = true;
+      await sendAccountBackup();
+      render();
+    });
+  const acctRestoreBtn = $("acctRestoreBtn");
+  if (acctRestoreBtn)
+    acctRestoreBtn.addEventListener("click", async () => {
+      acctRestoreBtn.disabled = true;
+      const got = await fetchAccountBackup();
+      acctRestoreBtn.disabled = false;
+      if (!got) return;
+      openImportChoice(got.parsed);
+      const fixMsg = importFixMessage(got.check);
+      if (fixMsg) showToast(fixMsg);
+    });
   /* Backup na nuvem (v10.4) */
   const cloudSaveCfgBtn = $("cloudSaveCfgBtn");
   if (cloudSaveCfgBtn)

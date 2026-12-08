@@ -15,6 +15,11 @@ export const store = {
   perfilOpen: false,
   perfilEditingName: false,
   dadosBackupOpen: false,
+  resetCode: null, // v10.5: código do link "nova senha" do e-mail (?mode=resetPassword&oobCode=…)
+  linkPending: null,
+  rolePending: null,
+  gestorList: null, // v10.6: conta aluno+gestor esperando escolher como entrar // v10.5: primeiro login por e-mail esperando escolher o perfil do aparelho
+  authInfo: "",
   ajustesSection: null, // v10.4: subtela aberta em Ajustes ("conta" | "treino" | "aparencia" | "sobre")
   data: {
     order: ["A", "B", "C"],

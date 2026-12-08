@@ -5,7 +5,6 @@ export const AUTOBACKUP_MAX = 5;
 
 export const SESSION_KEY = "gym-session";
 
-export const USERS_URL = "users.json";
 
 export function storageKey() {
   return store.currentUser ? `${STORAGE_KEY}:${store.currentUser.username}` : STORAGE_KEY;

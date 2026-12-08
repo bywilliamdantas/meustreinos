@@ -1,4 +1,4 @@
-import { enforceSessionExpiry, readSession, touchSession } from "./auth/session.js";
+import { enforceSessionExpiry, readSession, touchSession, verifyAccessInBackground } from "./auth/session.js";
 import { refreshBackupInfo, takeAutoBackup } from "./backup/auto-backup.js";
 import { requestPersistentStorage } from "./backup/storage-status.js";
 import { initAudioUnlock } from "./audio/beep.js";
@@ -15,7 +15,8 @@ import { applyTheme, getThemePref } from "./theme.js";
 import "./ui/exercise-lightbox.js";
 import { showToast } from "./ui/toast.js";
 import { backgroundUpdateCheck, checkForUpdate, reloadOnce } from "./update/sw-update.js";
-import { renderLogin } from "./views/login-view.js";
+import { readResetCodeFromUrl, renderLogin } from "./views/login-view.js";
+import { rememberAccount } from "./auth/account.js";
 import { flushAutoSave } from "./views/overlays/day-overlay.js";
 import { renderRestTimer } from "./views/overlays/rest-timer.js";
 import { render } from "./views/render.js";
@@ -85,13 +86,22 @@ export async function bootApp() {
     showToast("Armazenamento indisponível (modo privado?).");
     return;
   }
-  store.currentUser = readSession();
-  if (store.currentUser) {
-    touchSession(true);
-    store.activeTab = getTabFromHash() || "inicio";
-    await bootApp();
-  } else {
+  // link "criar nova senha" do e-mail: abre a tela de nova senha antes de tudo
+  store.resetCode = readResetCodeFromUrl();
+  if (store.resetCode) {
     renderLogin();
+  } else {
+    store.currentUser = readSession();
+    if (store.currentUser) {
+      touchSession(true);
+      if (store.currentUser.uid && store.currentUser.role !== "gestor")
+        rememberAccount(store.currentUser.username, store.currentUser.uid, store.currentUser.email, store.currentUser.roles);
+      setTimeout(verifyAccessInBackground, 3000); // bloqueado/sem liberação → sai (só com internet)
+      store.activeTab = getTabFromHash() || "inicio";
+      await bootApp();
+    } else {
+      renderLogin();
+    }
   }
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden" && store.currentUser) saveOnHide();
