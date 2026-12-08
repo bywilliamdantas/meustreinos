@@ -1,4 +1,4 @@
-import { tryLogin } from "../auth/crypto.js";
+import { authErrorMessage, loadProvider } from "../auth/provider.js";
 import { hasPin, isValidPin, isWeakPin, pinSupported, removePin, setPin } from "../auth/pin.js";
 import { ICONS } from "../data/icons.js";
 import { store } from "../store.js";
@@ -11,8 +11,8 @@ export function openPinSheet() {
   renderOverlay();
 }
 
-/* Criar/alterar PIN: pede a senha atual (prova de que quem está criando o PIN
-   conhece a senha — e funciona só com conexão para conferir em users.json). */
+/* Criar/alterar PIN: pede a senha atual da conta (conferida no Firebase — precisa de
+   conexão e do login por e-mail, v10.5). */
 export function renderPinOverlay(root) {
   const user = store.currentUser;
   const has = hasPin(user.username);
@@ -61,8 +61,14 @@ export function renderPinOverlay(root) {
     if (isWeakPin(pin)) return err("PIN fácil demais (como 0000 ou 1234). Escolha outro.");
     $("pinSave").disabled = true;
     $("pinError").textContent = "";
-    const r = await tryLogin(user.username, pass);
-    if (!r.ok) return err(/inválid/.test(r.msg) ? "Senha incorreta." : r.msg);
+    if (!user.uid) return err("Entre com seu e-mail primeiro (Ajustes → Conta e acesso).");
+    try {
+      const p = await loadProvider();
+      await p.reauth(pass);
+    } catch (e) {
+      const code = (e && e.code) || "";
+      return err(code === "auth/invalid-credential" || code === "auth/wrong-password" ? "Senha incorreta." : authErrorMessage(e));
+    }
     try {
       await setPin(user, pin);
     } catch (e) {

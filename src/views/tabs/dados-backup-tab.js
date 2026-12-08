@@ -4,6 +4,7 @@ import { ICONS } from "../../data/icons.js";
 import { store } from "../../store.js";
 import { escapeAttr, escapeHtml } from "../../utils/dom.js";
 import { cloudConfigured, readCloudConfig } from "../../backup/cloud-sync.js";
+import { readAccountBackupState } from "../../backup/account-backup.js";
 import { storageUsageHtml } from "../storage-usage-view.js";
 
 /* Tela Dados e backup (aberta a partir de Ajustes) — separado de render.js na v10.4 (antes, render() montava TODAS as abas a cada toque). */
@@ -23,7 +24,37 @@ export function renderDadosBackupTab() {
     : cloud.lastError
       ? `Último envio falhou: ${escapeHtml(cloud.lastError)}`
       : `Último envio: ${when(cloud.lastSyncAt)}`;
-  const cloudHtml = `<p class="settings-section">Backup na nuvem (Google Drive)</p>
+  const acc = readAccountBackupState();
+  const u = store.currentUser;
+  const accStatus = !u.uid
+    ? "Conta não conectada"
+    : acc.lastError
+      ? `Último envio falhou: ${escapeHtml(acc.lastError)}`
+      : `Último envio: ${when(acc.lastSyncAt)}`;
+  const accountHtml = `<p class="settings-section">Backup na sua conta</p>
+    <div class="card cloud-card">
+      <div class="cloud-status${u.uid && !acc.lastError && acc.lastSyncAt ? " ok" : acc.lastError ? " err" : ""}">
+        <span class="cloud-dot" aria-hidden="true"></span><span>${accStatus}</span>
+      </div>
+      ${
+        u.uid
+          ? `<div class="idle-hint">Guardado na conta <b>${escapeHtml(u.email)}</b>. Só você tem acesso. Em outro aparelho, é só entrar com o mesmo e-mail.</div>
+      <label class="reminder-row">
+        <span>Enviar sozinho ao finalizar cada treino</span>
+        <span class="switch">
+          <input type="checkbox" id="acctAutoToggle" ${acc.auto ? "checked" : ""} aria-label="Backup automático na conta">
+          <span class="slider"></span>
+        </span>
+      </label>
+      <div class="cloud-actions two">
+        <button type="button" class="footer-btn primary" id="acctBackupNowBtn">${ICONS.upload} Enviar agora</button>
+        <button type="button" class="footer-btn" id="acctRestoreBtn">${ICONS.download} Restaurar</button>
+      </div>`
+          : `<div class="idle-hint">Entre com seu e-mail para guardar seus treinos na sua conta, automaticamente.</div>
+      <button type="button" class="footer-btn primary fb-connect-btn">Entrar com e-mail</button>`
+      }
+    </div>`;
+  const cloudHtml = `<details class="drive-details"${cloudOk ? " open" : ""}><summary class="settings-section">Backup no Google Drive (opcional)</summary>
     <div class="card cloud-card">
       <div class="cloud-status${cloudOk && !cloud.lastError ? " ok" : cloud.lastError ? " err" : ""}">
         <span class="cloud-dot" aria-hidden="true"></span><span id="cloudStatusText">${cloudStatus}</span>
@@ -47,7 +78,7 @@ export function renderDadosBackupTab() {
         <button type="button" class="footer-btn" id="cloudRestoreBtn"${cloudOk ? "" : " disabled"}>${ICONS.download} Restaurar</button>
       </div>
       <div class="idle-hint">Grava o backup numa pasta do <b>seu</b> Google Drive, por um script que você publica uma vez (arquivo <code>tools/backup-nuvem.gs</code>, passo a passo no README). A chave fica só neste aparelho e não vai junto nos backups exportados.</div>
-    </div>`;
+    </div></details>`;
   const dadosBackupHtml = `<button type="button" class="back-link" id="dadosBackupBackBtn">${ICONS.left} Ajustes</button>
     <h1 class="tab-title mt-2">Dados e Backup</h1>
 
@@ -60,6 +91,8 @@ export function renderDadosBackupTab() {
     </div>
 
     ${storageUsageHtml()}
+
+    ${accountHtml}
 
     ${cloudHtml}
 

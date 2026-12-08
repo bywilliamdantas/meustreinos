@@ -4,7 +4,7 @@
      de 16 bytes, via crypto.subtle. Nunca em texto puro.
    - Chave própria por usuário no localStorage ("gym-pin:<usuario>"), FORA de
      store.data: não entra em exportação nem nos backups automáticos.
-   - Não substitui a senha: ela continua valendo (users.json não muda) e é o
+   - Não substitui a senha da conta (e-mail): ela continua valendo e é o
      caminho de recuperação. 5 erros seguidos bloqueiam o PIN até entrar com
      a senha uma vez.
    ============================================================ */

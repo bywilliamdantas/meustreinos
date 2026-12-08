@@ -7,8 +7,9 @@ import { store } from "../store.js";
 import { showToast } from "../ui/toast.js";
 import { renderLogin } from "../views/login-view.js";
 import { renderOverlay } from "../views/overlays/overlay-manager.js";
-import { fetchUsers, tryLogin } from "./crypto.js";
-import { isValidPin, resetPinFails, verifyPin } from "./pin.js";
+import { accountOf, localProfiles, profileDisplayName, rememberAccount, suggestProfile, usernameForEmail, usernameFromEmail } from "./account.js";
+import { hasPin, isValidPin, resetPinFails, verifyPin } from "./pin.js";
+import { authErrorMessage, isEmail, loadProvider } from "./provider.js";
 
 export function migrateUserDataIfNeeded(username) {
   try {
@@ -27,11 +28,13 @@ export function migrateUserDataIfNeeded(username) {
 
 const LAST_USER_KEY = "gym-last-user";
 
-// Só o nome de usuário fica guardado (a senha nunca é gravada pelo app — quem
-// guarda a senha é o gerenciador de senhas do navegador/iCloud Keychain).
+// Só o e-mail fica guardado (a senha nunca é gravada pelo app — quem guarda a senha
+// é o gerenciador de senhas do navegador/iCloud Keychain). Valores antigos (apelido,
+// antes da v10.5) são ignorados.
 export function readRememberedUser() {
   try {
-    return window.localStorage.getItem(LAST_USER_KEY) || "";
+    const v = window.localStorage.getItem(LAST_USER_KEY) || "";
+    return isEmail(v) ? v : "";
   } catch (e) {}
   return "";
 }
@@ -48,7 +51,7 @@ function rememberUser(username, keep) {
 function storeCredential(user, password) {
   try {
     if (window.PasswordCredential && navigator.credentials && navigator.credentials.store) {
-      const cred = new window.PasswordCredential({ id: user.username, password, name: user.name || user.username });
+      const cred = new window.PasswordCredential({ id: user.email || user.username, password, name: user.name || user.username });
       navigator.credentials.store(cred).catch(() => {});
     }
   } catch (e) {}
@@ -121,7 +124,7 @@ export function touchSession(force) {
     const last = lastOpenOf(s);
     if (!force && s.v === 2 && Date.now() - last < TOUCH_EVERY_MS) return;
     const store_ = cur.area === "local" ? window.localStorage : window.sessionStorage;
-    store_.setItem(SESSION_KEY, JSON.stringify({ v: 2, username: s.username, name: s.name, lastOpenAt: Date.now() }));
+    store_.setItem(SESSION_KEY, JSON.stringify({ v: 2, username: s.username, name: s.name, uid: s.uid, email: s.email, lastOpenAt: Date.now() }));
   } catch (e) {}
 }
 
@@ -141,10 +144,10 @@ export function readSession() {
       }
       touchSession(true);
     }
-    return {
-      username: s.username,
-      name: s.name || s.username
-    };
+    const user = { username: s.username, name: s.name || s.username };
+    // v10.5: sessões abertas pelo login por e-mail trazem a conta; as antigas (apelido) não
+    if (s.uid) Object.assign(user, { uid: s.uid, email: s.email || "" });
+    return user;
   } catch (e) {}
   return null;
 }
@@ -154,6 +157,8 @@ export function writeSession(user, keep) {
     v: 2,
     username: user.username,
     name: user.name,
+    uid: user.uid || undefined,
+    email: user.email || undefined,
     lastOpenAt: Date.now()
   });
   try {
@@ -193,75 +198,164 @@ export function enforceSessionExpiry() {
 
 async function finishLogin(user, keep, password) {
   migrateUserDataIfNeeded(user.username);
+  if (user.uid) rememberAccount(user.username, user.uid, user.email);
+  if (password) resetPinFails(user.username); // entrou com a senha: destrava o PIN
   store.currentUser = user;
   writeSession(user, keep);
-  rememberUser(user.username, keep);
+  rememberUser(user.email || "", keep);
   if (password && keep) storeCredential(user, password);
   store.authError = "";
+  store.authInfo = "";
   store.loginUser = "";
   store.loginMode = null;
+  store.linkPending = null;
   store.activeTab = getTabFromHash() || "inicio";
   await bootApp();
+  if (user.uid) offerCloudRestoreIfEmpty(); // aparelho novo: oferece trazer o backup da conta
 }
 
-export async function doLogin(username, password, keep) {
-  store.authBusy = true;
-  store.authError = "";
-  store.loginUser = username;
-  renderLogin();
-  const r = await tryLogin(username, password);
+const loginFail = (msg) => {
   store.authBusy = false;
-  if (!r.ok) {
-    store.authError = r.msg;
-    renderLogin();
-    return;
-  }
-  resetPinFails(r.user.username);
-  await finishLogin(r.user, keep, password);
-}
+  store.authError = msg;
+  renderLogin();
+};
 
-/* Login com PIN. Online, confere se o usuário ainda existe em users.json;
-   offline, vale o cadastro local (o PIN foi criado após uma senha válida). */
-export async function doLoginPin(username, pin, keep) {
+/* Login por e-mail e senha (Firebase). Depois descobre QUAL perfil do aparelho é
+   desta conta: o salvo na nuvem, o já vinculado aqui, ou pergunta (primeira vez). */
+export async function doLogin(email, password, keep) {
+  email = String(email || "").trim();
   store.authBusy = true;
   store.authError = "";
-  store.loginUser = username;
+  store.authInfo = "";
+  store.loginUser = email;
   renderLogin();
-  let user = null;
-  const fail = (msg) => {
+  if (!isEmail(email)) return loginFail("Digite um e-mail válido.");
+  if (!password) return loginFail("Digite sua senha.");
+  let p, fb;
+  try {
+    p = await loadProvider();
+    fb = await p.signIn(email, password, keep);
+  } catch (e) {
+    return loginFail(authErrorMessage(e));
+  }
+  let profile = null;
+  try {
+    profile = await p.getProfile(fb.uid);
+  } catch (e) {}
+  const known = (profile && profile.username) || usernameForEmail(fb.email);
+  if (known) {
+    const user = { username: known, name: (profile && profile.name) || profileDisplayName(known), uid: fb.uid, email: fb.email };
+    if (!profile) p.setProfile(fb.uid, { username: user.username, name: user.name, email: fb.email }).catch(() => {});
     store.authBusy = false;
-    store.authError = msg;
-    renderLogin();
-  };
-  if (!isValidPin(pin)) return fail("Digite os 4 dígitos do PIN.");
+    return finishLogin(user, keep, password);
+  }
+  const profiles = localProfiles();
+  store.authBusy = false;
+  if (!profiles.length) return completeLink(usernameFromEmail(fb.email), { fb, keep, password });
+  // primeira vez com treinos já salvos neste aparelho: pergunta de quem são
+  store.linkPending = { fb, keep, password, options: profiles, suggested: suggestProfile(fb.email, profiles) };
+  renderLogin();
+}
+
+/* Conclui o vínculo escolhido na tela "Seus treinos neste aparelho". choice: username ou null (começar do zero). */
+export async function completeLink(choice, pending = store.linkPending) {
+  if (!pending) return;
+  const { fb, keep, password } = pending;
+  const username = choice || usernameFromEmail(fb.email, localProfiles());
+  const user = { username, name: profileDisplayName(username), uid: fb.uid, email: fb.email };
+  try {
+    const p = await loadProvider();
+    await p.setProfile(fb.uid, { username, name: user.name, email: fb.email });
+  } catch (e) {} // sem Firestore agora: o vínculo local vale e a nuvem é gravada no próximo login
+  return finishLogin(user, keep, password);
+}
+
+/* Login com PIN (só neste aparelho). A conta continua conectada enquanto houver PIN
+   (sair com PIN ativo só "tranca" o app), então o backup na conta segue valendo. */
+export async function doLoginPin(identifier, pin, keep) {
+  store.authBusy = true;
+  store.authError = "";
+  store.loginUser = identifier;
+  renderLogin();
+  const username = usernameForEmail(identifier) || String(identifier || "").trim();
+  if (!isValidPin(pin)) return loginFail("Digite os 4 dígitos do PIN.");
   const r = await verifyPin(username, pin);
   if (!r.ok) {
     if (r.locked) {
       store.loginMode = "password";
-      return fail("PIN bloqueado por erros seguidos. Entre com a senha.");
+      return loginFail("PIN bloqueado por erros seguidos. Entre com a senha.");
     }
-    return fail(r.error ? "Não foi possível verificar o PIN neste navegador." : `PIN incorreto. ${r.left} tentativa(s) restante(s).`);
+    return loginFail(r.error ? "Não foi possível verificar o PIN neste navegador." : `PIN incorreto. ${r.left} tentativa(s) restante(s).`);
   }
-  user = { username: r.rec.username, name: r.rec.name };
-  const users = await fetchUsers();
-  if (users) {
-    const u = users.find((x) => x.username.toLowerCase() === user.username.toLowerCase());
-    if (!u) return fail("Esse usuário não existe mais. Fale com seu treinador.");
-    user = { username: u.username, name: u.name || u.username };
-  }
+  const acc = accountOf(r.rec.username);
+  const user = { username: r.rec.username, name: r.rec.name || profileDisplayName(r.rec.username) };
+  if (acc && acc.uid) Object.assign(user, { uid: acc.uid, email: acc.email || "" });
   store.authBusy = false;
   await finishLogin(user, keep, null);
 }
 
+/* "Esqueci minha senha": o Firebase manda um link por e-mail que abre a tela de nova senha do app. */
+export async function doSendReset(email) {
+  email = String(email || "").trim();
+  if (!isEmail(email)) {
+    store.authError = "Digite seu e-mail no campo acima e toque de novo em “Esqueci minha senha”.";
+    renderLogin();
+    return;
+  }
+  store.authBusy = true;
+  store.authError = "";
+  renderLogin();
+  try {
+    const p = await loadProvider();
+    await p.sendReset(email, appUrl());
+    store.authInfo = `Se existir uma conta com ${email}, enviamos um link para criar uma nova senha. Confira também a caixa de spam.`;
+  } catch (e) {
+    store.authError = authErrorMessage(e);
+  }
+  store.authBusy = false;
+  renderLogin();
+}
+
+/* Endereço do app (sem ?mode=… nem #aba) — destino do link do e-mail. */
+export function appUrl() {
+  try {
+    return window.location.origin + window.location.pathname;
+  } catch (e) {
+    return "";
+  }
+}
+
 export function doLogout() {
+  const user = store.currentUser;
   persistOnHide(); // grava o núcleo e inicia o flush das sessões antes de trocar de usuário
   clearSession();
+  // sem PIN, sair desconecta a conta; com PIN, só tranca (o PIN volta a abrir sem senha)
+  if (user && user.uid && !hasPin(user.username)) loadProvider().then((p) => p.signOut()).catch(() => {});
   store.currentUser = null;
   store.authError = "";
   store.overlay = null;
+  // o próximo login começa do Início, não na subtela em que se saiu (Perfil, Ajustes…)
+  store.perfilOpen = false;
+  store.dadosBackupOpen = false;
+  store.ajustesSection = null;
+  store.treinosView = "list";
   renderOverlay();
   try {
     window.location.hash = "";
   } catch (e) {}
   renderLogin();
+}
+
+/* Aparelho sem treinos + backup na conta: oferece restaurar (mesma escolha do importar). */
+async function offerCloudRestoreIfEmpty() {
+  try {
+    const hasSessions = Object.keys(store.data.sessions || {}).length > 0;
+    if (hasSessions) return;
+    const { fetchAccountBackup } = await import("../backup/account-backup.js");
+    const got = await fetchAccountBackup({ quiet: true });
+    if (!got) return;
+    const { openImportChoice } = await import("../views/overlays/overlay-manager.js");
+    openImportChoice(got.parsed);
+    showToast("Encontramos o backup da sua conta");
+  } catch (e) {}
 }

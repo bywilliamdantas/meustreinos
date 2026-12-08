@@ -7,6 +7,7 @@ import { fmtClock, fmtDuration, todayKey } from "../utils/format.js";
 import { newSessionId } from "../utils/ids.js";
 import { render } from "../views/render.js";
 import { autoCloudUpload } from "../backup/cloud-sync.js";
+import { autoAccountBackup } from "../backup/account-backup.js";
 import { sessionsFor, stampSnapshot } from "./sessions.js";
 import { workoutLabel } from "./workouts.js";
 
@@ -88,7 +89,10 @@ export function endActiveSession() {
   persist();
   showToast(`${workoutLabel(letter)[0].toUpperCase()}${workoutLabel(letter).slice(1)} finalizado · ${fmtDuration(totalMs)}`);
   // v10.4: backup na nuvem automático (só se configurado); espera o persist para enviar o histórico já gravado
-  setTimeout(() => autoCloudUpload(), 1500);
+  setTimeout(() => {
+    autoAccountBackup(); // v10.5: backup na conta (Firebase)
+    autoCloudUpload(); // Google Drive (opcional)
+  }, 1500);
 }
 
 export function cancelActiveSession() {

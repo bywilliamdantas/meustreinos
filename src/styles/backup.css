@@ -350,3 +350,83 @@
 .cloud-card code {
   font-size: 12px;
 }
+
+/* ---------- v10.5: conta e backup na conta ---------- */
+.account-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: var(--s4);
+}
+.account-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.account-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 700;
+}
+.account-pill {
+  flex: none;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 700;
+}
+.account-pill.warn {
+  background: var(--danger-bg);
+  color: var(--danger-text);
+}
+.account-sub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+.account-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--divider);
+}
+.account-form .hidden {
+  display: none;
+}
+.account-link {
+  align-self: flex-start;
+  min-height: var(--tap);
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--accent-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.cloud-actions.two {
+  grid-template-columns: repeat(2, 1fr);
+}
+.drive-details > summary {
+  cursor: pointer;
+  list-style: none;
+}
+.drive-details > summary::-webkit-details-marker {
+  display: none;
+}
+.drive-details > summary::after {
+  content: " ▾";
+}
+.drive-details[open] > summary::after {
+  content: " ▴";
+}

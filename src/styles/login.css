@@ -264,3 +264,85 @@ body:has(.login-wrap) .tabbar {
   letter-spacing: 0.5em;
   font-variant-numeric: tabular-nums;
 }
+
+/* ---------- v10.5: conta por e-mail ---------- */
+.login-forgot {
+  align-self: center;
+  margin-top: 6px;
+  min-height: var(--tap);
+  padding: 0 12px;
+  background: none;
+  border: none;
+  color: var(--on-ink-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.login-wrap > .login-forgot {
+  margin: 12px auto 0;
+  position: relative;
+  z-index: 1;
+}
+.login-info {
+  padding: 10px 14px;
+  border-radius: var(--r-ctl);
+  background: var(--on-ink-fill);
+  border: 1px solid var(--on-ink-line);
+  color: var(--white);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.login-sub strong {
+  color: var(--white);
+}
+.login-form.hidden {
+  display: none;
+}
+.link-wrap .login-title {
+  margin-top: auto;
+}
+.link-wrap .login-sub {
+  margin-bottom: 20px;
+}
+.link-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.link-opt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: var(--r-ctl);
+  background: var(--on-ink-fill);
+  border: 1px solid var(--on-ink-line);
+  cursor: pointer;
+}
+.link-opt:has(input:checked) {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.link-opt input {
+  accent-color: var(--accent);
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+.link-opt-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--white);
+}
+.link-opt-text span {
+  font-size: 12px;
+  color: var(--on-ink-text-soft);
+}
+.link-note {
+  margin: 4px 2px 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--on-ink-text-soft);
+}

@@ -66,6 +66,10 @@ export function renderHomeTab() {
           : `${w} treino${w === 1 ? "" : "s"} desde o último backup`;
     banners += `<div class="banner info backup-banner"><span class="banner-ico" aria-hidden="true">${ICONS.download}</span><span class="banner-text"><strong>Backup recomendado</strong><span>${reasonTxt}.</span></span><span class="banner-actions"><button id="backupSnoozeBtn" class="muted">Depois</button><button id="backupNowBtn" class="banner-cta">Exportar</button></span></div>`;
   }
+  // v10.5: sessão aberta pelo login antigo (apelido) — convida a entrar com o e-mail
+  if (!store.currentUser.uid) {
+    banners += `<div class="banner info backup-banner"><span class="banner-ico" aria-hidden="true">${ICONS.user}</span><span class="banner-text"><strong>Novo login por e-mail</strong><span>Entre com seu e-mail para ativar o backup na conta e a recuperação de senha.</span></span><span class="banner-actions"><button class="banner-cta fb-connect-btn">Entrar</button></span></div>`;
+  }
   const bannersHtml = banners ? `<div class="banners">${banners}</div>` : "";
   const todayDuration = totalDurationForDay(todayKey());
   const todayIsRest = todayCount > 0 && isRestLetter(todayArr[todayArr.length - 1].letter);

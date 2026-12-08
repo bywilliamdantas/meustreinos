@@ -4,9 +4,10 @@ import { daysSince } from "../../exercises/exercises.js";
 import { store } from "../../store.js";
 import { getThemePref } from "../../theme.js";
 import { avatarInnerHtml, userDisplayName } from "../../ui/helpers.js";
-import { escapeHtml } from "../../utils/dom.js";
+import { escapeAttr, escapeHtml } from "../../utils/dom.js";
 import { autoWeeklyGoal, currentWeeklyGoal } from "../../workouts/sessions.js";
 import { hasPin, pinSupported } from "../../auth/pin.js";
+import { MIN_PASSWORD } from "../../auth/provider.js";
 import { readIdleDays } from "../../auth/session.js";
 import { SESSION_IDLE_OPTIONS } from "../../data/constants.js";
 
@@ -20,11 +21,12 @@ export function renderAjustesTab() {
   const unitTxt = store.data.settings.unit === "lb" ? "lb" : "kg";
   const themeTxt = themePref === "light" ? "Tema claro" : themePref === "auto" ? "Tema automático" : "Tema escuro";
   const idleDays = readIdleDays(store.currentUser.username);
-  const pinTxt = pinSupported() && hasPin(store.currentUser.username) ? "PIN ativo" : "senha";
+  const pinTxt = pinSupported() && hasPin(store.currentUser.username) ? "PIN ativo" : store.currentUser.uid ? escapeHtml(store.currentUser.email) : "conta não conectada";
   const SECTIONS = {
     conta: {
       title: "Conta e acesso",
-      html: `<div class="card conta-extra">
+      html: `${accountCardHtml()}
+      <div class="card conta-extra">
       ${
         pinSupported()
           ? `<button type="button" class="settings-row" id="pinRowBtn">
@@ -178,7 +180,7 @@ export function renderAjustesTab() {
       ${ICONS.right}
     </button>
     <div class="card list ajustes-menu">
-      ${item("conta", ICONS.lock, "Conta e acesso", `Entrar com ${pinTxt} · conectado por ${idleDays} dias`)}
+      ${item("conta", ICONS.lock, "Conta e acesso", `${pinTxt} · conectado por ${idleDays} dias`)}
       ${item("treino", ICONS.timer, "Treino", `Descanso ${store.data.settings.restDuration}s · meta ${currentWeeklyGoal()}×/semana · lembrete ${r.enabled ? r.time : "desligado"}`)}
       ${item("aparencia", themePref === "light" ? ICONS.sunSmall : ICONS.moonSmall, "Aparência", `${themeTxt} · ${unitTxt}`)}
       ${item("", ICONS.download, "Dados e backup", `Último backup: ${bkTxt}`, "openDadosBackupBtn")}
@@ -186,4 +188,28 @@ export function renderAjustesTab() {
     </div>
     <div class="app-footer">William Dantas - ©2026</div>`;
   return ajustesHtml;
+}
+
+/* Conta por e-mail (v10.5): e-mail, alterar senha e link de redefinição. */
+function accountCardHtml() {
+  const u = store.currentUser;
+  if (!u.uid)
+    return `<div class="card account-card">
+      <div class="account-head"><span class="account-title">Login por e-mail</span><span class="account-pill warn">não conectado</span></div>
+      <p class="idle-hint">Entre com seu e-mail para ativar o backup automático na sua conta e poder recuperar a senha.</p>
+      <button type="button" class="footer-btn primary fb-connect-btn">Entrar com e-mail</button>
+    </div>`;
+  return `<div class="card account-card">
+      <div class="account-head"><span class="account-title">${escapeHtml(u.email)}</span><span class="account-pill">conectado</span></div>
+      <form class="account-form" id="changePassForm" autocomplete="on">
+        <input type="email" class="hidden" autocomplete="username" value="${escapeAttr(u.email)}" tabindex="-1" aria-hidden="true">
+        <p class="account-sub">Alterar senha</p>
+        <label class="cloud-field"><span>Senha atual</span><input type="password" id="cpCurrent" autocomplete="current-password"></label>
+        <label class="cloud-field"><span>Nova senha (mínimo ${MIN_PASSWORD} caracteres)</span><input type="password" id="cpNew" autocomplete="new-password"></label>
+        <label class="cloud-field"><span>Repita a nova senha</span><input type="password" id="cpNew2" autocomplete="new-password"></label>
+        <div class="pin-error" id="cpError" role="alert"></div>
+        <button type="submit" class="footer-btn primary" id="cpSubmit">Alterar senha</button>
+      </form>
+      <button type="button" class="account-link" id="cpSendLinkBtn">Esqueci a senha atual: enviar link para meu e-mail</button>
+    </div>`;
 }
