@@ -5,7 +5,7 @@ import { spawnSync } from "child_process";
 import { JSDOM } from "jsdom";
 import fs from "fs";
 
-const SCENARIOS = ["migrate", "reset", "newdevice"];
+const SCENARIOS = ["migrate", "reset", "newdevice", "gestor"];
 const SCEN = process.argv[2];
 if (!SCEN) {
   let bad = 0;
@@ -46,7 +46,12 @@ global.fetch = async () => ({ ok: false, status: 404, json: async () => ({}) });
 
 const { makeFakeAuth } = await import("./helpers/fake-auth.mjs");
 const PASS = "senha-certa";
-const fake = makeFakeAuth({ accounts: [{ uid: "uw", email: "williamadrianodantas@gmail.com", password: PASS }] });
+const fake = makeFakeAuth({
+  accounts: [
+    { uid: "uw", email: "williamadrianodantas@gmail.com", password: PASS, access: null }, // gestor inicial: liberação criada no 1º login
+    { uid: "ux", email: "estranho@x.com", password: PASS, access: null } // conta criada por fora, sem liberação
+  ]
+});
 window.__MT_FAKE_AUTH__ = fake;
 
 const pad = (n) => String(n).padStart(2, "0");
@@ -107,6 +112,10 @@ if (SCEN === "migrate") {
   check("senha errada: mensagem genérica", /E-mail ou senha inválidos/.test($(".login-error")?.textContent || ""));
 
   await login("williamadrianodantas@gmail.com", PASS);
+  check("conta do gestor inicial (aluno + gestor): pergunta como entrar", !!document.querySelector('[data-role-choice="aluno"]') && !!document.querySelector('[data-role-choice="gestor"]'));
+  check("liberação do gestor inicial criada sozinha", fake.access.get("williamadrianodantas@gmail.com")?.gestor === true && fake.access.get("williamadrianodantas@gmail.com")?.uid === "uw");
+  document.querySelector('[data-role-choice="aluno"]').click();
+  await wait(600);
   check("1º login com treinos no aparelho: pergunta qual perfil é seu", !!$("#linkForm"));
   const opts = [...document.querySelectorAll('input[name="linkProfile"]')].map((i) => i.value);
   check("opções: os perfis do aparelho + começar do zero", JSON.stringify(opts) === JSON.stringify(["mariana", "william", ""]), JSON.stringify(opts));
@@ -184,7 +193,9 @@ if (SCEN === "migrate") {
   check("e-mail lembrado no campo", $("#loginUser").value === "williamadrianodantas@gmail.com");
   setVal($("#loginPass"), "nova-senha-1");
   $("#loginSubmit").click();
-  await wait(900);
+  await wait(700);
+  document.querySelector('[data-role-choice="aluno"]')?.click();
+  await wait(700);
   check("2º login vai direto ao perfil certo (sem perguntar), abrindo no Início", !onLogin() && /Peito do William/.test(text()) && !!$("#heroCard"));
 
   // esqueci minha senha (tela de login)
@@ -223,14 +234,78 @@ if (SCEN === "reset") {
   check("senha trocada: volta ao login com aviso e e-mail preenchido", onLogin() && /Senha alterada/.test(text()) && $("#loginUser").value === "williamadrianodantas@gmail.com");
   check("endereço limpo (sem o código na URL)", !/oobCode/.test(window.location.href));
   await login("williamadrianodantas@gmail.com", "senha-nova-9");
-  check("entra com a senha nova", !onLogin() || !!$("#linkForm"));
+  check("entra com a senha nova", !onLogin() || !!$("#linkForm") || !!document.querySelector("[data-role-choice]"));
 }
 
 if (SCEN === "newdevice") {
   await login("williamadrianodantas@gmail.com", PASS);
+  document.querySelector('[data-role-choice="aluno"]')?.click();
   await wait(800);
   check("aparelho novo: entra direto no perfil da conta", !onLogin() && sess()?.username === "william");
   check("oferece restaurar o backup da conta (mesclar/substituir)", !!document.querySelector("#sheetRoot .sheet") && /Encontramos o backup/.test($("#toast").textContent));
+}
+
+if (SCEN === "gestor") {
+  await login("estranho@x.com", PASS);
+  check("conta sem liberação não entra", onLogin() && /não foi liberado/.test($(".login-error")?.textContent || "") && fake.calls.some((c) => c[0] === "signOut"));
+
+  await login("williamadrianodantas@gmail.com", PASS);
+  document.querySelector('[data-role-choice="gestor"]').click();
+  await wait(900);
+  check("modo gestor: painel de gestão, sem abas de treino", /Gestão/.test(text()) && !!$("#gestorAddForm") && document.getElementById("tabBar").children.length === 0 && !$("#heroCard"));
+  check("lista mostra o próprio gestor", /williamadrianodantas@gmail.com/.test($("#gestorList").textContent) && /\(você\)/.test($("#gestorList").textContent));
+
+  const add = async (nome, email, senha, gestor) => {
+    setVal($("#gaNome"), nome);
+    setVal($("#gaEmail"), email);
+    setVal($("#gaSenha"), senha);
+    $("#gaGestor").checked = !!gestor;
+    $("#gestorAddForm").dispatchEvent(new window.Event("submit", { cancelable: true }));
+    await wait(600);
+  };
+  await add("Mariana", "mariana@x.com", "123", false);
+  check("senha inicial curta recusada", /pelo menos 6/.test($("#gaError").textContent));
+  await add("Mariana", "Mariana@X.com", "senha-mari", false);
+  check("cadastra a aluna: cria a conta e libera o acesso", fake.calls.some((c) => c[0] === "createAccount") && fake.access.get("mariana@x.com")?.aluno === true && !!fake.access.get("mariana@x.com")?.uid);
+  check("aluna aparece na lista", /mariana@x.com/.test($("#gestorList").textContent));
+  check("o gestor continua logado como ele mesmo depois de cadastrar", (await fake.currentUser()).uid === "uw");
+  await add("Estranho", "estranho@x.com", "qualquer1", false);
+  check("e-mail que já tinha conta: só libera o acesso", fake.access.get("estranho@x.com")?.aluno === true && !fake.access.get("estranho@x.com")?.uid && /já existia/.test($("#toast").textContent));
+
+  document.querySelector('[data-g-action="reset"][data-email="mariana@x.com"]').click();
+  await wait();
+  check("link de nova senha enviado para a aluna", fake.calls.some((c) => c[0] === "sendReset" && c[1] === "mariana@x.com"));
+  check("gestor não pode bloquear a si mesmo", !document.querySelector('[data-g-action="block"][data-email="williamadrianodantas@gmail.com"]'));
+  document.querySelector('[data-g-action="block"][data-email="mariana@x.com"]').click();
+  await wait();
+  $("#confirmYes").click();
+  await wait(500);
+  check("bloquear grava no acesso e a lista mostra 'Bloqueado'", fake.access.get("mariana@x.com")?.bloqueado === true && /Bloqueado/.test($("#gestorList").textContent));
+
+  // trocar para aluno sem sair da conta
+  $("#gestorAsAlunoBtn").click();
+  await wait(900);
+  check("botão Aluno troca para o modo aluno sem pedir senha", !onLogin() && !$("#gestorAddForm") && document.getElementById("tabBar").children.length > 0);
+  $('[data-role="gotab"][data-tab="ajustes"]').click();
+  await wait();
+  $('[data-role="ajustessection"][data-section="conta"]').click();
+  await wait();
+  check("Conta e acesso (aluno) oferece 'Entrar como gestor'", !!$("#asGestorBtn"));
+  $("#asGestorBtn").click();
+  await wait(900);
+  check("e volta para o painel do gestor", !!$("#gestorAddForm"));
+
+  // sair e testar as contas cadastradas
+  $("#gestorLogoutBtn").click();
+  await wait();
+  $("#confirmYes").click();
+  await wait();
+  await login("mariana@x.com", "senha-mari");
+  check("aluna bloqueada não entra", onLogin() && /bloqueado/.test($(".login-error")?.textContent || ""));
+  fake.access.get("mariana@x.com").bloqueado = false;
+  await login("mariana@x.com", "senha-mari");
+  check("aluna liberada (só aluno) entra direto, sem a tela de escolha", !onLogin() && !document.querySelector("[data-role-choice]") && !!$("#heroCard"));
+  check("sessão da aluna sem papel de gestor", sess()?.role === "aluno" && sess()?.roles?.gestor === false);
 }
 
 check("sem erros de JavaScript", errors.length === 0, errors.join("\n"));

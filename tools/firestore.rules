@@ -1,0 +1,38 @@
+rules_version = '2';
+// Meus Treinos v10.6 — cole em: Firebase → Firestore Database → Regras → Publicar.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null && request.auth.token.email != null; }
+    function myEmail() { return request.auth.token.email.lower(); }
+    function accessPath() { return /databases/$(database)/documents/acessos/$(myEmail()); }
+    function myAccess() { return get(accessPath()).data; }
+    // liberado = existe acesso para o meu e-mail, com o MEU uid, e não bloqueado
+    function liberado() { return signedIn() && exists(accessPath()) && myAccess().get('uid', '') == request.auth.uid && myAccess().get('bloqueado', false) != true; }
+    // primeiro gestor do app (o mesmo e-mail de GESTOR_INICIAL em src/auth/provider.js)
+    function gestorInicial() { return signedIn() && myEmail() == "williamadrianodantas@gmail.com"; }
+    function isGestor() { return gestorInicial() || (liberado() && myAccess().get('gestor', false) == true); }
+    function isAluno() { return liberado() && myAccess().get('aluno', false) == true; }
+
+    // quem pode entrar e com qual papel — só gestor grava
+    match /acessos/{email} {
+      allow get: if signedIn() && (email == myEmail() || isGestor());
+      allow list: if isGestor();
+      allow create, update, delete: if isGestor();
+      // 1º login de uma conta liberada: a própria pessoa grava SÓ o uid dela, uma única vez
+      allow update: if signedIn() && email == myEmail()
+        && !('uid' in resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid;
+    }
+
+    // perfil e backup de cada aluno: só o próprio aluno liberado
+    match /usuarios/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid && isAluno();
+    }
+    // o gestor vê só a DATA do último backup (nunca os treinos)
+    match /usuarios/{uid}/backup/meta {
+      allow get: if isGestor();
+    }
+  }
+}

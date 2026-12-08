@@ -61,6 +61,13 @@ test("vínculo conta ↔ perfil gravado no aparelho (para PIN e uso offline)", (
   account.rememberAccount("william", "uid-1", "William@X.com", ls);
   assert.deepEqual(account.accountOf("william", ls), { uid: "uid-1", email: "William@X.com" });
   assert.equal(account.usernameForEmail("william@x.com", ls), "william");
+  account.rememberAccount("ana", "uid-2", "ana@x.com", { aluno: true, gestor: true }, ls);
+  assert.deepEqual(account.accountOf("ana", ls).roles, { aluno: true, gestor: true });
+});
+
+test("perfil técnico do modo gestor não aparece como perfil de treinos", () => {
+  const ls = memLs({ "gym-data-v2:__gestor__": "{}", "gym-data-v2:ana": "{}" });
+  assert.deepEqual(account.localProfiles(ls), ["ana"]);
 });
 
 test("nome de exibição: o salvo nos dados ou o apelido com inicial maiúscula", () => {

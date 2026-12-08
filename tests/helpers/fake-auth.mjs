@@ -6,6 +6,10 @@ export function makeFakeAuth({ accounts = [], signedIn = null } = {}) {
   const byEmail = new Map(accounts.map((a) => [a.email.toLowerCase(), { ...a }]));
   const profiles = new Map(accounts.filter((a) => a.profile).map((a) => [a.uid, { ...a.profile }]));
   const backups = new Map();
+  // v10.6: liberação por e-mail. Padrão: toda conta dada é aluno liberado; `access: null` = sem liberação.
+  const access = new Map(
+    accounts.filter((a) => a.access !== null).map((a) => [a.email.toLowerCase(), { aluno: true, gestor: false, bloqueado: false, uid: a.uid, nome: a.email.split("@")[0], ...(a.access || {}) }])
+  );
   const resetCodes = new Map();
   const calls = [];
   let current = signedIn ? [...byEmail.values()].find((a) => a.uid === signedIn) || null : null;
@@ -14,6 +18,7 @@ export function makeFakeAuth({ accounts = [], signedIn = null } = {}) {
     calls,
     profiles,
     backups,
+    access,
     resetCodes,
     async currentUser() {
       return pub(current);
@@ -61,6 +66,37 @@ export function makeFakeAuth({ accounts = [], signedIn = null } = {}) {
     async setProfile(uid, data) {
       calls.push(["setProfile", uid, data]);
       profiles.set(uid, { ...(profiles.get(uid) || {}), ...data });
+    },
+    async getAccess(email) {
+      const a = access.get(String(email).toLowerCase());
+      return a ? { email: String(email).toLowerCase(), ...a } : null;
+    },
+    async listAccess() {
+      if (!current || !access.get(current.email.toLowerCase())?.gestor) throw err("permission-denied");
+      return [...access.entries()].map(([email, a]) => ({ email, ...a }));
+    },
+    async setAccess(email, data) {
+      const me = current && access.get(current.email.toLowerCase());
+      const bootstrap = current && current.email.toLowerCase() === "williamadrianodantas@gmail.com"; // igual às regras
+      if (!current || !((me && me.gestor) || bootstrap)) throw err("permission-denied");
+      calls.push(["setAccess", email, data]);
+      access.set(String(email).toLowerCase(), { ...(access.get(String(email).toLowerCase()) || {}), ...data });
+    },
+    async claimAccess(email, uid) {
+      const a = access.get(String(email).toLowerCase());
+      if (!current || current.uid !== uid || !a || a.uid) throw err("permission-denied");
+      a.uid = uid;
+    },
+    async createAccount(email, password) {
+      if (byEmail.has(String(email).toLowerCase())) throw err("auth/email-already-in-use");
+      const uid = "u-" + email.split("@")[0];
+      byEmail.set(String(email).toLowerCase(), { uid, email, password });
+      calls.push(["createAccount", email]);
+      return { uid };
+    },
+    async getBackupMeta(uid) {
+      const b = backups.get(uid);
+      return b ? { savedAt: b.savedAt } : null;
     },
     async saveBackup(uid, json) {
       if (!current || current.uid !== uid) throw err("permission-denied");

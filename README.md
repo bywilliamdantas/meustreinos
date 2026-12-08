@@ -274,7 +274,9 @@ O app usa o projeto Firebase `meus-treinos-e6f58` (plano gratuito Spark). No con
 
 - **Cadastrar alguém:** Segurança → Authentication → Usuários → Adicionar usuário (e-mail e senha). No primeiro login, a pessoa escolhe qual perfil do aparelho é dela.
 - **Link do e-mail abrir o app:** Authentication → Templates → Redefinição de senha → lápis → "Personalizar URL de ação" → `https://bywilliamdantas.github.io/meustreinos/`. (Sem isso o link abre a página padrão do Firebase, que também funciona.)
-- **Regras do Firestore:** cada conta só lê/grava `usuarios/{uid}/…` (veja a regra no passo a passo da conversa de configuração).
+- **Regras do Firestore:** copie `tools/firestore.rules` em Firestore Database → Regras → Publicar. Elas garantem: só gestor cadastra/libera/bloqueia (`acessos/{e-mail}`); cada aluno só lê/grava os próprios dados (`usuarios/{uid}`); o gestor vê só a data do último backup.
+- **Cadastro pelo app:** o painel do gestor cria a conta no Firebase sem trocar o login do gestor. Para funcionar, deixe ligado em Authentication → Configurações → Ações do usuário → "Ativar criação (inscrição)". Contas criadas por fora não entram sem liberação.
+- **Excluir uma conta de vez:** só pelo console (Authentication → Usuários). No app, use Bloquear.
 - A configuração do Firebase em `src/auth/firebase-impl.js` é pública por natureza; quem protege os dados são as regras.
 
 ## Backup na nuvem (Google Drive)
@@ -290,6 +292,13 @@ O app não tem servidor, então o backup na nuvem usa um pequeno script do Googl
 Os arquivos ficam na pasta "Meus Treinos - backups" do seu Drive: um atual por usuário e uma cópia por dia (30 mais recentes). A chave fica só no aparelho (`gym-cloud:<usuário>` no localStorage) e não vai junto nos backups exportados. Se alterar o script, publique uma **nova versão** da mesma implantação para manter a URL.
 
 ## Novidades desta versão
+
+### v10.6 — Gestor e alunos
+- **Papéis por conta:** aluno, gestor ou os dois. Conta com os dois papéis vê a tela "Entrar como Aluno / Gestor" depois do login (e troca depois sem sair).
+- **Painel do gestor** (sem abas de treino): cadastrar pessoa (nome, e-mail, senha inicial, "também é gestor"), lista com papéis e data do último backup, enviar link de nova senha, bloquear/desbloquear. O gestor não vê os treinos de ninguém.
+- **Só entra quem foi liberado:** conta sem liberação (ex.: criada por fora) ou bloqueada não entra; ao abrir o app com internet, a liberação é conferida de novo.
+- `williamadrianodantas@gmail.com` é o primeiro gestor (aluno + gestor), liberado sozinho no primeiro login.
+- **Regras novas do Firestore:** `tools/firestore.rules` (copiar e publicar no console).
 
 ### v10.5 — Conta por e-mail (Firebase)
 - **Login por e-mail e senha** (Firebase Authentication). O `users.json` público e o gerador de hash saíram.
