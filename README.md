@@ -293,6 +293,17 @@ Os arquivos ficam na pasta "Meus Treinos - backups" do seu Drive: um atual por u
 
 ## Novidades desta versão
 
+### v10.7 — Repaginação pela especificação visual
+- Cores da especificação: fundo #090B0A / #191C1B, verde-limão #C5FF00; brilho neon só em ações e destaques (botão principal, aba ativa, próximo treino, logo, foco). Logo e ícones atualizados.
+- **Login** com faixas limão nos cantos e tela própria **Recuperar senha**.
+- **Início** em painel: "Olá, …!", card **Seu progresso** (anel da meta semanal, sequência, peso atual), frequência da semana, **Atalhos** e frase do dia.
+- **Treino em andamento:** card em foco com cronômetro grande, exercício e série atuais, progresso das séries, **Pausar/Retomar** e **Concluir série**.
+- **Histórico:** "Por mês" (calendário) ou "Todos" (linha do tempo com status), e gráfico **Treinos por semana** (8 semanas, com valores e datas).
+- **Perfil:** peso atual, altura e idade; **Meus dados** (nome, altura, ano de nascimento); "Sair" separado.
+- **Ajustes:** "Compartilhar app" e "Sair da conta" separado das demais opções.
+- **Gestor:** visão geral (pessoas, ativas, pendentes, bloqueadas), alerta de 1º acesso pendente, busca, filtros, ações por pessoa num menu (link de senha, tornar/remover gestor, bloquear).
+- Corrigido: "Backup recomendado" e "Último backup" agora consideram o backup na conta e no Drive.
+
 ### v10.6 — Gestor e alunos
 - **Papéis por conta:** aluno, gestor ou os dois. Conta com os dois papéis vê a tela "Entrar como Aluno / Gestor" depois do login (e troca depois sem sair).
 - **Painel do gestor** (sem abas de treino): cadastrar pessoa (nome, e-mail, senha inicial, "também é gestor"), lista com papéis e data do último backup, enviar link de nova senha, bloquear/desbloquear. O gestor não vê os treinos de ninguém.

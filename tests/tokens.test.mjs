@@ -106,9 +106,9 @@ check("views: só style com valor de dado (--tone/--pct); nada de estilo estáti
 // Toda cor nasce em tokens.css; CSS e JS usam var(--token). Exceções (cada uma com o porquê);
 // um hex novo, ou diferente do listado, em qualquer arquivo de src/ ou no index.html derruba o teste.
 const HEX_ALLOW = {
-  "src/theme.js": ["#f2f3f5", "#0b0c0e"], // theme-color da barra do navegador: literal por exigência do <meta>; igualdade com --bg conferida acima
-  "index.html": ["#0b0c0e"], // idem (valor estático do <meta name=\"theme-color\">)
-  "src/data/constants.js": ["#c6f432", "#38bdf8", "#a78bfa", "#fbbf24", "#f472b6", "#2dd4bf"], // PALETTE: cor de dado do treino (vira --tone inline, com alfa hex anexado)
+  "src/theme.js": ["#f2f3f5", "#090b0a"], // theme-color da barra do navegador: literal por exigência do <meta>; igualdade com --bg conferida acima
+  "index.html": ["#090b0a"], // idem (valor estático do <meta name=\"theme-color\">)
+  "src/data/constants.js": ["#c5ff00", "#38bdf8", "#a78bfa", "#fbbf24", "#f472b6", "#2dd4bf"], // PALETTE: cor de dado do treino (vira --tone inline, com alfa hex anexado)
   "src/config.js": ["#8b8b94"], // REST_COLOR: cor de dado do descanso (idem)
   "src/icons-svg.js": "*" // ilustração do logo (gradientes do desenho, não UI)
 };

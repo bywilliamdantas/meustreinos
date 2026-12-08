@@ -197,8 +197,21 @@ test("migrateSettings: dados antigos recebem todos os padrões", () => {
     keepAwake: true,
     beepEnabled: true,
     avatarUrl: null,
-    displayName: ""
+    displayName: "",
+    heightCm: null, // v10.7: Perfil → Meus dados
+    birthYear: null
   });
+});
+
+test("migrateSettings (v10.7): altura e ano de nascimento válidos ficam; inválidos viram null", () => {
+  const ok = { settings: { heightCm: "172", birthYear: 1997 } };
+  migrateSettings(ok);
+  assert.equal(ok.settings.heightCm, 172);
+  assert.equal(ok.settings.birthYear, 1997);
+  const bad = { settings: { heightCm: 20, birthYear: 3000 } };
+  migrateSettings(bad);
+  assert.equal(bad.settings.heightCm, null);
+  assert.equal(bad.settings.birthYear, null);
 });
 
 test("migrateSettings: preserva valores já escolhidos", () => {

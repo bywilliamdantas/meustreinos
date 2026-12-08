@@ -207,15 +207,21 @@ if (SCEN === "migrate") {
   await wait();
   $("#confirmYes").click();
   await wait();
-  setVal($("#loginUser"), "");
   $("#loginForgot").click();
   await wait();
-  check("esqueci a senha sem e-mail: pede o e-mail", /Digite seu e-mail/.test($(".login-error")?.textContent || ""));
-  setVal($("#loginUser"), "williamadrianodantas@gmail.com");
-  $("#loginForgot").click();
+  check("'Esqueci minha senha' abre a tela própria 'Recuperar senha'", /Recuperar senha/.test(text()) && !!$("#forgotForm"));
+  setVal($("#forgotEmail"), "");
+  $("#forgotForm").dispatchEvent(new window.Event("submit", { cancelable: true }));
+  await wait();
+  check("recuperar senha sem e-mail: pede um e-mail válido", /e-mail válido/.test($(".login-error")?.textContent || ""));
+  setVal($("#forgotEmail"), "williamadrianodantas@gmail.com");
+  $("#forgotForm").dispatchEvent(new window.Event("submit", { cancelable: true }));
   await wait();
   const sent = fake.calls.filter((c) => c[0] === "sendReset").pop();
-  check("esqueci a senha: envia o link e avisa (sem dizer se a conta existe)", /Se existir uma conta/.test($(".login-info")?.textContent || "") && sent[1] === "williamadrianodantas@gmail.com");
+  check("recuperar senha: envia o link e avisa (sem dizer se a conta existe)", /Se existir uma conta/.test($(".login-info")?.textContent || "") && sent[1] === "williamadrianodantas@gmail.com");
+  $("#forgotBackLink").click();
+  await wait();
+  check("'Voltar para o login' volta com o e-mail preenchido", !!$("#loginForm") && $("#loginUser").value === "williamadrianodantas@gmail.com");
   check("o link volta para o endereço do app", sent[2] === BASE, sent[2]);
 }
 
@@ -255,6 +261,10 @@ if (SCEN === "gestor") {
   check("modo gestor: painel de gestão, sem abas de treino", /Gestão/.test(text()) && !!$("#gestorAddForm") && document.getElementById("tabBar").children.length === 0 && !$("#heroCard"));
   check("lista mostra o próprio gestor", /williamadrianodantas@gmail.com/.test($("#gestorList").textContent) && /\(você\)/.test($("#gestorList").textContent));
 
+  check("visão geral com números reais", /Pessoas/.test($("#gestorOverview").textContent) && /Ativas/.test($("#gestorOverview").textContent));
+  $("#gestorAddToggle").click();
+  await wait(100);
+  check("'Cadastrar pessoa' abre o formulário", !$("#gestorAddForm").classList.contains("hidden"));
   const add = async (nome, email, senha, gestor) => {
     setVal($("#gaNome"), nome);
     setVal($("#gaEmail"), email);
@@ -272,10 +282,26 @@ if (SCEN === "gestor") {
   await add("Estranho", "estranho@x.com", "qualquer1", false);
   check("e-mail que já tinha conta: só libera o acesso", fake.access.get("estranho@x.com")?.aluno === true && !fake.access.get("estranho@x.com")?.uid && /já existia/.test($("#toast").textContent));
 
+  setVal($("#gestorSearch"), "mari");
+  await wait(100);
+  check("busca filtra a lista", /mariana@x.com/.test($("#gestorList").textContent) && !/estranho@x.com/.test($("#gestorList").textContent));
+  document.querySelector('[data-gfilter="pendentes"]').click();
+  await wait(100);
+  check("filtro 'Pendentes' + busca: ninguém (Mariana já tem conta)", /Ninguém encontrado/.test($("#gestorList").textContent));
+  document.querySelector('[data-gfilter="todos"]').click();
+  setVal($("#gestorSearch"), "");
+  await wait(100);
+  check("ações ficam num menu por pessoa (fechado por padrão)", !document.querySelector('[data-g-action="reset"]'));
+  document.querySelector('[data-g-menu="mariana@x.com"]').click();
+  await wait(100);
   document.querySelector('[data-g-action="reset"][data-email="mariana@x.com"]').click();
   await wait();
   check("link de nova senha enviado para a aluna", fake.calls.some((c) => c[0] === "sendReset" && c[1] === "mariana@x.com"));
+  document.querySelector('[data-g-menu="williamadrianodantas@gmail.com"]').click();
+  await wait(100);
   check("gestor não pode bloquear a si mesmo", !document.querySelector('[data-g-action="block"][data-email="williamadrianodantas@gmail.com"]'));
+  document.querySelector('[data-g-menu="mariana@x.com"]').click();
+  await wait(100);
   document.querySelector('[data-g-action="block"][data-email="mariana@x.com"]').click();
   await wait();
   $("#confirmYes").click();
