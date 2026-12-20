@@ -6,7 +6,8 @@ import { persistOnHide } from "../persistence.js";
 import { store } from "../store.js";
 import { showToast } from "../ui/toast.js";
 import { renderLogin } from "../views/login-view.js";
-import { renderOverlay } from "../views/overlays/overlay-manager.js";
+import { fetchAccountBackup } from "../backup/account-backup.js";
+import { openImportChoice, renderOverlay } from "../views/overlays/overlay-manager.js";
 import { accountOf, localProfiles, profileDisplayName, rememberAccount, suggestProfile, usernameForEmail, usernameFromEmail } from "./account.js";
 import { hasPin, isValidPin, resetPinFails, verifyPin } from "./pin.js";
 import { authErrorMessage, GESTOR_INICIAL, isEmail, loadProvider } from "./provider.js";
@@ -433,10 +434,8 @@ async function offerCloudRestoreIfEmpty() {
   try {
     const hasSessions = Object.keys(store.data.sessions || {}).length > 0;
     if (hasSessions) return;
-    const { fetchAccountBackup } = await import("../backup/account-backup.js");
     const got = await fetchAccountBackup({ quiet: true });
     if (!got) return;
-    const { openImportChoice } = await import("../views/overlays/overlay-manager.js");
     openImportChoice(got.parsed);
     showToast("Encontramos o backup da sua conta");
   } catch (e) {}

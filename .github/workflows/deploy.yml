@@ -24,14 +24,22 @@ jobs:
       - name: Configurar Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Instalar dependências
         run: npm ci
 
-      - name: Build (Vite)
-        run: npm run build
+      # npm test faz o build (vite build) e roda todos os testes de tests/:
+      # se qualquer teste falhar, o job para aqui e nada é publicado.
+      - name: Testes + build (Vite)
+        run: npm test
+
+      - name: Conferir que o login antigo não vai para o site
+        run: |
+          for f in dist/users.json dist/gerar-hash.html; do
+            if [ -e "$f" ]; then echo "::error::$f não pode ser publicado"; exit 1; fi
+          done
 
       - name: Preparar artefato do Pages
         uses: actions/upload-pages-artifact@v3

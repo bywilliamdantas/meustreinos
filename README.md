@@ -50,11 +50,9 @@ meus-treinos/
 ├── public/                 → arquivos copiados como estão para o site final
 │   ├── manifest.json         → configuração do PWA
 │   ├── sw.js                  → service worker (uso offline + atualização)
-│   ├── users.json              → lista de usuários (apelido + hash da senha; você edita à mão)
 │   └── icons/                     → ícones do app (veja "Ícones" abaixo)
 ├── tests/                  → 22 arquivos de teste, rodados por `npm test` (ver "Testes")
 ├── tools/
-│   ├── gerar-hash.html      → ferramenta offline para gerar o hash das senhas (uso local; NÃO vai para o site publicado)
 │   └── build-font.py        → script que gera a fonte de números (src/fonts/treino-score.woff2)
 └── README.md
 ```
@@ -116,57 +114,22 @@ são só para quando você quiser testar ou conferir localmente antes de subir.
 
 ## Login
 
-O acesso ao app exige login, mas ele é uma **porta de cortesia, não segurança
-real**. Serve para alguém não abrir o app sem querer no seu iPhone destravado
-ou numa visita casual ao link. **Os dados (treinos, histórico, medidas, fotos)
-ficam no aparelho**, no `localStorage`/IndexedDB do navegador, sem servidor:
-quem tiver o aparelho destravado, ou souber abrir o DevTools, lê tudo sem passar
-pelo login. E como o app é estático, o `users.json` é público: qualquer pessoa
-com o link (ou com o repositório, se for público) baixa a lista de usuários e os
-hashes e pode tentar adivinhar senhas fracas offline. O que o app faz para
-dificultar isso, sem prometer mais do que entrega:
+O login é por **e-mail e senha na conta do Firebase** (Firebase Authentication),
+desde a v10.5. Não existe mais lista de usuários no site: o `users.json` público,
+o gerador de hash (`gerar-hash.html`) e o `src/auth/crypto.js` foram removidos
+na v10.7.1, e o workflow de publicação falha se algum deles voltar ao `dist/`.
 
-- **Hash forte:** a senha é guardada como PBKDF2-HMAC-SHA256 (600 mil iterações)
-  com um salt aleatório de 16 bytes, único por usuário — o mesmo padrão do PIN
-  (`src/auth/pin.js`). Formato do registro no `users.json`:
-  `{ "username", "name", "alg": "PBKDF2-SHA256", "iter": 600000, "salt": "<base64>", "hash": "<base64>" }`.
-- **Compatibilidade na transição:** registros no formato antigo
-  (`{ "username", "name", "salt", "hash" }`, com SHA-256 simples) continuam
-  entrando. Eles só passam a ter o hash novo quando você os gera de novo com
-  `tools/gerar-hash.html` (não há como converter sem saber a senha). Depois de
-  regenerar todos, o formato antigo pode ser tirado de `src/auth/crypto.js`.
-- **Só apelido:** o campo `name` do `users.json` é o apelido que aparece no app
-  (ex.: "William"), nunca o nome completo, porque o arquivo é público.
-- **Ferramenta fora do site:** `gerar-hash.html` fica em `tools/` e não entra no
-  build publicado. Abra o arquivo direto no seu computador.
-- **Senha longa e exclusiva:** use uma frase longa que você não usa em outro lugar.
-  Se o repositório já foi público com hashes do formato antigo, considere essas
-  senhas expostas e troque-as (o histórico do Git guarda as versões antigas do
-  `users.json`).
+- **Quem entra:** só contas liberadas pelo gestor (Painel do gestor → cadastrar
+  pessoa). Conta bloqueada ou criada por fora não entra.
+- **Esqueci / alterar senha:** pelo próprio app (link por e-mail do Firebase, ou
+  Ajustes → Conta e acesso).
+- **PIN:** continua como atalho neste aparelho (`src/auth/pin.js`).
+- **Senhas antigas:** os hashes do login antigo ficaram públicos enquanto o
+  `users.json` estava no site (e continuam no histórico do Git). Se alguma
+  daquelas senhas for usada em outro lugar, troque-a.
 
-**Para adicionar ou trocar um usuário:**
-
-1. Abra `tools/gerar-hash.html` (direto do seu computador, sem precisar estar
-   publicado — é uma página offline).
-2. Preencha usuário, apelido e senha (o salt aleatório é gerado sozinho).
-3. Toque em "Gerar e adicionar ao users.json" e depois em "Copiar" (ou
-   "Baixar users.json").
-4. Abra `public/users.json` no GitHub (ícone de lápis) e cole o conteúdo
-   completo, ou suba o arquivo baixado no lugar dele.
-5. Suba a alteração (commit). O GitHub Actions builda e publica sozinho em
-   1–2 minutos; depois disso, na próxima vez que o app checar atualização
-   (ou você tocar em Ajustes → Atualizar), o novo usuário passa a funcionar.
-
-O `users.json` de exemplo já vem com os usuários **william** e **mariana**
-(ainda no formato antigo de hash) — gere de novo com a ferramenta, troque ou
-remova antes de usar de verdade.
-
-Marcar **"Lembrar credenciais"** na tela de login guarda a sessão no
-aparelho (sobrevive a fechar o app); sem marcar, a sessão dura só enquanto a
-aba/app está aberto. Em ambos os casos a sessão vale só até o fim do dia:
-todo dia (depois da meia-noite) é preciso fazer login de novo, mesmo com
-"Lembrar credenciais" marcado — inclusive se o app ficar aberto durante a
-virada do dia, ele detecta e volta para a tela de login sozinho.
+A sessão fica salva no aparelho e só expira depois de um tempo **sem usar o
+app** (padrão: 30 dias; dá para mudar por usuário em Ajustes → Conta e acesso).
 
 ## Testes
 
@@ -292,6 +255,12 @@ O app não tem servidor, então o backup na nuvem usa um pequeno script do Googl
 Os arquivos ficam na pasta "Meus Treinos - backups" do seu Drive: um atual por usuário e uma cópia por dia (30 mais recentes). A chave fica só no aparelho (`gym-cloud:<usuário>` no localStorage) e não vai junto nos backups exportados. Se alterar o script, publique uma **nova versão** da mesma implantação para manter a URL.
 
 ## Novidades desta versão
+
+### v10.7.1 — Limpeza do login antigo e publicação com testes
+- **Removidos do repositório e do site:** `public/users.json` (que ainda estava público, com os hashes do login antigo), `public/gerar-hash.html`, `tools/gerar-hash.html` e `src/auth/crypto.js`. O envio pelo site do GitHub tinha adicionado os arquivos novos da v10.5 sem apagar os antigos.
+- **Publicação só com testes passando:** o workflow (`.github/workflows/deploy.yml`) voltou a rodar `npm test` (que já faz o build) antes de publicar, com Node 22, e falha se `users.json` ou `gerar-hash.html` aparecerem no `dist/`.
+- `.gitignore` com `node_modules/` e `dist/`.
+- Build sem avisos: `session.js` importa o backup da conta e a escolha de importação direto (eles já estavam no pacote principal).
 
 ### v10.7 — Repaginação pela especificação visual
 - Cores da especificação: fundo #090B0A / #191C1B, verde-limão #C5FF00; brilho neon só em ações e destaques (botão principal, aba ativa, próximo treino, logo, foco). Logo e ícones atualizados.
