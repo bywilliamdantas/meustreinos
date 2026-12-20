@@ -86,7 +86,8 @@ const stored = () => JSON.parse(localStorage.getItem("gym-data:u"));
 if (MODE === "login") {
   const c = $(".login-copyright");
   check("7. copyright visível na tela de login", !!c && /William Dantas/.test(c.textContent) && /2026/.test(c.textContent), c && c.textContent);
-  check("7. copyright fica no fim da tela (depois do rodapé)", $(".login-footer").nextElementSibling === c);
+  check("7. copyright fica no fim da tela (depois do formulário)", !!c && !c.nextElementSibling && !$(".login-footer"));
+  check("7. sem o rodapé \"Ainda não tem uma conta? Fale com o seu treinador\" (v10.8.1)", !/Ainda não tem uma conta|Fale com o seu treinador/.test($("#app").textContent));
 } else {
   // 3. home sem as seções
   check("3. home sem 'Último recorde'", !$("#goLastRecord") && !/Último recorde/.test($("#app").textContent));

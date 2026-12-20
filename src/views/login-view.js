@@ -4,7 +4,6 @@ import { authErrorMessage, loadProvider, MIN_PASSWORD } from "../auth/provider.j
 import { hasPin } from "../auth/pin.js";
 import { ICONS } from "../data/icons.js";
 import { store } from "../store.js";
-import { showToast } from "../ui/toast.js";
 import { escapeAttr, escapeHtml } from "../utils/dom.js";
 
 /* ============================================================
@@ -57,10 +56,6 @@ export function renderLogin() {
       <button type="button" class="login-forgot" id="loginForgot" ${store.authBusy ? "disabled" : ""}>Esqueci minha senha</button>
     </form>
 
-    <div class="login-footer">
-      Ainda não tem uma conta?<br>
-      <a href="#" id="loginHelpLink">Fale com o seu treinador</a>
-    </div>
     <div class="login-copyright">© 2026 William Dantas · Todos os direitos reservados</div>
   </div>`;
   const userInput = document.getElementById("loginUser");
@@ -120,12 +115,6 @@ export function renderLogin() {
     store.authInfo = "";
     renderLogin();
   });
-  const helpLink = document.getElementById("loginHelpLink");
-  if (helpLink)
-    helpLink.addEventListener("click", (e) => {
-      e.preventDefault();
-      showToast("Fale com seu treinador para criar seu acesso");
-    });
   if (!store.authBusy) (userInput.value ? (pinMode() ? pinInput : passInput) : userInput).focus();
 }
 

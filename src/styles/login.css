@@ -162,32 +162,17 @@ body:has(.login-wrap) {
   text-align: center;
 }
 
-.login-footer {
-  margin-top: auto;
-  padding-top: 28px;
-  padding-bottom: 0;
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.55);
-  text-align: center;
-  position: relative;
-  z-index: 1;
-}
 .login-copyright {
   position: relative;
   z-index: 1;
-  padding-top: 14px;
+  margin-top: auto; /* fica no fim da tela (v10.8.1: o rodapé "Fale com o seu treinador" saiu) */
+  padding-top: 28px;
   font-size: 12px;
   letter-spacing: 0.02em;
   line-height: 1.4;
   color: rgba(255, 255, 255, 0.38);
   text-align: center;
 }
-.login-footer a {
-  color: var(--accent);
-  font-weight: 700;
-  text-decoration: none;
-}
-
 .cta-btn {
   width: 100%;
   background: var(--accent);
@@ -237,7 +222,7 @@ body:has(.login-wrap) {
     height: 50px;
     margin-top: 8px;
   }
-  .login-wrap .login-footer {
+  .login-wrap .login-copyright {
     padding-top: 12px;
   }
 }

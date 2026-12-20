@@ -256,6 +256,9 @@ Os arquivos ficam na pasta "Meus Treinos - backups" do seu Drive: um atual por u
 
 ## Novidades desta versão
 
+### v10.8.1 — Tela de login
+- Saiu o rodapé "Ainda não tem uma conta? Fale com o seu treinador". O "Esqueci minha senha" continua, e o copyright fica no fim da tela.
+
 ### v10.8 — Timer de descanso profissional
 - **Dois modos:** barra compacta (acima da tab bar) e **tela cheia**. Toque no relógio da barra para expandir; na tela cheia, o botão ⌄, arrastar o topo para baixo ou Esc minimizam. O último modo usado vale para os próximos descansos (também em Ajustes → Treino → "Abrir o timer em tela cheia").
 - **Tela cheia:** anel grande com o tempo, total e "termina às", nome do exercício e a próxima série ("Próxima: 3ª de 4 séries · 60 kg × 10"); ajustes −30/−15/+15/+30 s; tempos prontos (0:30, 0:45, 1, 1:30, 2 e 3 min); Reiniciar, Pausar/Continuar e Pular; som liga/desliga ali mesmo.
