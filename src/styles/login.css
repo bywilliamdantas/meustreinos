@@ -8,41 +8,17 @@ body:has(.login-wrap) {
   overflow: hidden;
   overscroll-behavior: none;
 }
-.login-wrap {
-  position: fixed;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  width: 100%;
-  max-width: 430px;
-  margin: 0 auto;
-  height: 100vh;
-  height: 100dvh;
-  z-index: 5;
-  display: flex;
-  padding: calc(env(safe-area-inset-top) + clamp(16px, 5vh, 48px)) 24px calc(env(safe-area-inset-bottom) + 20px);
-  text-align: center;
-  overflow: hidden;
-  color: var(--white);
-}
+
 .login-wrap::before {
   content: "";
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 15% 25%, rgba(255, 255, 255, 0.05), transparent 40%),
-    radial-gradient(circle at 85% 75%, rgba(255, 255, 255, 0.04), transparent 40%);
+    radial-gradient(circle at 15% 25%, color-mix(in srgb, var(--white) 5%, transparent), transparent 40%),
+    radial-gradient(circle at 85% 75%, color-mix(in srgb, var(--white) 4%, transparent), transparent 40%);
   pointer-events: none;
 }
-.login-logo {
-  width: 104px;
-  height: 104px;
-  margin: 0 auto 22px;
-  overflow: hidden;
-  position: relative;
-  z-index: 1;
-}
+
 .login-logo svg {
   width: 100%;
   height: 100%;
@@ -54,23 +30,11 @@ body:has(.login-wrap) {
   object-fit: cover;
   display: block;
 }
-.login-title {
-  margin: 0 0 6px;
-  position: relative;
-  z-index: 1;
-  color: var(--white);
-}
-.login-sub {
-  color: rgba(255, 255, 255, 0.65);
-  margin: 0 0 32px;
-  position: relative;
-  z-index: 1;
-  font-weight: 500;
-}
+
 .login-form {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--s3);
   text-align: left;
   position: relative;
   z-index: 1;
@@ -79,22 +43,19 @@ body:has(.login-wrap) {
 .login-input-wrap {
   display: flex;
   align-items: center;
-  gap: 12px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: var(--r-ctl);
-  padding: 0 18px;
+  gap: var(--s3);
+  background: color-mix(in srgb, var(--white) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--white) 12%, transparent);
+  border-radius: var(--r-sm);
+  padding: 0 var(--s4);
   height: 54px;
   transition:
     border-color 0.15s ease,
     background 0.15s ease;
 }
-.login-input-wrap:focus-within {
-  border-color: var(--accent);
-  background: rgba(255, 255, 255, 0.09);
-}
+
 .login-input-wrap .li-icon {
-  color: rgba(255, 255, 255, 0.55);
+  color: color-mix(in srgb, var(--white) 55%, transparent);
   display: flex;
   flex-shrink: 0;
 }
@@ -105,18 +66,18 @@ body:has(.login-wrap) {
   border: none;
   outline: none;
   box-shadow: none;
-  font-size: 15px;
+  font-size: var(--fs-md);
   color: var(--white);
   font-family: inherit;
   padding: 0;
 }
 .login-input-wrap input::placeholder {
-  color: rgba(255, 255, 255, 0.42);
+  color: color-mix(in srgb, var(--white) 42%, transparent);
 }
 .login-input-wrap .pw-toggle {
   background: none;
   border: none;
-  color: rgba(255, 255, 255, 0.55);
+  color: color-mix(in srgb, var(--white) 55%, transparent);
   padding: 0;
   display: flex;
   align-items: center;
@@ -131,10 +92,10 @@ body:has(.login-wrap) {
 .login-keep-row {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin: 10px 4px 4px;
-  font-size: 14px;
-  color: rgba(255, 255, 255, 0.75);
+  gap: var(--s3);
+  margin: var(--s2) var(--s1) var(--s1);
+  font-size: var(--fs-sm);
+  color: color-mix(in srgb, var(--white) 75%, transparent);
   font-weight: 500;
 }
 .switch.lg {
@@ -153,12 +114,12 @@ body:has(.login-wrap) {
 
 .login-error {
   color: var(--danger-on-ink-soft);
-  background: rgba(255, 59, 48, 0.15);
-  border: 1px solid rgba(255, 59, 48, 0.3);
-  border-radius: 12px;
-  padding: 11px 14px;
-  font-size: 13px;
-  margin-top: 4px;
+  background: color-mix(in srgb, var(--red-raw) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--red-raw) 30%, transparent);
+  border-radius: var(--r-sm);
+  padding: var(--s3) var(--s4);
+  font-size: var(--fs-sm);
+  margin-top: var(--s1);
   text-align: center;
 }
 
@@ -166,11 +127,11 @@ body:has(.login-wrap) {
   position: relative;
   z-index: 1;
   margin-top: auto; /* fica no fim da tela (v10.8.1: o rodapé "Fale com o seu treinador" saiu) */
-  padding-top: 28px;
-  font-size: 12px;
+  padding-top: var(--s6);
+  font-size: var(--fs-xs);
   letter-spacing: 0.02em;
   line-height: 1.4;
-  color: rgba(255, 255, 255, 0.38);
+  color: color-mix(in srgb, var(--white) 38%, transparent);
   text-align: center;
 }
 .cta-btn {
@@ -179,8 +140,8 @@ body:has(.login-wrap) {
   color: var(--accent-on);
   border: none;
   height: 54px;
-  border-radius: var(--r-ctl);
-  font-size: 16px;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-md);
   font-weight: 800;
   letter-spacing: 0.01em;
   -webkit-appearance: none;
@@ -191,9 +152,9 @@ body:has(.login-wrap) {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--s2);
   cursor: pointer;
-  margin-top: 14px;
+  margin-top: var(--s3);
 }
 .cta-btn:active {
   transform: scale(0.98);
@@ -206,24 +167,24 @@ body:has(.login-wrap) {
   .login-wrap .login-logo {
     width: 84px;
     height: 84px;
-    margin-bottom: 14px;
-    border-radius: 22px;
+    margin-bottom: var(--s3);
+    border-radius: var(--r-lg);
   }
   .login-wrap .login-title {
-    font-size: 28px;
+    font-size: var(--fs-2xl);
   }
   .login-wrap .login-sub {
-    margin-bottom: 18px;
+    margin-bottom: var(--s4);
   }
   .login-wrap .login-input-wrap {
     height: 50px;
   }
   .login-wrap .cta-btn {
     height: 50px;
-    margin-top: 8px;
+    margin-top: var(--s2);
   }
   .login-wrap .login-copyright {
-    padding-top: 12px;
+    padding-top: var(--s3);
   }
 }
 
@@ -239,7 +200,7 @@ body:has(.login-wrap) .tabbar {
 }
 .login-mode-link {
   align-self: flex-end;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   color: var(--accent);
   text-decoration: none;
@@ -253,29 +214,29 @@ body:has(.login-wrap) .tabbar {
 /* ---------- v10.5: conta por e-mail ---------- */
 .login-forgot {
   align-self: center;
-  margin-top: 6px;
+  margin-top: var(--s1);
   min-height: var(--tap);
-  padding: 0 12px;
+  padding: 0 var(--s3);
   background: none;
   border: none;
   color: var(--on-ink-text);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--fs-sm);
   font-weight: 600;
   cursor: pointer;
 }
 .login-wrap > .login-forgot {
-  margin: 12px auto 0;
+  margin: var(--s3) auto 0;
   position: relative;
   z-index: 1;
 }
 .login-info {
-  padding: 10px 14px;
-  border-radius: var(--r-ctl);
+  padding: var(--s3) var(--s4);
+  border-radius: var(--r-sm);
   background: var(--on-ink-fill);
   border: 1px solid var(--on-ink-line);
   color: var(--white);
-  font-size: 13px;
+  font-size: var(--fs-sm);
   line-height: 1.45;
 }
 .login-sub strong {
@@ -291,19 +252,19 @@ body:has(.login-wrap) .tabbar {
   margin-top: 0;
 }
 .link-wrap .login-sub {
-  margin-bottom: 20px;
+  margin-bottom: var(--s4);
 }
 .link-opts {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--s2);
 }
 .link-opt {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px;
-  border-radius: var(--r-ctl);
+  gap: var(--s3);
+  padding: var(--s4);
+  border-radius: var(--r-sm);
   background: var(--on-ink-fill);
   border: 1px solid var(--on-ink-line);
   cursor: pointer;
@@ -325,12 +286,12 @@ body:has(.login-wrap) .tabbar {
   color: var(--white);
 }
 .link-opt-text span {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--on-ink-text-soft);
 }
 .link-note {
-  margin: 4px 2px 0;
-  font-size: 12px;
+  margin: var(--s1) 2px 0;
+  font-size: var(--fs-xs);
   line-height: 1.45;
   color: var(--on-ink-text-soft);
 }
@@ -339,17 +300,17 @@ body:has(.login-wrap) .tabbar {
 .role-opts {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--s2);
   position: relative;
   z-index: 1;
 }
 .role-opt {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: var(--s3);
   width: 100%;
-  padding: 16px;
-  border-radius: var(--r-ctl);
+  padding: var(--s4);
+  border-radius: var(--r-sm);
   background: var(--on-ink-fill);
   border: 1px solid var(--on-ink-line);
   color: var(--white);
@@ -393,14 +354,14 @@ body:has(.login-wrap) .tabbar {
   z-index: 1;
   width: 84px;
   height: 84px;
-  margin: 0 auto 18px;
+  margin: 0 auto var(--s4);
   display: grid;
   place-items: center;
-  border-radius: 24px;
+  border-radius: var(--r-sheet);
   background: var(--ink-2);
   box-shadow:
-    0 0 0 1.5px rgba(197, 255, 0, 0.6),
-    0 0 30px rgba(197, 255, 0, 0.25);
+    0 0 0 1.5px color-mix(in srgb, var(--lime) 60%, transparent),
+    0 0 30px color-mix(in srgb, var(--lime) 25%, transparent);
 }
 .forgot-ico svg {
   color: var(--accent);

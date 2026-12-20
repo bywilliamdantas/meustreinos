@@ -37,6 +37,7 @@ export const ICONS = {
   timer: lucideSvg(16, "timer"),
   cardio: lucideSvg(14, "heart"),
   refresh: lucideSvg(13, "rotateCw"),
+  undo: lucideSvg(16, "undo2"),
   play: lucideSvg(34, "play"),
   playSm: lucideSvg(16, "play"),
   pause: lucideSvg(34, "pause"),

@@ -390,8 +390,8 @@ export function renderDayOverlay(root) {
     ${exercisesHtml}
     ${
       hasExercises
-        ? `<label class="sheet-note-wrap"><span>Observações do treino</span>
-      <textarea id="sessionNote" class="sheet-note-area" rows="2" placeholder="Sono, dor, energia…">${escapeHtml(store.overlay.note || "")}</textarea></label>`
+        ? `<details class="sheet-note-more"${store.overlay.note ? " open" : ""}><summary>Observações do treino</summary><label class="sheet-note-wrap"><span class="sr-only">Observações do treino</span>
+      <textarea id="sessionNote" class="sheet-note-area" rows="2" placeholder="Sono, dor, energia…">${escapeHtml(store.overlay.note || "")}</textarea></label></details>`
         : ""
     }
     <div class="sheet-actions">
@@ -760,10 +760,12 @@ export function exExtrasHtml(ex) {
   const rpeOpts =
     `<option value="">RPE</option>` +
     [10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map((n) => `<option value="${n}" ${meta.rpe === n ? "selected" : ""}>RPE ${n}</option>`).join("");
-  return `<div class="sheet-ex-extra">
+  const has = meta.rpe != null || !!meta.note;
+  const label = has ? [meta.rpe != null ? `RPE ${meta.rpe}` : "", meta.note ? "observação" : ""].filter(Boolean).join(" · ") : "RPE e observação";
+  return `<details class="sheet-ex-more"${has ? " open" : ""}><summary>${escapeHtml(label)}</summary><div class="sheet-ex-extra">
     <select class="sheet-rpe" data-role="exrpe" data-exid="${escapeAttr(ex.id)}" aria-label="Esforço percebido (RPE)">${rpeOpts}</select>
     <input class="sheet-note" type="text" data-role="exnote" data-exid="${escapeAttr(ex.id)}" value="${escapeAttr(meta.note || "")}" placeholder="Observação…" aria-label="Observação do exercício" autocomplete="off">
-  </div>`;
+  </div></details>`;
 }
 
 export function exNameHtml(ex, fallback, linked, completed) {
@@ -812,13 +814,11 @@ export function renderStrengthRow(ex, log, dateKey, linked) {
             <span class="step-unit">${unit()}</span>
             <button class="step-btn" data-role="wplus" data-exid="${escapeAttr(ex.id)}" data-setidx="${i}" aria-label="aumentar peso">+</button>
           </div>
-          <div class="step-group">
-            <button class="step-btn" data-role="rminus" data-exid="${escapeAttr(ex.id)}" data-setidx="${i}" aria-label="diminuir reps">−</button>
-            <input class="step-value input" type="text" inputmode="numeric"
+          <div class="step-group reps-only">
+            <input class="step-value input" type="text" inputmode="numeric" enterkeyhint="done"
               data-field="reps" data-exid="${escapeAttr(ex.id)}" data-setidx="${i}"
               value="${escapeAttr(initialReps != null && initialReps !== "" ? String(initialReps) : "")}"
-              aria-label="repetições">
-            <button class="step-btn" data-role="rplus" data-exid="${escapeAttr(ex.id)}" data-setidx="${i}" aria-label="aumentar reps">+</button>
+              aria-label="repetições da série ${i + 1}">
           </div>
           <button class="sheet-set-check" data-role="toggleSet" data-exid="${escapeAttr(ex.id)}" data-setidx="${i}" aria-label="marcar série ${i + 1}">${ICONS.check}</button>
         </div>${i > 0 ? `<button type="button" class="set-repeat" data-role="repeatprev" data-exid="${escapeAttr(ex.id)}" data-setidx="${i}" aria-label="repetir peso e reps da série ${i}">${ICONS.refresh}<span>repetir anterior</span></button>` : ""}`;

@@ -5,7 +5,7 @@ import { colorFor, toneVars } from "../ui/helpers.js";
 import { escapeAttr, escapeHtml } from "../utils/dom.js";
 import { dateKeyFromDate, todayKey } from "../utils/format.js";
 import { isRestLetter, sessionsFor } from "../workouts/sessions.js";
-import { nextWorkoutLetter } from "../workouts/workouts.js";
+import { badgeText, nextWorkoutLetter } from "../workouts/workouts.js";
 import { renderOverlay } from "./overlays/overlay-manager.js";
 
 /* Calendário do Histórico: mesmos blocos de dia da seção "Esta semana" (Início) —
@@ -41,7 +41,7 @@ export function buildMonthCalendar(monthDate) {
       : restOnly
         ? `<span class="week-day-mark" aria-hidden="true">${ICONS.moonSmall}</span>`
         : "";
-    const main = `<span class="week-day-main">${done ? `<span class="week-day-letter">${escapeHtml(doneLetter || "✓")}</span>` : ""}<span class="week-day-num">${day}</span></span>`;
+    const main = `<span class="week-day-main">${done ? `<span class="week-day-letter">${escapeHtml(badgeText(doneLetter) || "✓")}</span>` : ""}<span class="week-day-num">${day}</span></span>`;
     const badge = arr.length > 1 ? `<span class="cal-badge">${arr.length}x</span>` : "";
     const label = `${day} de ${MONTH_NAMES_FULL[month]}${arr.length ? " — " + arr.length + " treino(s)" : isFuture ? "" : " — sem treino"}`;
     if (isFuture) {

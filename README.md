@@ -256,6 +256,18 @@ Os arquivos ficam na pasta "Meus Treinos - backups" do seu Drive: um atual por u
 
 ## Novidades desta versão
 
+### v10.11 — Auditoria de interface aplicada
+- **CSS consolidado:** 49 seletores que eram definidos 2 ou 3 vezes (em design.css, v10.css e nos arquivos de seção) viraram uma regra só; conferido que o estilo calculado de todas as telas ficou idêntico. Classes com sufixo `-v2`/`-v3` renomeadas (`hero-*`, `stat-card`, `stats-row`).
+- **Escalas:** tipografia em 7 tamanhos (`--fs-xs` 12 … `--fs-3xl` 34; px solto só para números grandes), peso 800 só em títulos e números; espaçamentos nos tokens `--s1`…`--s7`; raios em `--r-bar/xs/sm/md/lg/sheet/pill`; cores rgba fora de `tokens.css` trocadas por `color-mix` com tokens. Os testes `tokens` e `legibility` passaram a cobrar isso.
+- **Títulos de seção** agora são `<h2>` (leitor de tela navega pelas seções). "Delete" do swipe virou "Excluir"; as ações do swipe ficam ocultas para leitores de tela porque o treino aberto tem as mesmas (editar, duplicar, excluir).
+- **Sessão ativa:** −/+ do peso e o ✓ da série com 44 px; o campo de repetições é um campo só (toque abre o teclado numérico); número da série com área de toque extra; chips de filtro com 44 px. RPE e observação de cada exercício e as observações do treino ficam recolhidos (abertos quando já têm algo).
+- **Início:** saudação com a frase do dia numa linha, **um aviso por vez** (erro > atualização > login por e-mail > backup), card do treino com uma ação principal, uma secundária e o menu **"…"** (editar/registrar outro/avulso ou rápido/desfazer). "Desfazer" tem ícone de desfazer e pede confirmação. "Seu progresso" e "Frequência da semana" viraram um bloco só, **"Sua semana"** (meta no anel, sequência, dias da semana, Ver progresso e Registrar peso). Saíram os atalhos que repetiam a barra de abas e o card da frase.
+- **Treinos:** um único **+** abre Treino do ciclo / Dia de descanso / Treino avulso; as dicas fixas (swipe e avulsos) somem com "Entendi"; o ciclo usa a mesma barra visual da Início.
+- **Histórico:** legenda com letra e nome do treino; dias de avulso mostram "AV"; "Volume levantado" com "56 t".
+- **Progresso:** período (7/30/90 dias) no topo e atalhos para **Treino** e **Corpo**.
+- **Ajustes:** "Alterar senha" virou uma linha que abre o formulário; subtítulos das linhas mais curtos.
+- Não mudou: responsividade para tablet/desktop (o app continua pensado para celular) e a unificação dos componentes em Button/Stat/Chip/ListRow, que fica para uma próxima rodada.
+
 ### v10.10 — Anilhas, superset em bloco, treino rápido, séries por grupo, fotos, resumo e rotinas
 - **Campo de peso não corta mais o número:** os botões − / + ficaram mais estreitos, as repetições têm largura fixa e o peso ganha o espaço que sobra; em telas estreitas a unidade some e a fonte do número diminui sozinha até caber (ex.: "102,5" em 360 px).
 - **Calculadora de anilhas:** botão "Anilhas" em cada exercício de força na folha do dia. Mostra o que colocar em **cada lado** (texto e desenho colorido), com escolha da barra (olímpica 20 kg, 15 kg, W/curta 10 kg ou máquina sem barra) e das anilhas que a academia tem. "Usar X kg na série" passa o peso para a série atual. A barra escolhida fica salva por exercício (`settings.plates`). Testes em `tests/plates.test.mjs`.

@@ -52,7 +52,7 @@ export function renderGestorHtml() {
     <div class="gestor-overview" id="gestorOverview">${overviewHtml()}</div>
     <div id="gestorAlert"></div>
 
-    <div class="section-title-row spaced"><p class="section-title m-0">Pessoas</p><button type="button" class="toggle-visibility-btn" id="gestorReloadBtn">${ICONS.refresh}<span class="tvb-label">Atualizar</span></button></div>
+    <div class="section-title-row spaced"><h2 class="section-title m-0">Pessoas</h2><button type="button" class="toggle-visibility-btn" id="gestorReloadBtn">${ICONS.refresh}<span class="tvb-label">Atualizar</span></button></div>
     <label class="gestor-search">${ICONS.search}<input id="gestorSearch" type="search" placeholder="Buscar por nome ou e-mail" aria-label="Buscar pessoa" value="${escapeAttr(store.gestorQuery || "")}"></label>
     <div class="wf-seg gestor-filters" role="tablist" aria-label="Filtrar pessoas">
       ${[

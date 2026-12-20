@@ -21,7 +21,6 @@ export function renderAjustesTab() {
   const bkTxt = bkDays === Infinity ? "nunca" : bkDays < 1 ? "hoje" : `há ${Math.floor(bkDays)} dia(s)`;
   const unitTxt = store.data.settings.unit === "lb" ? "lb" : "kg";
   const themeTxt = themePref === "light" ? "Tema claro" : themePref === "auto" ? "Tema automático" : "Tema escuro";
-  const idleDays = readIdleDays(store.currentUser.username);
   const pinTxt =
     pinSupported() && hasPin(store.currentUser.username) ? "PIN ativo" : store.currentUser.uid ? escapeHtml(store.currentUser.email) : "conta não conectada";
   const SECTIONS = {
@@ -203,8 +202,8 @@ export function renderAjustesTab() {
       ${ICONS.right}
     </button>
     <div class="card list ajustes-menu">
-      ${item("conta", ICONS.lock, "Conta e acesso", `${pinTxt} · conectado por ${idleDays} dias`)}
-      ${item("treino", ICONS.timer, "Treino", `Descanso ${store.data.settings.restDuration}s · meta ${currentWeeklyGoal()}×/semana · lembrete ${r.enabled ? r.time : "desligado"}`)}
+      ${item("conta", ICONS.lock, "Conta e acesso", pinTxt)}
+      ${item("treino", ICONS.timer, "Treino", `Descanso ${store.data.settings.restDuration}s · meta ${currentWeeklyGoal()}×/semana`)}
       ${item("aparencia", themePref === "light" ? ICONS.sunSmall : ICONS.moonSmall, "Aparência", `${themeTxt} · ${unitTxt}`)}
       ${item("", ICONS.download, "Dados e backup", `Último backup: ${bkTxt}`, "openDadosBackupBtn")}
       ${item("sobre", ICONS.info, "Sobre o app", `Versão ${APP_VERSION}`)}
@@ -231,9 +230,9 @@ export function accountCardHtml() {
     </div>`;
   return `<div class="card account-card">
       <div class="account-head"><span class="account-title">${escapeHtml(u.email)}</span><span class="account-pill">conectado</span></div>
+      <details class="account-more"><summary class="account-more-sum">${ICONS.lock}<span>Alterar senha</span></summary>
       <form class="account-form" id="changePassForm" autocomplete="on">
         <input type="email" class="hidden" autocomplete="username" value="${escapeAttr(u.email)}" tabindex="-1" aria-hidden="true">
-        <p class="account-sub">Alterar senha</p>
         <label class="cloud-field"><span>Senha atual</span><input type="password" id="cpCurrent" autocomplete="current-password"></label>
         <label class="cloud-field"><span>Nova senha (mínimo ${MIN_PASSWORD} caracteres)</span><input type="password" id="cpNew" autocomplete="new-password"></label>
         <label class="cloud-field"><span>Repita a nova senha</span><input type="password" id="cpNew2" autocomplete="new-password"></label>
@@ -241,6 +240,7 @@ export function accountCardHtml() {
         <button type="submit" class="footer-btn primary" id="cpSubmit">Alterar senha</button>
       </form>
       <button type="button" class="account-link" id="cpSendLinkBtn">Esqueci a senha atual: enviar link para meu e-mail</button>
+      </details>
       ${u.role !== "gestor" && u.roles && u.roles.gestor ? `<button type="button" class="footer-btn" id="asGestorBtn">${ICONS.user} Entrar como gestor</button>` : ""}
     </div>`;
 }

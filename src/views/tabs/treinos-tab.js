@@ -7,7 +7,7 @@ import { escapeAttr, escapeHtml } from "../../utils/dom.js";
 import { todayKey } from "../../utils/format.js";
 import { isCardio } from "../../utils/numbers.js";
 import { sessionsFor } from "../../workouts/sessions.js";
-import { badgeText, categoryForWorkout, estimateWorkoutMs, extraKeys, isExtraKey, nextWorkoutLetter } from "../../workouts/workouts.js";
+import { badgeText, categoryForWorkout, cycleProgress, estimateWorkoutMs, extraKeys, isExtraKey, nextWorkoutLetter } from "../../workouts/workouts.js";
 import { isLinkedNext } from "../overlays/day-overlay.js";
 import { workoutGroups } from "./workout-groups.js";
 import { activeRoutineName } from "../overlays/routines-overlay.js";
@@ -29,7 +29,7 @@ export function renderTreinosTab() {
         <input class="workout-title-input" data-role="wname" data-letter="${escapeAttr(key)}" value="${escapeAttr(w.name)}" placeholder="${w.isRest ? "Nome do descanso" : "Nome do treino"}" aria-label="Nome de ${w.isRest ? "descanso" : "treino " + escapeAttr(key)}">
         <span class="edit-pencil">${ICONS.pencil}</span>
         ${w.isRest ? "" : `<button class="icon-btn" data-role="dupworkout" data-letter="${escapeAttr(key)}" aria-label="duplicar treino ${escapeAttr(key)}">${ICONS.copy}</button>`}
-        ${store.data.order.length > 1 || isExtraKey(key) ? `<button class="icon-btn" data-role="delworkout" data-letter="${escapeAttr(key)}" aria-label="remover ${w.isRest ? "descanso" : "treino " + escapeAttr(key)}">${ICONS.close}</button>` : ""}
+        ${store.data.order.length > 1 || isExtraKey(key) ? `<button class="icon-btn" data-role="delworkout" data-letter="${escapeAttr(key)}" aria-label="excluir ${w.isRest ? "descanso" : "treino " + escapeAttr(key)}">${ICONS.trash}</button>` : ""}
       </div>
       ${isExtraKey(key) ? `<div class="extra-note">${ICONS.info}<span>Treino avulso: fica no histórico, mas não entra no ciclo nem muda o próximo treino.</span></div>` : ""}
       ${
@@ -165,8 +165,8 @@ export function renderTreinosTab() {
       return `<div class="wl-swipe${w.isRest ? " rest" : ""}" data-letter="${escapeAttr(key)}"${swipeable ? ' data-swipe="1"' : ""}>
         ${
           swipeable
-            ? `<button type="button" class="wl-swipe-action edit" data-role="swipeedit" data-letter="${escapeAttr(key)}" tabindex="-1" aria-label="Editar ${escapeAttr(w.name || key)}">${ICONS.pencil}<span>Editar</span></button>
-        <button type="button" class="wl-swipe-action delete" data-role="swipedelete" data-letter="${escapeAttr(key)}" tabindex="-1" aria-label="Excluir ${escapeAttr(w.name || key)}"${canDelete || extra ? "" : " disabled"}>${ICONS.trash}<span>Delete</span></button>`
+            ? `<button type="button" class="wl-swipe-action edit" data-role="swipeedit" data-letter="${escapeAttr(key)}" tabindex="-1" aria-hidden="true" aria-label="Editar ${escapeAttr(w.name || key)}">${ICONS.pencil}<span>Editar</span></button>
+        <button type="button" class="wl-swipe-action delete" data-role="swipedelete" data-letter="${escapeAttr(key)}" tabindex="-1" aria-hidden="true" aria-label="Excluir ${escapeAttr(w.name || key)}"${canDelete || extra ? "" : " disabled"}>${ICONS.trash}<span>Excluir</span></button>`
             : ""
         }
         <div class="workout-list-card${reordering ? " reordering" : ""}${w.isRest ? " rest" : ""}" data-role="openworkout" data-letter="${escapeAttr(key)}" role="button" tabindex="0">
@@ -183,15 +183,22 @@ export function renderTreinosTab() {
     store.data.order.forEach((key, idx) => {
       workoutsHtml += cardHtml(key, idx, false);
     });
-    const cycleTxt = store.data.order.map((k) => (store.data.workouts[k]?.isRest ? "Descanso" : escapeHtml(k))).join(" → ");
+    /* v10.11: o ciclo usa a mesma barra visual do card da Início */
+    const cyc = cycleProgress();
+    const nextK = nextWorkoutLetter();
+    const cycleBar = store.data.order
+      .map((k) => {
+        const rest = store.data.workouts[k]?.isRest;
+        const done = cyc.done.has(k);
+        return `<span class="hero-cycle-seg${done ? " done" : ""}${!rest && k === nextK && !done ? " current" : ""}${rest ? " rest" : ""}">${rest ? ICONS.moonSmall : escapeHtml(k)}</span>`;
+      })
+      .join("");
+    const cycleLabel = store.data.order.map((k) => (store.data.workouts[k]?.isRest ? "descanso" : k)).join(", ");
     workoutsHtml += `<div class="wl-footer">
-      <span class="wl-cycle">Ciclo: ${cycleTxt}</span>
+      <div class="wl-cycle" role="img" aria-label="Ciclo: ${escapeAttr(cycleLabel)}"><span class="wl-cycle-k">Ciclo</span><div class="hero-cycle-bar">${cycleBar}</div></div>
       ${store.data.order.length > 1 ? `<button type="button" class="wl-toolbar-btn${reordering ? " active" : ""}" id="reorderToggleBtn" aria-pressed="${reordering}">${reordering ? "Concluir" : "Reordenar"}</button>` : ""}
     </div>
-    <p class="wl-swipe-hint">Arraste um treino para a direita para editar ou para a esquerda para excluir.</p>
-    <div class="row-2">
-      <button class="add-workout-btn" id="addRestBtn">${ICONS.moonSmall} Adicionar descanso</button>
-    </div>`;
+    ${hintHtml("swipe", "Arraste um treino para a direita para editar ou para a esquerda para excluir. Abrindo o treino, as mesmas ações ficam no topo.")}`;
     /* v10.9: treinos avulsos — fora do ciclo (um dia só de cardio, um treino específico...) */
     const extrasShown = extras.filter((k) => store.treinosFilter === "all" || categoryForWorkout(store.data.workouts[k]) === store.treinosFilter);
     workoutsHtml += `<section class="extras-section" aria-labelledby="extrasTitle">
@@ -199,11 +206,21 @@ export function renderTreinosTab() {
         <h2 class="section-title m-0" id="extrasTitle">Treinos avulsos</h2>
         <span class="extras-tag">fora do ciclo</span>
       </div>
-      <p class="extras-hint">Para um dia só de cardio ou um treino específico. Fica no histórico e conta na meta da semana, mas não entra no ciclo nem muda o próximo treino.</p>
+      ${hintHtml("extras", "Para um dia só de cardio ou um treino específico. Fica no histórico e conta na meta da semana, mas não entra no ciclo nem muda o próximo treino.")}
+      ${extras.length ? "" : `<p class="extras-hint">Nenhum avulso ainda. Use o + no topo para criar.</p>`}
       ${extrasShown.map((k) => cardHtml(k, -1, true)).join("")}
       ${extras.length && !extrasShown.length ? `<p class="extras-hint">Nenhum treino avulso neste filtro.</p>` : ""}
-      <button class="add-workout-btn extra" id="addExtraBtn">${ICONS.plus} Novo treino avulso</button>
     </section>`;
   }
   return workoutsHtml;
+}
+
+/* v10.11: dicas que aparecem até a pessoa tocar em "Entendi" (localStorage, por aparelho, como a dica da folha do dia) */
+function hintHtml(id, text) {
+  let seen = false;
+  try {
+    seen = localStorage.getItem(`gym-hint-${id}-dismissed`) === "1";
+  } catch (e) {}
+  if (seen) return "";
+  return `<p class="sheet-hint list-hint"><span>${text}</span><button type="button" class="sheet-hint-dismiss" data-role="dismisshint" data-hint="${id}">Entendi</button></p>`;
 }

@@ -6,7 +6,7 @@ import { renderBodyCard } from "./body-view.js";
 import { renderLogin } from "./login-view.js";
 import { renderOverlay } from "./overlays/overlay-manager.js";
 import { renderRestTimer } from "./overlays/rest-timer.js";
-import { renderRecordsCard, renderStatsCard, renderWeekGroupsCard } from "./stats-view.js";
+import { renderRecordsCard, renderStatsCard, renderProgressTopBar, renderWeekGroupsCard } from "./stats-view.js";
 import { refreshStorageUsage } from "./storage-usage-view.js";
 import { renderTabBar } from "./tabbar-view.js";
 import { renderHomeTab } from "./tabs/home-tab.js";
@@ -54,10 +54,15 @@ export function render() {
     content =
       store.treinosView === "edit"
         ? workoutsHtml
-        : `<div class="tab-title-row"><h1 class="tab-title">${TAB_TITLES.treinos}</h1><button type="button" class="tab-title-add" id="addWorkoutBtn" aria-label="Novo treino">${ICONS.plus}</button></div>${workoutsHtml}`;
+        : `<div class="tab-title-row"><h1 class="tab-title">${TAB_TITLES.treinos}</h1><div class="pop-wrap"><button type="button" class="tab-title-add" id="addWorkoutBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="addMenu" aria-label="Criar: treino do ciclo, descanso ou treino avulso">${ICONS.plus}</button>
+            <div class="hero-menu pop-menu pop-down" id="addMenu" role="menu" aria-label="Criar" hidden>
+              <button type="button" class="hero-menu-item" role="menuitem" id="addCycleBtn">${ICONS.dumbbell}<span>Treino do ciclo</span></button>
+              <button type="button" class="hero-menu-item" role="menuitem" id="addRestBtn">${ICONS.moonSmall}<span>Dia de descanso</span></button>
+              <button type="button" class="hero-menu-item" role="menuitem" id="addExtraBtn">${ICONS.plus}<span>Treino avulso (fora do ciclo)</span></button>
+            </div></div></div>${workoutsHtml}`;
   } else if (store.activeTab === "historico") content = `<h1 class="tab-title">${TAB_TITLES.historico}</h1>${renderHistoricoTab()}`;
   else if (store.activeTab === "progresso")
-    content = `<h1 class="tab-title">${TAB_TITLES.progresso}</h1>${renderStatsCard() + renderWeekGroupsCard() + renderRecordsCard() + renderBodyCard()}`;
+    content = `<h1 class="tab-title">${TAB_TITLES.progresso}</h1>${renderProgressTopBar()}<section id="progTreino" class="prog-sec" aria-label="Treino">${renderStatsCard() + renderWeekGroupsCard() + renderRecordsCard()}</section><section id="progCorpo" class="prog-sec" aria-label="Corpo">${renderBodyCard()}</section>`;
   else if (store.activeTab === "ajustes")
     content = renderAjustesTab(); // o título fica dentro (some nas subtelas)
   else {

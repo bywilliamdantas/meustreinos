@@ -13,6 +13,14 @@
 
 :root {
   /* ---------- espaçamento ---------- */
+  /* escala de tipografia (v10.11): use só estes tamanhos no texto; acima de 34px só números de destaque */
+  --fs-xs: 12px; /* etiquetas e legendas */
+  --fs-sm: 14px; /* texto secundário */
+  --fs-md: 16px; /* texto do corpo */
+  --fs-lg: 18px; /* destaque em linha */
+  --fs-xl: 22px; /* título de card */
+  --fs-2xl: 28px; /* título de tela, números médios */
+  --fs-3xl: 34px; /* números grandes */
   --s1: 4px;
   --s2: 8px;
   --s3: 12px;
@@ -23,16 +31,14 @@
   --tap: 44px; /* alvo de toque mínimo (iOS HIG / WCAG 2.5.5): botões só com ícone */
 
   /* ---------- raios (Atlético Pro: cantos firmes, sem exagero) ---------- */
-  --r-sm: 10px;
-  --r-md: 14px;
-  --r-lg: 16px;
-  --r-xl: 18px;
-  --r-2xl: 20px;
-  --r-card: 16px; /* faixa de estatísticas */
-  --r-ctl: 12px; /* botões e campos de toque */
-  --r-hero: 20px; /* card do treino do dia */
-  --r-float: 20px; /* tab bar e timer de descanso flutuantes */
+  /* raios (v10.11): só estes valores; 50% para círculos */
+  --r-bar: 3px; /* barras finas e marcadores */
+  --r-xs: 8px; /* etiquetas e miniaturas */
+  --r-sm: 12px; /* botões e campos */
+  --r-md: 16px; /* cards */
+  --r-lg: 20px; /* card do treino do dia, tab bar e timer flutuantes */
   --r-sheet: 24px; /* topo das folhas (sheets) */
+  --r-pill: 999px;
 
   /* ---------- tipografia ---------- */
   --font-display: "Inter Tight", "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
@@ -115,6 +121,13 @@
   --photo-caption-bg: #f2f3f5; /* legenda sob a foto ampliada */
   --photo-caption-text: #464b53;
   --white: #ffffff; /* branco fixo: texto sobre a tinta, miolo do switch */
+  /* cores-base fixas (v10.11): brilhos, sombras e véus usam estas com color-mix, nunca rgba solto */
+  --lime: #c5ff00;
+  --black: #000000;
+  --ink-deep: #0a080e;
+  --shadow-ink: #14121a;
+  --red-raw: #ff3b30;
+  --green-raw: #30b857;
   --ink-3: #07080a; /* fim do gradiente do login */
   --drop: #a78bfa; /* série "drop set" */
   --drop-bg: rgba(167, 139, 250, 0.15);

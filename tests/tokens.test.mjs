@@ -75,6 +75,17 @@ const cssFiles = walk("src/styles", [".css"]);
 const allCss = cssFiles.map((f) => [f, read(f)]);
 const hacks = allCss.flatMap(([f, c]) => [...c.matchAll(/(\.[\w-]+)\1\1/g)].map((m) => f + ": " + m[0]));
 check("css: sem hack de especificidade (.a.a.a)", hacks.length === 0, hacks.join(", "));
+/* v10.11: rgba solto, raio solto e espaçamento fora da escala */
+const rgbaOut = allCss
+  .filter(([f]) => !f.endsWith("tokens.css"))
+  .flatMap(([f, c]) => [...c.matchAll(/rgba?\([^)]*\)/g)].map((m) => path.basename(f) + ": " + m[0]));
+check("css: cor rgba() só em tokens.css (fora dele, color-mix com token)", rgbaOut.length === 0, rgbaOut.join(", "));
+const radiusOut = allCss
+  .filter(([f]) => !f.endsWith("tokens.css"))
+  .flatMap(([f, c]) =>
+    [...c.matchAll(/border(?:-[a-z]+)*-radius\s*:\s*([^;]+)/g)].filter((m) => /\d+px/.test(m[1])).map((m) => path.basename(f) + ": " + m[1])
+  );
+check("css: border-radius usa os tokens --r-* (ou 50%)", radiusOut.length === 0, radiusOut.join(", "));
 check("css: design.css sem camadas 'v8'/'Rodada'", !/Rodada|camada visual v8/i.test(read("src/styles/design.css")));
 check(
   "css: tokens declarados só em tokens.css (fora dele, só custom properties de componente)",

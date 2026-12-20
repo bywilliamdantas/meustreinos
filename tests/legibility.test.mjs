@@ -109,7 +109,7 @@ for (const [label, T] of [
 /* ---------- cor de texto laranja/vermelha crua só onde o contraste já está garantido ---------- */
 // `color: var(--accent)` / `var(--danger)` puros só valem em: ícones (svg/.record-ico, sem texto), texto sobre a tinta
 // (.login-*, .hero-*; conferido acima) e no :active de botão-ícone. (Cuidado: cor num contêiner é herdada pelo texto dentro dele.) Texto em fundo claro usa --accent-text / --danger-text.
-const RAW_OK = [/svg/, /\.stat-mini/, /\.record-ico/, /\.sds-del/, /\.login-/, /\.hero-v2-/];
+const RAW_OK = [/svg/, /\.stat-mini/, /\.record-ico/, /\.sds-del/, /\.login-/, /\.hero-/];
 const rawBad = [];
 for (const f of walk("src/styles", [".css"])) {
   if (f.endsWith("tokens.css")) continue;
@@ -123,12 +123,19 @@ check("texto laranja/vermelho usa --accent-text/--danger-text (cru só em ícone
 
 /* ---------- nenhuma fonte abaixo de 12px ---------- */
 const smallFonts = [];
+/* v10.11: escala de tipografia em tokens (--fs-*) — resolve o valor para medir */
+const FS = {};
+for (const m of read("src/styles/tokens.css").matchAll(/--(fs-[a-z0-9]+)\s*:\s*(\d+(?:\.\d+)?)px/g)) FS[m[1]] = +m[2];
+const offScale = [];
 for (const f of walk("src/styles", [".css"])) {
   noComments(read(f))
     .split("\n")
     .forEach((line, i) => {
       for (const m of line.matchAll(/font-size\s*:\s*([^;}]+)/g)) {
-        const v = m[1].trim();
+        let v = m[1].trim();
+        const tk = /^var\(--(fs-[a-z0-9]+)\)$/.exec(v);
+        if (tk) v = FS[tk[1]] != null ? FS[tk[1]] + "px" : v;
+        else if (!path.basename(f).startsWith("tokens") && /px$/.test(v) && parseFloat(v) < 40) offScale.push(`${path.basename(f)}:${i + 1} ${v}`);
         const num = parseFloat(v);
         let px = NaN;
         if (/px$/.test(v)) px = num;
@@ -140,6 +147,8 @@ for (const f of walk("src/styles", [".css"])) {
     });
 }
 check("fontes: nenhum font-size < 12px nos CSS", smallFonts.length === 0, smallFonts.join(", "));
+check("fontes: texto usa a escala --fs-* (px solto só em número de destaque, ≥ 40px)", offScale.length === 0, offScale.join(", "));
+check("fontes: a escala tem no máximo 7 tamanhos", Object.keys(FS).length > 0 && Object.keys(FS).length <= 7, JSON.stringify(FS));
 // texto dentro de SVG (viewBox 300 de largura no gráfico, escala ≈0,95 em 320px): ≥ 13 unidades rendem ≥ 12px
 const svgSmall = [];
 for (const f of walk("src", [".js"])) {

@@ -95,7 +95,7 @@ if (MODE === "login") {
   check("4. Iniciar e Detalhes existem", !!$("#startBtn") && !!$("#statusBtn"));
   const css =
     fs.readFileSync(new URL("../src/styles/design.css", import.meta.url), "utf8") + fs.readFileSync(new URL("../src/styles/home.css", import.meta.url), "utf8");
-  check("4. botões do hero com colunas iguais", !/hero-v2-actions\{[^}]*(1\.[0-9]+fr 1fr)/.test(css));
+  check("4. botões do hero com colunas iguais", !/hero-actions\{[^}]*(1\.[0-9]+fr 1fr)/.test(css));
 
   // 6. Ajustes (v10.4: menu de categorias, cada uma numa subtela)
   await tab("ajustes");
@@ -135,7 +135,7 @@ if (MODE === "login") {
   await wait();
   check("1. sessão antiga mostra só o exercício registrado", $$(".sheet-ex-row").length === 1, String($$(".sheet-ex-row").length));
   check("1. sessão antiga mantém 3 séries (treino atual tem 5)", $$(".sheet-set").length === 3, String($$(".sheet-set").length));
-  $$('[data-role="rplus"]')[0].click();
+  $$('[data-role="wplus"]')[0].click();
   await wait(500);
   const s1 = stored().sessions[pk(1)][0];
   check(

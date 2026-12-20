@@ -59,9 +59,10 @@ const TAP_BOX = [
   "forgot-back",
   "pl-step",
   "pl-x",
-  "ph-del"
+  "ph-del",
+  "hero-more-btn"
 ];
-const TAP_HIT = ["sheet-set-check", "perfil-avatar-edit"];
+const TAP_HIT = ["sheet-set-check", "perfil-avatar-edit", "sheet-set-num"];
 TAP_BOX.forEach((c) => check(`alvo 44px (caixa): .${c}`, boxOk(c)));
 TAP_HIT.forEach((c) => check(`alvo 44px (área extra ::after): .${c}`, hitOk(c)));
 check("alvo 44px: .tool-btn.icon", boxOk("icon"));

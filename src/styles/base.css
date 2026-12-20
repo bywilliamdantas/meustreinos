@@ -20,13 +20,6 @@ body {
   position: relative;
 }
 
-.screen {
-  position: relative;
-  width: 100%;
-  max-width: 430px;
-  padding: var(--s4) var(--s4) var(--s7);
-}
-
 svg {
   display: block;
 }
@@ -48,10 +41,10 @@ input,
 .sync-row {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 12px;
+  gap: var(--s1);
+  font-size: var(--fs-xs);
   color: var(--text-muted);
-  padding: 0 6px var(--s3);
+  padding: 0 var(--s2) var(--s3);
   min-height: 16px;
 }
 .sync-dot {
@@ -78,17 +71,12 @@ input,
   text-decoration: underline;
   background: none;
   border: none;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   padding: 0;
-  margin-left: 4px;
+  margin-left: var(--s1);
   -webkit-appearance: none;
 }
 
-.card {
-  background: var(--surface);
-  border: 1px solid var(--card-border);
-  margin-bottom: var(--s4);
-}
 .card.flat {
   box-shadow: none;
   background: var(--surface-3);
@@ -105,21 +93,15 @@ input,
   background: var(--danger-bg);
   border: 1px solid var(--danger-border);
   color: var(--danger-text);
-  font-size: 12px;
-  padding: 10px 14px;
+  font-size: var(--fs-xs);
+  padding: var(--s3) var(--s4);
   border-radius: var(--r-md);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--s2);
 }
-.banner button {
-  background: none;
-  border: none;
-  font-size: 12px;
-  -webkit-appearance: none;
-  flex-shrink: 0;
-}
+
 .banner.info {
   background: var(--info-bg);
   border-color: var(--info-border);

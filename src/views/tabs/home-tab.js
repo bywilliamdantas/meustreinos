@@ -44,12 +44,19 @@ export function renderHomeTab() {
     name: heroKey,
     exercises: []
   };
-  let banners = "";
+  /* v10.11: um aviso por vez, na ordem de prioridade (erro > atualização > login por e-mail > backup) */
+  const bannerList = [];
   if (store.loadFailed) {
-    banners += `<div class="banner"><span>Não foi possível carregar seus dados salvos.</span><button id="retryLoadBtn">tentar de novo</button></div>`;
+    bannerList.push(`<div class="banner"><span>Não foi possível carregar seus dados salvos.</span><button id="retryLoadBtn">tentar de novo</button></div>`);
   }
   if (store.updateAvailable) {
-    banners += `<div class="banner info"><span>Nova versão do app disponível.</span><button id="updateBtn">atualizar</button></div>`;
+    bannerList.push(`<div class="banner info"><span>Nova versão do app disponível.</span><button id="updateBtn">atualizar</button></div>`);
+  }
+  // v10.5: sessão aberta pelo login antigo (apelido) — convida a entrar com o e-mail
+  if (!store.currentUser.uid) {
+    bannerList.push(
+      `<div class="banner info backup-banner"><span class="banner-ico" aria-hidden="true">${ICONS.user}</span><span class="banner-text"><strong>Novo login por e-mail</strong><span>Entre com seu e-mail para ativar o backup na conta e a recuperação de senha.</span></span><span class="banner-actions"><button class="banner-cta fb-connect-btn">Entrar</button></span></div>`
+    );
   }
   const bkSettings = store.data.settings;
   const lastAnyBackup = effectiveLastBackupAt(); // v10.7: conta/Drive também contam
@@ -68,13 +75,11 @@ export function renderHomeTab() {
         : bkOffer.reason === "days"
           ? `Já fazem ${Math.floor(bkOffer.days)} dias sem backup`
           : `${w} treino${w === 1 ? "" : "s"} desde o último backup`;
-    banners += `<div class="banner info backup-banner"><span class="banner-ico" aria-hidden="true">${ICONS.download}</span><span class="banner-text"><strong>Backup recomendado</strong><span>${reasonTxt}.</span></span><span class="banner-actions"><button id="backupSnoozeBtn" class="muted">Depois</button><button id="backupNowBtn" class="banner-cta">Exportar</button></span></div>`;
+    bannerList.push(
+      `<div class="banner info backup-banner"><span class="banner-ico" aria-hidden="true">${ICONS.download}</span><span class="banner-text"><strong>Backup recomendado</strong><span>${reasonTxt}.</span></span><span class="banner-actions"><button id="backupSnoozeBtn" class="muted">Depois</button><button id="backupNowBtn" class="banner-cta">Exportar</button></span></div>`
+    );
   }
-  // v10.5: sessão aberta pelo login antigo (apelido) — convida a entrar com o e-mail
-  if (!store.currentUser.uid) {
-    banners += `<div class="banner info backup-banner"><span class="banner-ico" aria-hidden="true">${ICONS.user}</span><span class="banner-text"><strong>Novo login por e-mail</strong><span>Entre com seu e-mail para ativar o backup na conta e a recuperação de senha.</span></span><span class="banner-actions"><button class="banner-cta fb-connect-btn">Entrar</button></span></div>`;
-  }
-  const bannersHtml = banners ? `<div class="banners">${banners}</div>` : "";
+  const bannersHtml = bannerList.length ? `<div class="banners">${bannerList[0]}</div>` : "";
   const todayDuration = totalDurationForDay(todayKey());
   const todayIsRest = todayCount > 0 && isRestLetter(todayArr[todayArr.length - 1].letter);
   let eyebrowText = "Próximo treino";
@@ -96,35 +101,44 @@ export function renderHomeTab() {
             ? workoutGroups(heroW).map(escapeHtml).join(" · ") || "pronto para começar?"
             : "adicione exercícios para começar";
   const heroEmpty = !hasActive && todayCount === 0 && !heroW.isRest && !(heroW.exercises && heroW.exercises.length);
-  let heroActionsHtml;
+  /* v10.11: no máximo uma ação principal e uma secundária; o resto vai para o menu "…" */
+  const menuItem = (id, icon, label, extra = "") =>
+    `<button type="button" class="hero-menu-item${extra}" role="menuitem" id="${id}">${icon}<span>${label}</span></button>`;
+  const avulsoItem = menuItem("extraStartBtn", ICONS.plus, extraKeys().length ? "Treino avulso ou rápido" : "Treino rápido");
+  let primary, secondary;
+  const menu = [];
   if (!hasActive) {
-    heroActionsHtml = `<div class="hero-v2-actions">
-      <button type="button" class="hero-v2-btn primary" id="startBtn">${ICONS.playSm} Iniciar</button>
-      <button type="button" class="hero-v2-btn ghost" id="statusBtn">${ICONS.calendarSmall} Detalhes</button>
-    </div>${heroEmpty ? `<button type="button" class="hero-empty-cta" id="buildWorkoutBtn">${ICONS.plus} Montar este treino</button>` : ""}${`<button type="button" class="hero-v2-link" id="extraStartBtn">${extraKeys().length ? "Fazer um treino avulso ou rápido" : "Fazer um treino rápido"} (fora do ciclo)</button>`}`;
-  } else if (isRunning) {
-    heroActionsHtml = `<div class="hero-v2-actions">
-      <button type="button" class="hero-v2-btn primary" id="stopBtn">${ICONS.pauseSm} Pausar</button>
-      <button type="button" class="hero-v2-btn ghost" id="endBtn">${ICONS.check} Finalizar</button>
-    </div>
-    <button type="button" class="hero-v2-link" id="statusBtn">Ver detalhes do treino</button>`;
+    if (heroEmpty) {
+      primary = `<button type="button" class="hero-btn primary" id="buildWorkoutBtn">${ICONS.plus} Montar treino</button>`;
+      menu.push(menuItem("startBtn", ICONS.playSm, "Iniciar mesmo assim"));
+    } else {
+      primary = `<button type="button" class="hero-btn primary" id="startBtn">${ICONS.playSm} Iniciar</button>`;
+    }
+    secondary = `<button type="button" class="hero-btn ghost" id="statusBtn">${ICONS.calendarSmall} Detalhes</button>`;
+    if (todayCount > 0) {
+      menu.push(menuItem("editTodayBtn", ICONS.pencil, "Editar o treino de hoje"));
+      menu.push(menuItem("addSecondBtn", ICONS.plus, "Registrar outro treino hoje"));
+    }
+    menu.push(avulsoItem);
+    if (todayCount > 0) menu.push(menuItem("undoTodayBtn", ICONS.undo, "Desfazer o último treino", " danger"));
   } else {
-    heroActionsHtml = `<div class="hero-v2-actions">
-      <button type="button" class="hero-v2-btn primary" id="startBtn">${ICONS.playSm} Retomar</button>
-      <button type="button" class="hero-v2-btn ghost" id="endBtn">${ICONS.check} Finalizar</button>
-    </div>
-    <button type="button" class="hero-v2-link" id="statusBtn">Ver detalhes do treino</button>`;
+    primary = isRunning
+      ? `<button type="button" class="hero-btn primary" id="stopBtn">${ICONS.pauseSm} Pausar</button>`
+      : `<button type="button" class="hero-btn primary" id="startBtn">${ICONS.playSm} Retomar</button>`;
+    secondary = `<button type="button" class="hero-btn ghost" id="endBtn">${ICONS.check} Finalizar</button>`;
+    menu.push(menuItem("statusBtn", ICONS.calendarSmall, "Ver detalhes do treino"));
   }
-  const heroSecondaryRowHtml =
-    !hasActive && todayCount > 0
-      ? `<div class="hero-v2-secondary-row">
-         <button type="button" class="hero-v2-chip" id="editTodayBtn">${ICONS.pencil} Editar</button>
-         <button type="button" class="hero-v2-chip undo" id="undoTodayBtn">${ICONS.trash} Desfazer</button>
-         <button type="button" class="hero-v2-chip" id="addSecondBtn">${ICONS.plus} Novo</button>
-       </div>`
-      : "";
+  const heroActionsHtml = `<div class="hero-actions">
+      ${primary}
+      ${secondary}
+      <div class="hero-more pop-wrap">
+        <button type="button" class="hero-btn ghost hero-more-btn" id="heroMoreBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="heroMenu" aria-label="Mais ações">${ICONS.more}</button>
+        <div class="hero-menu pop-menu" id="heroMenu" role="menu" aria-label="Mais ações" hidden>${menu.join("")}</div>
+      </div>
+    </div>`;
+  const heroSecondaryRowHtml = "";
   const heroEstMs = !hasActive && todayCount === 0 ? estimateWorkoutMs(heroW) : 0;
-  const heroEstHtml = heroEstMs ? `<span class="hero-v2-est">${ICONS.timer} ~${Math.round(heroEstMs / 60000)} min</span>` : "";
+  const heroEstHtml = heroEstMs ? `<span class="hero-est">${ICONS.timer} ~${Math.round(heroEstMs / 60000)} min</span>` : "";
   /* barra do ciclo: um segmento por treino da rotina; preenchido = já feito neste ciclo */
   const cyc = cycleProgress();
   const cycDoneCount = cyc.order.filter((l) => cyc.done.has(l)).length;
@@ -139,19 +153,19 @@ export function renderHomeTab() {
         .join("")}</div>
     </div>`
       : "";
-  const heroHtml = `<div class="card hero-card-v2" id="heroCard">
+  const heroHtml = `<div class="card hero-card" id="heroCard">
     <div class="hero-muscle">${heroMuscleSvg()}</div>
-    <div class="hero-v2-top">
-      <span class="hero-v2-badge">${eyebrowText}</span>
+    <div class="hero-top">
+      <span class="hero-badge">${eyebrowText}</span>
       ${heroEstHtml}
       <div class="hero-clock hidden" id="heroClock">
         ${ICONS.timer}
         <span class="clock-time" id="heroClockTime">00:00</span>
       </div>
     </div>
-    <div class="hero-v2-body">
-      <div class="hero-v2-name">${escapeHtml(heroW.name || workoutLabel(heroKey))}</div>
-      <div class="hero-v2-sub">${heroSub}</div>
+    <div class="hero-body">
+      <div class="hero-name">${escapeHtml(heroW.name || workoutLabel(heroKey))}</div>
+      <div class="hero-sub">${heroSub}</div>
     </div>
     ${cycleHtml}
     ${heroActionsHtml}
@@ -165,14 +179,13 @@ export function renderHomeTab() {
     .filter((e) => e.weight != null)
     .pop();
   const progressHtml = `<div class="card progress-card">
-    <div class="pc-head"><p class="section-title m-0">Seu progresso</p><span class="pc-period">esta semana</span></div>
+    <div class="pc-head"><h2 class="section-title m-0">Sua semana</h2></div>
     <div class="pc-body">
       <div class="pc-ring" role="img" aria-label="${thisWeek} de ${weeklyGoal} treinos da meta semanal (${pct}%)">
         <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="pc-ring-bg" cx="50" cy="50" r="${R}"/><circle class="pc-ring-fg" cx="50" cy="50" r="${R}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - pct / 100)).toFixed(1)}"/></svg>
-        <span class="pc-ring-num">${pct}<small>%</small></span>
+        <span class="pc-ring-num"><span>${thisWeek}<small>/${weeklyGoal}</small></span><span class="pc-ring-cap">da meta</span></span>
       </div>
       <div class="pc-stats">
-        <div class="pc-stat"><span class="pc-label">Meta da semana</span><span class="pc-val"><span data-count="${thisWeek}">0</span><small>/${weeklyGoal} treinos</small></span></div>
         <div class="pc-stat"><span class="pc-label">Sequência</span><span class="pc-val"><span data-count="${streak}">0</span><small> ${streak === 1 ? "semana" : "semanas"}</small></span></div>
         ${
           lastWeight
@@ -181,14 +194,11 @@ export function renderHomeTab() {
         }
       </div>
     </div>
-    <button type="button" class="footer-btn primary pc-cta" id="goProgressBtn">Ver meu progresso ${ICONS.right}</button>
-  </div>`;
-  const shortcutsHtml = `<p class="section-title spaced-title">Atalhos</p>
-  <div class="shortcuts">
-    <button type="button" class="shortcut" data-goto="treinos">${ICONS.dumbbell}<span>Treinos</span></button>
-    <button type="button" class="shortcut" data-goto="historico">${ICONS.calendarSmall}<span>Histórico</span></button>
-    <button type="button" class="shortcut" data-goto="progresso">${ICONS.chart}<span>Estatísticas</span></button>
-    <button type="button" class="shortcut" id="shortcutWeightBtn">${ICONS.target}<span>Registrar peso</span></button>
+    __WEEKDOTS__
+    <div class="pc-foot">
+      <button type="button" class="footer-btn pc-cta" id="goProgressBtn">Ver progresso ${ICONS.right}</button>
+      <button type="button" class="footer-btn pc-cta" id="shortcutWeightBtn">${ICONS.target} Registrar peso</button>
+    </div>
   </div>`;
   const PHRASES = [
     "Disciplina é o que te leva mais longe!",
@@ -199,10 +209,10 @@ export function renderHomeTab() {
     "Pequenos progressos ainda são progressos.",
     "Quem treina com constância colhe resultado."
   ];
-  const phraseHtml = `<div class="card motivation-card"><span class="mc-ico">${ICONS.trophy}</span><p>${PHRASES[(now.getFullYear() * 400 + now.getMonth() * 31 + now.getDate()) % PHRASES.length]}</p></div>`;
+  const phrase = PHRASES[(now.getFullYear() * 400 + now.getMonth() * 31 + now.getDate()) % PHRASES.length];
   const hour = now.getHours();
-  const greetSub =
-    hour < 5 ? "Treino de madrugada? Respeito." : hour < 12 ? "Bora evoluir hoje?" : hour < 18 ? "Bora evoluir hoje?" : "Ainda dá tempo de treinar hoje.";
+  /* v10.11: a frase do dia virou a linha sob a saudação (antes era um card inteiro) */
+  const greetSub = hour < 5 ? "Treino de madrugada? Respeito." : phrase;
   const dateLabel = `${weekdayLabel}, ${now.getDate()} de ${MONTH_NAMES_FULL[now.getMonth()]}`;
   const firstName = (userDisplayName() || "Treinador").split(" ")[0];
   const greetHtml = `<div class="greet-row">
@@ -221,9 +231,7 @@ export function renderHomeTab() {
   const weekStart = new Date(now);
   weekStart.setDate(now.getDate() - wOffset);
   weekStart.setHours(0, 0, 0, 0);
-  let weekDotsHtml = `<div class="card week-dots-card">
-    <div class="week-dots-head"><p class="section-title">Frequência da semana</p><span class="week-goal-pill${thisWeek >= weeklyGoal ? " met" : ""}"><strong>${thisWeek}</strong>/${weeklyGoal} da meta</span></div>
-    <div class="week-dots">`;
+  let weekDotsHtml = `<div class="week-dots" aria-label="Dias da semana">`;
   for (let i = 0; i < 7; i++) {
     const d = new Date(weekStart);
     d.setDate(weekStart.getDate() + i);
@@ -252,7 +260,8 @@ export function renderHomeTab() {
       ${tile}
     </div>`;
   }
-  weekDotsHtml += `</div></div>`;
-  const homeHtml = `${greetHtml}${bannersHtml}${heroHtml}${progressHtml}${weekDotsHtml}${shortcutsHtml}${phraseHtml}`;
+  weekDotsHtml += `</div>`;
+  /* v10.11: Início = saudação, (um aviso), card do treino dominante e um único resumo da semana */
+  const homeHtml = `${greetHtml}${bannersHtml}${heroHtml}${progressHtml.replace("__WEEKDOTS__", weekDotsHtml)}`;
   return homeHtml;
 }

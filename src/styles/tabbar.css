@@ -12,21 +12,7 @@
   }
 }
 .spaced-title {
-  margin-top: 24px;
-}
-.tabbar {
-  display: flex;
-}
-.tab-btn {
-  display: flex;
-  background: none;
-  color: var(--text-muted);
-}
-.tab-btn-icon {
-  display: flex;
-  transition:
-    background 0.18s var(--ease),
-    color 0.18s var(--ease);
+  margin-top: var(--s5);
 }
 
 /* Movimento reduzido: TODA animação/transição do app (inclusive as de ::before/::after e as futuras)

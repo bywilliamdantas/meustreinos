@@ -6,6 +6,10 @@
 
 /* ---------- tab bar (Atlético Pro): sem pílula; ícone e rótulo na cor ativa + traço em cima ---------- */
 .tab-btn {
+  display: flex;
+  background: none;
+  color: var(--text-muted);
+  padding: 4px 0;
   flex: 1;
   flex-direction: column;
   align-items: center;
@@ -21,19 +25,9 @@
   background: var(--tab-active-bg);
   color: var(--tab-active-fg);
 }
-.tab-btn.active::before {
-  content: "";
-  position: absolute;
-  top: -6px;
-  left: 50%;
-  width: 22px;
-  height: 3px;
-  margin-left: -11px;
-  border-radius: 0 0 3px 3px;
-  background: var(--accent);
-}
+
 .tab-btn-label {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 500;
 }
 .tab-btn.active .tab-btn-label {
@@ -42,12 +36,15 @@
 
 /* ---------- saudação ---------- */
 .greet-row {
+  display: flex;
+  margin: 2px var(--s1) var(--s4);
+  gap: var(--s3);
   justify-content: space-between;
   align-items: center;
 }
 .greet-date {
   margin: 0 0 2px;
-  font-size: 14px;
+  font-size: var(--fs-sm);
   font-weight: 500;
   color: var(--text-muted);
   text-transform: none;
@@ -55,7 +52,7 @@
 }
 .greet-hello {
   font-family: var(--font-display);
-  font-size: 28px;
+  font-size: var(--fs-2xl);
   line-height: 1.1;
   font-weight: 800;
   letter-spacing: -0.035em;
@@ -65,6 +62,17 @@
   color: var(--text-primary);
 }
 .greet-avatar {
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: 50%;
+  flex-shrink: 0;
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  font-size: var(--fs-md);
+  font-weight: 700;
+  cursor: pointer;
   justify-content: center;
   background: var(--accent);
   color: var(--accent-on);
@@ -74,38 +82,38 @@
   color: var(--accent-on);
 }
 .greet-bell {
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  color: var(--text-label);
+  cursor: pointer;
   justify-content: center;
   background: var(--surface);
   border: 1px solid var(--card-border);
 }
 
 /* ---------- hero ---------- */
-.hero-card-v2 {
-  color: var(--white);
-  border: 1px solid var(--on-ink-fill);
-  min-height: 0;
-  box-shadow: var(--shadow-hero);
-  background:
-    radial-gradient(70% 60% at 100% 0%, color-mix(in srgb, var(--accent) 16%, transparent) 0%, transparent 70%),
-    linear-gradient(160deg, var(--ink-2), var(--ink));
-}
-.hero-v2-name {
-  font-size: 30px;
+
+.hero-name {
+  font-size: var(--fs-2xl);
   line-height: 1.08;
-  margin-bottom: 6px;
+  margin-bottom: var(--s1);
   font-family: var(--font-display);
   font-weight: 800;
   letter-spacing: -0.04em;
 }
 /* barra do ciclo: um segmento por treino da rotina */
 .hero-cycle {
-  margin: 0 0 18px;
+  margin: 0 0 var(--s4);
 }
 .hero-cycle-head {
   display: flex;
   justify-content: space-between;
-  margin-bottom: 8px;
-  font-size: 12px;
+  margin-bottom: var(--s2);
+  font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -114,18 +122,18 @@
 }
 .hero-cycle-bar {
   display: flex;
-  gap: 4px;
+  gap: var(--s1);
 }
 .hero-cycle-seg {
   flex: 1;
   height: 22px;
   display: grid;
   place-items: center;
-  border-radius: 6px;
+  border-radius: var(--r-xs);
   background: var(--on-ink-fill);
   color: var(--on-ink-text-soft);
-  font-size: 12px;
-  font-weight: 800;
+  font-size: var(--fs-xs);
+  font-weight: 700;
 }
 .hero-cycle-seg.done {
   background: var(--accent);
@@ -135,49 +143,52 @@
   box-shadow: inset 0 0 0 1.5px var(--accent);
   color: var(--white);
 }
-.hero-v2-top {
+.hero-top {
+  position: relative;
+  z-index: 1;
+  margin-bottom: var(--s3);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--s2);
 }
-.hero-v2-badge::before {
+.hero-badge::before {
   content: "";
   display: inline-block;
   width: 8px;
   height: 8px;
-  margin-right: 6px;
+  margin-right: var(--s1);
   border-radius: 50%;
   background: var(--accent);
   vertical-align: 1px;
 }
-.hero-v2-est {
+.hero-est {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 5px 10px;
-  border-radius: 999px;
+  gap: var(--s1);
+  padding: var(--s1) var(--s3);
+  border-radius: var(--r-pill);
   background: var(--on-ink-fill);
   color: var(--white);
-  font-size: 13px;
+  font-size: var(--fs-sm);
   font-weight: 600;
 }
-.hero-v2-est svg {
+.hero-est svg {
   width: 14px;
   height: 14px;
 }
-.hero-v2-chips {
+.hero-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--s2);
   margin-top: var(--s3);
 }
 .hero-ex-chip {
-  padding: 6px 11px;
-  border-radius: 10px;
+  padding: var(--s2) var(--s3);
+  border-radius: var(--r-sm);
   background: var(--on-ink-fill);
   color: var(--white);
-  font-size: 13px;
+  font-size: var(--fs-sm);
   font-weight: 600;
   max-width: 100%;
   overflow: hidden;
@@ -186,32 +197,35 @@
 }
 
 /* ---------- estatísticas: 3 cards separados ---------- */
-.stats-row-v3 {
+.stats-row {
+  margin-bottom: var(--s4);
+  border-radius: var(--r-md);
+  overflow: hidden;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  gap: var(--s2);
   background: none;
   border: none;
   box-shadow: none;
   padding: 0;
 }
-.stat-card-v3,
-.stat-card-v3 + .stat-card-v3 {
+.stat-card,
+.stat-card + .stat-card {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   text-align: left;
   gap: 2px;
-  padding: 14px 14px 14px;
+  padding: var(--s4) var(--s4) var(--s4);
   background: var(--surface);
   border: 1px solid var(--card-border);
-  border-radius: var(--r-card);
+  border-radius: var(--r-md);
   box-shadow: var(--shadow-card);
 }
-.stat-card-v3 {
+.stat-card {
   position: relative;
 }
-.stat-card-v3 .stat-mini {
+.stat-card .stat-mini {
   position: absolute;
   top: 14px;
   right: 12px;
@@ -222,7 +236,7 @@
   color: var(--text-muted);
   opacity: 1;
 }
-.stat-card-v3 .stat-mini svg {
+.stat-card .stat-mini svg {
   width: 18px;
   height: 18px;
 }
@@ -242,8 +256,8 @@
   position: relative;
   width: 100%;
   height: 4px;
-  margin-top: 10px;
-  border-radius: 2px;
+  margin-top: var(--s2);
+  border-radius: var(--r-bar);
   background: var(--surface-3);
   overflow: hidden;
 }
@@ -253,66 +267,50 @@
   position: absolute;
   inset: 0 auto 0 0;
   width: var(--pct, 0%);
-  border-radius: 2px;
+  border-radius: var(--r-bar);
   background: var(--accent-fill);
 }
 .week-meter {
   display: block;
-  margin: -2px 0 14px;
+  margin: -2px 0 var(--s3);
 }
-.stat-card-v3 .stat-num,
-.stat-card-v3.streak .stat-num,
-.stat-card-v3.week .stat-num,
-.stat-card-v3.month .stat-num {
+.stat-card .stat-num,
+.stat-card.streak .stat-num,
+.stat-card.week .stat-num,
+.stat-card.month .stat-num {
   font-family: var(--font-score);
-  font-size: 34px;
+  font-size: var(--fs-3xl);
   font-weight: 800;
   line-height: 1;
-  margin-top: 22px;
+  margin-top: var(--s5);
   color: var(--text-primary);
   letter-spacing: -0.04em;
 }
-.stat-card-v3 .stat-of {
-  font-size: 18px;
+.stat-card .stat-of {
+  font-size: var(--fs-lg);
   font-weight: 700;
   color: var(--text-muted);
 }
-.stat-card-v3 .stat-label {
+.stat-card .stat-label {
   letter-spacing: 0;
   text-transform: none;
   font-weight: 600;
-  margin-top: 4px;
-  font-size: 13px;
+  margin-top: var(--s1);
+  font-size: var(--fs-sm);
   line-height: 1.3;
   color: var(--text-muted);
   text-align: left;
 }
-
-/* ---------- esta semana ---------- */
-.week-dots-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--s3);
-}
-.week-dots-head .section-title {
-  margin: 0;
-  font-size: 17px;
-  font-weight: 700;
-  color: var(--text-primary);
-  text-transform: none;
-  letter-spacing: -0.01em;
-}
 .week-goal-pill {
-  padding: 4px 10px;
-  border-radius: 999px;
+  padding: var(--s1) var(--s3);
+  border-radius: var(--r-pill);
   background: var(--surface-3);
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: var(--fs-sm);
   font-weight: 600;
 }
 .week-dot-label {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-muted);
 }
@@ -320,8 +318,8 @@
 /* ---------- títulos das abas ---------- */
 .tab-title {
   font-family: var(--font-display);
-  margin: 6px 4px 18px;
-  font-size: 32px;
+  margin: var(--s1) var(--s1) var(--s4);
+  font-size: var(--fs-3xl);
   font-weight: 800;
   letter-spacing: -0.03em;
 }
@@ -357,10 +355,10 @@
 /* ---------- filtro segmentado ---------- */
 .wf-seg {
   display: flex;
-  gap: 4px;
-  padding: 4px;
+  gap: var(--s1);
+  padding: var(--s1);
   margin: var(--s4) 0;
-  border-radius: 14px;
+  border-radius: var(--r-md);
   background: var(--surface-3);
   overflow-x: auto;
   scrollbar-width: none;
@@ -370,13 +368,13 @@
 }
 .wf-seg .wf-chip {
   flex: 1 0 auto;
-  min-height: 38px;
-  padding: 0 14px;
+  min-height: var(--tap);
+  padding: 0 var(--s4);
   border: none;
-  border-radius: 10px;
+  border-radius: var(--r-sm);
   background: transparent;
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: var(--fs-sm);
   font-weight: 600;
   box-shadow: none;
 }
@@ -384,14 +382,14 @@
   background: var(--surface);
   color: var(--text-primary);
   font-weight: 700;
-  box-shadow: 0 1px 3px rgba(20, 18, 26, 0.08);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--shadow-ink) 8%, transparent);
 }
 
 /* ---------- lista de treinos com gesto ---------- */
 .wl-swipe {
   position: relative;
-  margin-bottom: 12px;
-  border-radius: var(--r-lg);
+  margin-bottom: var(--s3);
+  border-radius: var(--r-md);
   overflow: hidden;
   isolation: isolate;
 }
@@ -405,10 +403,10 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: var(--s1);
   border: none;
   color: var(--white);
-  font-size: 13px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   cursor: pointer;
   opacity: 0;
@@ -448,11 +446,11 @@
   margin: 0;
   display: flex;
   align-items: flex-start;
-  gap: 14px;
-  padding: 16px;
+  gap: var(--s3);
+  padding: var(--s4);
   background: var(--surface);
   border: 1px solid var(--card-border);
-  border-radius: var(--r-lg);
+  border-radius: var(--r-md);
   box-shadow: var(--shadow-card);
   touch-action: pan-y;
   user-select: none;
@@ -480,13 +478,13 @@
   flex: none;
   display: grid;
   place-items: center;
-  border-radius: 16px;
+  border-radius: var(--r-md);
   background: var(--tone, var(--accent));
   color: var(--on-tone);
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: var(--fs-xl);
   font-weight: 800;
-  margin-top: 4px;
+  margin-top: var(--s1);
 }
 .wl-swipe.rest .wl-letter {
   margin-top: 0;
@@ -505,27 +503,27 @@
   gap: 3px;
 }
 .wl-swipe .wl-name {
-  font-size: 18px;
+  font-size: var(--fs-lg);
   font-weight: 700;
   letter-spacing: -0.01em;
   color: var(--text-primary);
 }
 .wl-swipe .wl-meta {
-  font-size: 14px;
+  font-size: var(--fs-sm);
   color: var(--text-muted);
 }
 .wl-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
+  gap: var(--s1);
+  margin-top: var(--s2);
 }
 .wl-tag {
-  padding: 3px 8px;
-  border-radius: 6px;
+  padding: 3px var(--s2);
+  border-radius: var(--r-xs);
   background: var(--surface-3);
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 600;
 }
 .wl-side {
@@ -533,12 +531,12 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 8px;
+  gap: var(--s2);
   align-self: center;
 }
 .wl-next {
-  font-size: 12px;
-  font-weight: 800;
+  font-size: var(--fs-xs);
+  font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--accent-text);
@@ -580,29 +578,55 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--s3);
-  margin: var(--s2) 4px 0;
+  margin: var(--s2) var(--s1) 0;
 }
 .wl-cycle {
-  font-size: 14px;
-  color: var(--text-muted);
+  flex: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.wl-cycle-k {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+.wl-cycle .hero-cycle-bar {
+  flex: 1;
+  min-width: 0;
+}
+/* fora da "tinta" do hero: cores de superfície */
+.wl-cycle .hero-cycle-seg {
+  background: var(--surface-2);
+  color: var(--text-muted);
+}
+.wl-cycle .hero-cycle-seg.current {
+  color: var(--text-primary);
+}
+.wl-cycle .hero-cycle-seg.done {
+  background: var(--accent);
+  color: var(--accent-on);
+}
+.wl-cycle .hero-cycle-seg svg {
+  width: 12px;
+  height: 12px;
 }
 .wl-footer .wl-toolbar-btn {
   flex: none;
   background: none;
   border: none;
-  padding: 8px 0;
+  padding: var(--s2) 0;
   color: var(--accent-text);
-  font-size: 14px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   box-shadow: none;
 }
 .wl-swipe-hint {
-  margin: var(--s2) 4px var(--s4);
-  font-size: 12px;
+  margin: var(--s2) var(--s1) var(--s4);
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
@@ -610,26 +634,26 @@
 .hist-summary {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  gap: var(--s2);
   margin: var(--s4) 0 var(--s3);
 }
 .hist-sum-card {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 14px;
-  border-radius: var(--r-card);
+  gap: var(--s1);
+  padding: var(--s4);
+  border-radius: var(--r-md);
   background: var(--surface);
   border: 1px solid var(--card-border);
   box-shadow: var(--shadow-card);
 }
 .hist-sum-label {
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--text-muted);
 }
 .hist-sum-num {
   font-family: var(--font-display);
-  font-size: 26px;
+  font-size: var(--fs-2xl);
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--text-primary);
@@ -646,21 +670,24 @@
   justify-content: space-between;
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
+  gap: var(--s1);
 }
 .week-dot-col {
+  flex: 1;
+  display: flex;
+  align-items: center;
   flex-direction: column;
   min-width: 0;
-  gap: 6px;
+  gap: var(--s1);
 }
 .week-day {
   position: relative;
   box-sizing: border-box;
   width: 100%;
   min-height: 54px;
-  padding: 18px 2px 6px;
+  padding: var(--s4) 2px var(--s2);
   border: 1px solid transparent;
-  border-radius: 11px;
+  border-radius: var(--r-sm);
   background: var(--surface-3);
   color: var(--text-muted);
   font: inherit;
@@ -680,7 +707,7 @@ button.week-day {
   max-width: 100%;
 }
 .week-day-num {
-  font-size: 13px;
+  font-size: var(--fs-sm);
   font-weight: 800;
   line-height: 1;
 }
@@ -688,12 +715,12 @@ button.week-day {
   flex: none;
   width: 18px;
   height: 18px;
-  border-radius: 6px;
+  border-radius: var(--r-xs);
   display: grid;
   place-items: center;
   background: var(--tone, var(--accent));
   color: var(--on-tone);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 800;
   line-height: 1;
 }
@@ -753,28 +780,28 @@ button.week-day {
   .week-day-letter {
     width: 16px;
     height: 16px;
-    font-size: 12px;
+    font-size: var(--fs-xs);
   }
   .week-day-num {
-    font-size: 12px;
+    font-size: var(--fs-xs);
   }
 }
 
 /* ---------- detalhes do treino (somente leitura) ---------- */
 .wd-session + .wd-session {
-  margin-top: 18px;
-  padding-top: 16px;
+  margin-top: var(--s4);
+  padding-top: var(--s4);
   border-top: 1px solid var(--divider);
 }
 .wd-head {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
+  gap: var(--s3);
+  margin-bottom: var(--s3);
 }
 .wd-name {
-  font-size: 18px;
-  font-weight: 800;
+  font-size: var(--fs-lg);
+  font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--text-primary);
 }
@@ -786,10 +813,10 @@ button.week-day {
 }
 .wd-exercises {
   display: grid;
-  gap: 10px;
+  gap: var(--s2);
 }
 .wd-ex {
-  padding: 12px;
+  padding: var(--s3);
   border-radius: var(--r-md);
   background: var(--surface-3);
   border: 1px solid var(--card-border);
@@ -797,8 +824,8 @@ button.week-day {
 .wd-ex-head {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 8px;
+  gap: var(--s2);
+  margin-bottom: var(--s2);
 }
 .wd-ex-name {
   font-weight: 700;
@@ -807,20 +834,20 @@ button.week-day {
 .wd-set {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 5px 0;
-  font-size: 14px;
+  gap: var(--s2);
+  padding: var(--s1) 0;
+  font-size: var(--fs-sm);
   color: var(--text-secondary);
 }
 .wd-set-num {
   flex: none;
   width: 24px;
   height: 24px;
-  border-radius: 8px;
+  border-radius: var(--r-xs);
   display: grid;
   place-items: center;
   background: var(--surface);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 800;
   color: var(--text-muted);
 }
@@ -829,7 +856,7 @@ button.week-day {
   color: var(--text-primary);
 }
 .wd-set-tag {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .wd-set-pr {
@@ -842,8 +869,8 @@ button.week-day {
 }
 .wd-ex-extra,
 .wd-note {
-  margin: 6px 0 0;
-  font-size: 13px;
+  margin: var(--s1) 0 0;
+  font-size: var(--fs-sm);
   color: var(--text-muted);
 }
 
@@ -855,12 +882,13 @@ button.week-day {
 /* ---------- histórico: o calendário do mês usa os mesmos blocos da semana do Início ---------- */
 .cal-grid.cal-grid-week {
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
+  gap: var(--s1);
 }
 .cal-weekdays {
+  display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 4px;
-  margin-bottom: 6px;
+  gap: var(--s1);
+  margin-bottom: var(--s1);
 }
 .cal-weekdays .week-dot-label {
   text-align: center;
@@ -882,10 +910,10 @@ button.week-day.cal-day:active {
   left: -4px;
   background: var(--text-primary);
   color: var(--surface);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 800;
-  padding: 2px 4px;
-  border-radius: 6px;
+  padding: 2px var(--s1);
+  border-radius: var(--r-xs);
   line-height: 1;
   pointer-events: none;
   box-shadow: 0 0 0 2px var(--surface);
@@ -903,7 +931,7 @@ button.week-day.cal-day:active {
    Os demais cards continuam grafite com borda discreta.
    ============================================================ */
 .cta-btn,
-.hero-v2-btn.primary,
+.hero-btn.primary,
 .footer-btn.primary,
 .banner-cta,
 .rest-btn.primary,
@@ -915,30 +943,58 @@ button.week-day.cal-day:active {
   box-shadow: none;
 }
 .tab-btn.active .tab-btn-icon svg {
-  filter: drop-shadow(0 0 6px rgba(197, 255, 0, 0.55));
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--lime) 55%, transparent));
 }
 .tab-btn.active::before {
-  box-shadow: 0 0 12px rgba(197, 255, 0, 0.8);
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 22px;
+  height: 3px;
+  margin-left: -11px;
+  border-radius: 0 0 var(--r-bar) var(--r-bar);
+  background: var(--accent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--lime) 80%, transparent);
 }
-.hero-card-v2 {
-  border-color: rgba(197, 255, 0, 0.3);
+.hero-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  padding: var(--s5);
+  color: var(--white);
+  border: 1px solid var(--on-ink-fill);
+  min-height: 0;
+  background:
+    radial-gradient(70% 60% at 100% 0%, color-mix(in srgb, var(--accent) 16%, transparent) 0%, transparent 70%),
+    linear-gradient(160deg, var(--ink-2), var(--ink));
+  border-color: color-mix(in srgb, var(--lime) 30%, transparent);
   box-shadow: var(--glow-soft);
 }
 .hero-cycle-seg.done {
-  box-shadow: 0 0 10px rgba(197, 255, 0, 0.35);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--lime) 35%, transparent);
 }
 .login-logo {
+  width: 104px;
+  height: 104px;
+  margin: 0 auto var(--s5);
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+  border-radius: var(--r-sheet);
   box-shadow:
-    0 0 0 1.5px rgba(197, 255, 0, 0.75),
-    0 0 36px rgba(197, 255, 0, 0.35);
+    0 0 0 1.5px color-mix(in srgb, var(--lime) 75%, transparent),
+    0 0 36px color-mix(in srgb, var(--lime) 35%, transparent);
 }
 .login-title .accent {
   text-shadow: var(--glow-text);
 }
 .login-input-wrap:focus-within {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--white) 9%, transparent);
   box-shadow:
     0 0 0 1px var(--accent),
-    0 0 16px rgba(197, 255, 0, 0.18);
+    0 0 16px color-mix(in srgb, var(--lime) 18%, transparent);
 }
 /* faixas diagonais limão nos cantos (como na arte do app) */
 .login-wrap::after {
@@ -947,32 +1003,51 @@ button.week-day.cal-day:active {
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(135deg, transparent 0 9%, rgba(197, 255, 0, 0.9) 9% 9.5%, transparent 9.5% 11%, rgba(197, 255, 0, 0.35) 11% 11.3%, transparent 11.3%),
-    linear-gradient(315deg, transparent 0 8%, rgba(197, 255, 0, 0.8) 8% 8.5%, transparent 8.5% 10%, rgba(197, 255, 0, 0.3) 10% 10.3%, transparent 10.3%);
+    linear-gradient(
+      135deg,
+      transparent 0 9%,
+      color-mix(in srgb, var(--lime) 90%, transparent) 9% 9.5%,
+      transparent 9.5% 11%,
+      color-mix(in srgb, var(--lime) 35%, transparent) 11% 11.3%,
+      transparent 11.3%
+    ),
+    linear-gradient(
+      315deg,
+      transparent 0 8%,
+      color-mix(in srgb, var(--lime) 80%, transparent) 8% 8.5%,
+      transparent 8.5% 10%,
+      color-mix(in srgb, var(--lime) 30%, transparent) 10% 10.3%,
+      transparent 10.3%
+    );
   opacity: 0.85;
 }
 .week-day.today:not(.done),
 .week-day.today.done {
   box-shadow:
     inset 0 0 0 2px var(--accent-fill),
-    0 0 14px rgba(197, 255, 0, 0.25);
+    0 0 14px color-mix(in srgb, var(--lime) 25%, transparent);
 }
 .vbar-fill.current,
 .hbar-fill,
 .stat-meter::after,
 .week-meter::after {
-  box-shadow: 0 0 10px rgba(197, 255, 0, 0.35);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--lime) 35%, transparent);
 }
 .rest-ring .ring-fg {
-  filter: drop-shadow(0 0 5px rgba(197, 255, 0, 0.6));
+  transition: stroke-dashoffset 0.25s linear;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 5;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--lime) 60%, transparent));
 }
 .greet-avatar,
 .perfil-avatar {
   box-shadow:
-    0 0 0 2px rgba(197, 255, 0, 0.35),
-    0 0 20px rgba(197, 255, 0, 0.25);
+    0 0 0 2px color-mix(in srgb, var(--lime) 35%, transparent),
+    0 0 20px color-mix(in srgb, var(--lime) 25%, transparent);
 }
-:root[data-theme="light"] .hero-card-v2,
+:root[data-theme="light"] .hero-card,
 :root[data-theme="light"] .cta-btn {
   box-shadow: var(--shadow-hero);
 }
@@ -983,14 +1058,14 @@ button.week-day.cal-day:active {
    ============================================================ */
 .greet-sub {
   margin-top: 2px;
-  font-size: 14px;
+  font-size: var(--fs-sm);
   color: var(--text-muted);
 }
 /* ---- Seu progresso ---- */
 .progress-card {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--s3);
 }
 .pc-head {
   display: flex;
@@ -998,18 +1073,14 @@ button.week-day.cal-day:active {
   justify-content: space-between;
 }
 .pc-head .section-title {
-  font-size: 17px;
+  font-size: var(--fs-lg);
   font-weight: 700;
   color: var(--text-primary);
-}
-.pc-period {
-  font-size: 12px;
-  color: var(--text-muted);
 }
 .pc-body {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: var(--s4);
 }
 .pc-ring,
 .fc-ring {
@@ -1038,19 +1109,19 @@ button.week-day.cal-day:active {
   stroke: var(--accent-fill);
   stroke-width: 9;
   stroke-linecap: round;
-  filter: drop-shadow(0 0 6px rgba(197, 255, 0, 0.55));
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--lime) 55%, transparent));
   transition: stroke-dashoffset 0.6s var(--ease);
 }
 .pc-ring-num {
   position: relative;
   font-family: var(--font-score);
-  font-size: 30px;
+  font-size: var(--fs-2xl);
   font-weight: 800;
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
 }
 .pc-ring-num small {
-  font-size: 15px;
+  font-size: var(--fs-md);
   color: var(--text-muted);
 }
 .pc-stats {
@@ -1058,26 +1129,26 @@ button.week-day.cal-day:active {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--s2);
 }
 .pc-stat {
   display: flex;
   flex-direction: column;
 }
 .pc-label {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .pc-val {
   font-family: var(--font-score);
-  font-size: 20px;
-  font-weight: 800;
+  font-size: var(--fs-xl);
+  font-weight: 700;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 .pc-val small {
   font-family: inherit;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--text-muted);
   letter-spacing: 0;
@@ -1086,73 +1157,14 @@ button.week-day.cal-day:active {
   width: 100%;
   min-height: var(--tap);
 }
-/* ---- atalhos ---- */
-.shortcuts {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  margin-bottom: var(--s4);
-}
-.shortcut {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 14px 4px 12px;
-  min-height: 82px;
-  border-radius: var(--r-card);
-  border: 1px solid var(--card-border);
-  background: var(--surface);
-  color: var(--text-secondary);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.shortcut svg {
-  width: 22px;
-  height: 22px;
-  color: var(--accent-text);
-  filter: drop-shadow(0 0 6px rgba(197, 255, 0, 0.35));
-}
-.shortcut:active {
-  border-color: var(--accent-border);
-}
-/* ---- frase do dia ---- */
-.motivation-card {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  background: linear-gradient(120deg, color-mix(in srgb, var(--accent) 14%, transparent), transparent 60%), var(--surface);
-  border-color: var(--accent-border);
-}
-.motivation-card p {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 17px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.25;
-}
-.mc-ico {
-  flex: none;
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border-radius: var(--r-sm);
-  background: var(--accent);
-  color: var(--accent-on);
-  box-shadow: var(--glow-accent);
-}
 /* ---- treino em foco ---- */
 .focus-card {
   display: flex;
   align-items: center;
-  gap: 16px;
-  margin: 0 0 14px;
-  padding: 16px;
-  border-radius: var(--r-card);
+  gap: var(--s4);
+  margin: 0 0 var(--s3);
+  padding: var(--s4);
+  border-radius: var(--r-md);
   background: radial-gradient(80% 90% at 0% 50%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%), var(--surface-2);
   border: 1px solid var(--accent-border);
   box-shadow: var(--glow-soft);
@@ -1166,7 +1178,7 @@ button.week-day.cal-day:active {
 .fc-clock {
   position: relative;
   font-family: var(--font-score);
-  font-size: 24px;
+  font-size: var(--fs-xl);
   font-weight: 800;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
@@ -1174,8 +1186,8 @@ button.week-day.cal-day:active {
 }
 .fc-ring-sub {
   position: relative;
-  margin-top: 4px;
-  font-size: 12px;
+  margin-top: var(--s1);
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .fc-info {
@@ -1186,32 +1198,32 @@ button.week-day.cal-day:active {
   gap: 2px;
 }
 .fc-label {
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--fs-xs);
+  font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--accent-text);
 }
 .fc-name {
   font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 800;
+  font-size: var(--fs-lg);
+  font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.2;
 }
 .fc-set {
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--text-secondary);
 }
 .fc-actions {
   display: grid;
   grid-template-columns: 1fr 1.4fr;
-  gap: 8px;
-  margin-top: 10px;
+  gap: var(--s2);
+  margin-top: var(--s2);
 }
 .fc-actions .footer-btn {
   min-height: var(--tap);
-  padding: 0 8px;
+  padding: 0 var(--s2);
 }
 @media (max-width: 380px) {
   .focus-card {
@@ -1227,14 +1239,14 @@ button.week-day.cal-day:active {
   margin-bottom: var(--s3);
 }
 .timeline-card {
-  padding: 4px 14px;
+  padding: var(--s1) var(--s4);
 }
 .tl-row {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--s3);
   width: 100%;
-  padding: 12px 0;
+  padding: var(--s3) 0;
   border: none;
   border-bottom: 1px solid var(--divider);
   background: none;
@@ -1259,7 +1271,7 @@ button.week-day.cal-day:active {
 .tl-check.done {
   background: var(--accent);
   color: var(--accent-on);
-  box-shadow: 0 0 12px rgba(197, 255, 0, 0.35);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--lime) 35%, transparent);
 }
 .tl-info {
   flex: 1;
@@ -1271,20 +1283,20 @@ button.week-day.cal-day:active {
 .tl-title {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 15px;
+  gap: var(--s2);
+  font-size: var(--fs-md);
   font-weight: 700;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 .tl-sub {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .tl-status {
   flex: none;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   color: var(--accent-text);
 }
@@ -1292,17 +1304,17 @@ button.week-day.cal-day:active {
   color: var(--text-muted);
 }
 .week-chart {
-  padding-bottom: 14px;
+  padding-bottom: var(--s4);
 }
 .wc-caption {
-  margin-bottom: 12px;
-  font-size: 12px;
+  margin-bottom: var(--s3);
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .wc-bars {
   display: grid;
   grid-template-columns: repeat(8, 1fr);
-  gap: 6px;
+  gap: var(--s1);
   align-items: end;
   height: 150px;
 }
@@ -1312,10 +1324,10 @@ button.week-day.cal-day:active {
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  gap: 6px;
+  gap: var(--s1);
 }
 .wc-val {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
@@ -1324,18 +1336,18 @@ button.week-day.cal-day:active {
   width: 100%;
   max-width: 26px;
   height: max(4px, calc(var(--pct, 0%) * 0.95));
-  border-radius: 6px 6px 3px 3px;
+  border-radius: var(--r-xs) var(--r-xs) var(--r-bar) var(--r-bar);
   background: color-mix(in srgb, var(--accent-fill) 45%, var(--surface-3));
 }
 .wc-col.current .wc-bar {
   background: var(--accent-fill);
-  box-shadow: 0 0 12px rgba(197, 255, 0, 0.45);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--lime) 45%, transparent);
 }
 .wc-col.current .wc-val {
   color: var(--accent-text);
 }
 .wc-lbl {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -1343,7 +1355,7 @@ button.week-day.cal-day:active {
 .perfil-body-stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  margin: 0 0 14px;
+  margin: 0 0 var(--s3);
 }
 .perfil-body-stats > div {
   display: flex;
@@ -1355,36 +1367,36 @@ button.week-day.cal-day:active {
 }
 .pb-num {
   font-family: var(--font-score);
-  font-size: 20px;
+  font-size: var(--fs-xl);
   font-weight: 800;
   letter-spacing: -0.02em;
 }
 .pb-num small {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--on-ink-text);
 }
 .pb-label {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--on-ink-text);
 }
 .meus-dados {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--s3);
   margin-bottom: var(--s4);
 }
 .md-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: var(--s2);
 }
 .perfil-menu + .perfil-menu {
-  margin-top: 12px;
+  margin-top: var(--s3);
 }
 /* ---- ajustes ---- */
 .danger-zone {
-  margin-top: 12px;
+  margin-top: var(--s3);
 }
 .settings-row.danger .sr-title,
 .settings-row.danger .sr-icon {
@@ -1394,21 +1406,21 @@ button.week-day.cal-day:active {
 .gestor-overview {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: var(--s2);
+  margin-bottom: var(--s3);
 }
 .go-card {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 14px;
-  border-radius: var(--r-card);
+  padding: var(--s4);
+  border-radius: var(--r-md);
   border: 1px solid var(--card-border);
   background: var(--surface);
 }
 .go-num {
   font-family: var(--font-score);
-  font-size: 28px;
+  font-size: var(--fs-2xl);
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1;
@@ -1421,20 +1433,20 @@ button.week-day.cal-day:active {
   color: var(--danger-text);
 }
 .go-label {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .gestor-alert {
-  margin-bottom: 12px;
+  margin-bottom: var(--s3);
 }
 .gestor-search {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--s2);
   min-height: var(--tap);
-  margin-bottom: 10px;
-  padding: 0 14px;
-  border-radius: var(--r-ctl);
+  margin-bottom: var(--s2);
+  padding: 0 var(--s4);
+  border-radius: var(--r-sm);
   border: 1px solid var(--card-border);
   background: var(--surface);
   color: var(--text-muted);
@@ -1449,19 +1461,23 @@ button.week-day.cal-day:active {
   background: none;
   color: var(--text-primary);
   font: inherit;
-  font-size: 16px;
+  font-size: var(--fs-md);
   outline: none;
 }
 .gestor-filters {
-  margin-bottom: 10px;
+  margin-bottom: var(--s2);
 }
 .gestor-row {
+  display: flex;
+  flex-direction: column;
+  padding: var(--s4) 0;
+  border-bottom: 1px solid var(--divider);
   gap: 0;
 }
 .gestor-row-top {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
+  gap: var(--s3);
 }
 .g-avatar {
   flex: none;
@@ -1471,7 +1487,7 @@ button.week-day.cal-day:active {
   place-items: center;
   border-radius: 50%;
   background: var(--surface-3);
-  font-weight: 800;
+  font-weight: 700;
 }
 .gestor-row.ativos .g-avatar {
   background: var(--accent);
@@ -1485,9 +1501,9 @@ button.week-day.cal-day:active {
   flex: none;
 }
 .g-status {
-  padding: 2px 8px;
-  border-radius: 6px;
-  font-size: 12px;
+  padding: 2px var(--s2);
+  border-radius: var(--r-xs);
+  font-size: var(--fs-xs);
   font-weight: 700;
 }
 .g-status.ativos {
@@ -1505,7 +1521,7 @@ button.week-day.cal-day:active {
 .gestor-row.open .gestor-row-actions {
   display: flex;
   flex-wrap: wrap;
-  margin: 12px 0 0 52px;
+  margin: var(--s3) 0 0 52px;
 }
 .gestor-row-actions .footer-btn {
   flex: 1 1 auto;
@@ -1513,7 +1529,7 @@ button.week-day.cal-day:active {
 .gestor-add-toggle {
   width: 100%;
   min-height: 48px;
-  margin-bottom: 12px;
+  margin-bottom: var(--s3);
 }
 .gestor-form.hidden {
   display: none;

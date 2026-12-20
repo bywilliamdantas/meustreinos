@@ -117,8 +117,56 @@ export function attachHandlers() {
         openDaySheet(dateKey);
       }
     });
+  /* v10.11: "Desfazer" pede confirmação (antes apagava direto, com ícone de lixeira) */
   const undoBtn = $("undoTodayBtn");
-  if (undoBtn) undoBtn.addEventListener("click", undoToday);
+  if (undoBtn)
+    undoBtn.addEventListener("click", () => {
+      closeHeroMenu();
+      openConfirm("Desfazer o último treino de hoje? As séries registradas nele serão apagadas.", undoToday, {
+        yesLabel: "Desfazer",
+        noLabel: "Manter",
+        yesStyle: "danger"
+      });
+    });
+  document.querySelectorAll('[data-role="dismisshint"]').forEach((b) =>
+    b.addEventListener("click", () => {
+      try {
+        localStorage.setItem(`gym-hint-${b.dataset.hint}-dismissed`, "1");
+      } catch (e) {}
+      const p = b.closest(".list-hint");
+      if (p) p.remove();
+    })
+  );
+  /* v10.11: menus "…" e "+" (botão com aria-haspopup="menu" + aria-controls) */
+  document.querySelectorAll('button[aria-haspopup="menu"][aria-controls]').forEach((btn) => {
+    const menu = document.getElementById(btn.getAttribute("aria-controls"));
+    if (!menu) return;
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = menu.hidden;
+      closeHeroMenu();
+      menu.hidden = !open;
+      btn.setAttribute("aria-expanded", String(open));
+      haptic(6);
+      if (open) {
+        const first = menu.querySelector("[role=menuitem]");
+        if (first) first.focus();
+      }
+    });
+    menu.addEventListener("keydown", (e) => {
+      const items = [...menu.querySelectorAll("[role=menuitem]")];
+      const i = items.indexOf(document.activeElement);
+      if (e.key === "Escape") {
+        closeHeroMenu();
+        btn.focus();
+      } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        const n = items[(i + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length];
+        if (n) n.focus();
+      }
+    });
+    menu.querySelectorAll("[role=menuitem]").forEach((b) => b.addEventListener("click", () => closeHeroMenu()));
+  });
   /* v10.9: atalho da Início para os treinos avulsos (abre o "Escolher treino", que lista os avulsos no fim) */
   const extraStartBtn = $("extraStartBtn");
   if (extraStartBtn)
@@ -228,13 +276,7 @@ export function attachHandlers() {
       store.historyAllLimit = (store.historyAllLimit || 30) + 30;
       render();
     });
-  /* Início (v10.7): atalhos e "Ver meu progresso" */
-  document.querySelectorAll(".shortcut[data-goto]").forEach((b) =>
-    b.addEventListener("click", () => {
-      haptic(6);
-      goTab(b.dataset.goto);
-    })
-  );
+  /* Início: "Ver meu progresso" */
   const goProgressBtn = $("goProgressBtn");
   if (goProgressBtn) goProgressBtn.addEventListener("click", () => goTab("progresso"));
   const shortcutWeightBtn = $("shortcutWeightBtn");
@@ -695,9 +737,9 @@ export function attachHandlers() {
       });
     });
   });
-  const addWorkoutBtn = $("addWorkoutBtn");
-  if (addWorkoutBtn)
-    addWorkoutBtn.addEventListener("click", async () => {
+  const addCycleBtn = $("addCycleBtn");
+  if (addCycleBtn)
+    addCycleBtn.addEventListener("click", async () => {
       const nextLetter = nextAvailableLetter();
       if (!nextLetter) {
         showToast("Limite atingido");
@@ -1041,6 +1083,12 @@ export function attachHandlers() {
       render();
     });
   });
+  document.querySelectorAll('[data-role="progjump"]').forEach((el) =>
+    el.addEventListener("click", () => {
+      const t = document.getElementById(el.dataset.target);
+      if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
+    })
+  );
   document.querySelectorAll('[data-role="openrecord"]').forEach((el) => {
     el.addEventListener("click", () => openProgressSheet(el.dataset.exid, el.dataset.name));
   });
@@ -1086,3 +1134,13 @@ export function attachHandlers() {
   const syncRetryBtn = $("syncRetryBtn");
   if (syncRetryBtn) syncRetryBtn.addEventListener("click", () => persist());
 }
+
+/* fecha os menus abertos (clique fora, Esc ou depois de escolher) */
+function closeHeroMenu() {
+  document.querySelectorAll('[role="menu"].pop-menu').forEach((m) => (m.hidden = true));
+  document.querySelectorAll('button[aria-haspopup="menu"]').forEach((b) => b.setAttribute("aria-expanded", "false"));
+}
+if (typeof document !== "undefined")
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".pop-wrap")) closeHeroMenu();
+  });

@@ -11,7 +11,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 14px;
+  font-size: var(--fs-sm);
 }
 .ph-link {
   min-height: var(--tap);
@@ -19,7 +19,7 @@
   background: none;
   border: 0;
   color: var(--accent-text);
-  font-size: 13px;
+  font-size: var(--fs-sm);
   font-weight: 700;
 }
 .ph-strip {
@@ -52,7 +52,7 @@
   right: 0;
   bottom: 0;
   padding: 2px 0;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   color: var(--white);
   background: var(--photo-scrim);
@@ -65,7 +65,7 @@
   gap: 4px;
   border-style: dashed;
   color: var(--accent-text);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   cursor: pointer;
 }
@@ -75,7 +75,7 @@
 }
 .ph-note {
   margin: 8px 0 0;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   line-height: 1.4;
   color: var(--text-muted);
 }
@@ -107,14 +107,14 @@
 }
 .ph-fig figcaption {
   padding: 6px 8px;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--fs-xs);
+  font-weight: 600;
   color: var(--text-secondary);
 }
 .ph-days {
   margin: 8px 0 0;
   text-align: center;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   color: var(--accent-text);
 }
@@ -145,9 +145,9 @@
   top: 4px;
   left: 4px;
   padding: 1px 6px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 700;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-xs);
+  font-weight: 600;
   color: var(--white);
   background: var(--photo-scrim);
 }
@@ -160,11 +160,11 @@
 .ph-mini {
   padding: 0 2px;
   min-height: var(--tap);
-  border-radius: 8px;
+  border-radius: var(--r-xs);
   border: 1px solid var(--card-border);
   background: var(--surface);
   color: var(--text-primary);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 700;
 }
 .ph-del {
@@ -172,7 +172,7 @@
   width: 100%;
   min-width: var(--tap);
   height: var(--tap);
-  border-radius: 8px;
+  border-radius: var(--r-xs);
   border: 1px solid var(--card-border);
   background: var(--surface);
   color: var(--danger-text);

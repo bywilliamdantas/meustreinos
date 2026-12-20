@@ -43,11 +43,11 @@ export function isCollapsed(id) {
 
 export function sectionHeader(id, title, first, noToggle) {
   if (noToggle) {
-    return `<p class="section-title${first ? "" : " spaced-title"}">${title}</p>`;
+    return `<h2 class="section-title${first ? "" : " spaced-title"}">${title}</h2>`;
   }
   const c = isCollapsed(id);
   return `<div class="section-title-row${first ? "" : " spaced"}">
-    <p class="section-title m-0">${title}</p>
+    <h2 class="section-title m-0">${title}</h2>
     <button type="button" class="toggle-visibility-btn" data-role="togglesection" data-section="${id}" aria-expanded="${c ? "false" : "true"}" aria-label="${c ? "mostrar" : "ocultar"} ${escapeAttr(title.toLowerCase())}">
       <span class="tvb-label">${c ? "Mostrar" : "Ocultar"}</span>${c ? ICONS.down : ICONS.up}
     </button>
@@ -55,5 +55,5 @@ export function sectionHeader(id, title, first, noToggle) {
 }
 
 export function blockHeader(title, first) {
-  return `<p class="section-title${first ? "" : " spaced-title"}">${title}</p>`;
+  return `<h2 class="section-title${first ? "" : " spaced-title"}">${title}</h2>`;
 }

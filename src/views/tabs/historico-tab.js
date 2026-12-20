@@ -37,11 +37,11 @@ export function renderHistoricoTab() {
   });
   const hmMin = Math.round(hmMs / 60000);
   const hmTime = hmMin >= 60 ? `${Math.floor(hmMin / 60)}h${String(hmMin % 60).padStart(2, "0")}` : `${hmMin}min`;
-  const hmVol = hmVolume >= 1000 ? `${(hmVolume / 1000).toFixed(hmVolume >= 10000 ? 0 : 1).replace(".", ",")}t` : `${Math.round(hmVolume)}kg`;
+  const hmVol = hmVolume >= 1000 ? `${(hmVolume / 1000).toFixed(hmVolume >= 10000 ? 0 : 1).replace(".", ",")} t` : `${Math.round(hmVolume)} kg`;
   const historySummaryHtml = `<div class="hist-summary">
     <div class="hist-sum-card"><span class="hist-sum-label">Treinos</span><span class="hist-sum-num">${hmTrainings}</span></div>
     <div class="hist-sum-card"><span class="hist-sum-label">Tempo total</span><span class="hist-sum-num">${hmTime}</span></div>
-    <div class="hist-sum-card"><span class="hist-sum-label">Volume</span><span class="hist-sum-num">${hmVol}</span></div>
+    <div class="hist-sum-card"><span class="hist-sum-label">Volume levantado</span><span class="hist-sum-num">${hmVol}</span></div>
   </div>`;
   const legendWorkouts = store.data.order.filter((k) => !store.data.workouts[k]?.isRest);
   const hasRest = store.data.order.some((k) => store.data.workouts[k]?.isRest);
@@ -53,7 +53,7 @@ export function renderHistoricoTab() {
   if (view === "todos") return segHtml + allSessionsHtml() + weeklyChartHtml();
   let historyHtml = `${segHtml}${historySummaryHtml}<div class="card">
     <div class="legend">
-      ${legendWorkouts.map((l) => `<div class="legend-item"><span class="legend-dot" style="${toneVars(colorFor(l, store.data.order))}"></span>${l}</div>`).join("")}
+      ${legendWorkouts.map((l) => `<div class="legend-item"><span class="legend-dot" style="${toneVars(colorFor(l, store.data.order))}"></span><b>${escapeHtml(l)}</b>&nbsp;${escapeHtml(store.data.workouts[l]?.name || "")}</div>`).join("")}
       ${hasRest ? `<div class="legend-item"><span class="legend-dot" style="${toneVars(REST_COLOR)}"></span>descanso</div>` : ""}
       ${extraKeys().length ? `<div class="legend-item"><span class="legend-dot" style="${toneVars(EXTRA_COLOR)}"></span>avulso</div>` : ""}
 
@@ -67,7 +67,7 @@ export function renderHistoricoTab() {
     })
     .sort()
     .reverse();
-  historyHtml += `<p class="section-title spaced-title">Sessões do mês</p>`;
+  historyHtml += `<h2 class="section-title spaced-title">Sessões do mês</h2>`;
   if (!monthKeys.length) {
     historyHtml += `<div class="empty-state">
       <div class="empty-icon">${ICONS.timer}</div>
@@ -176,7 +176,7 @@ function weeklyChartHtml() {
     }
   });
   const max = Math.max(1, ...weeks.map((w) => w.n));
-  return `<p class="section-title spaced-title">Sua evolução</p>
+  return `<h2 class="section-title spaced-title">Sua evolução</h2>
   <div class="card week-chart" role="img" aria-label="Treinos por semana nas últimas 8 semanas: ${weeks.map((w) => w.n).join(", ")}">
     <div class="wc-caption">Treinos por semana · últimas 8 semanas</div>
     <div class="wc-bars">${weeks

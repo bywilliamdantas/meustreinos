@@ -54,9 +54,6 @@ export function renderStatsCard() {
   return (
     sectionHeader("stats", "Estatísticas") +
     `<div class="card">
-    <div class="theme-selector mb-14">
-      ${[7, 30, 90].map((d) => `<button class="theme-opt ${store.statsRange === d ? "active" : ""}" data-role="statsrange" data-days="${d}">${d} dias</button>`).join("")}
-    </div>
     ${body}
   </div>`
   );
@@ -116,4 +113,17 @@ export function renderWeekGroupsCard() {
     </div>
   </div>`
   );
+}
+
+/* v10.11: topo da aba Progresso — período (vale para as estatísticas) e atalhos para Treino e Corpo */
+export function renderProgressTopBar() {
+  return `<div class="prog-top">
+    <div class="wf-seg prog-range" role="group" aria-label="Período das estatísticas">
+      ${[7, 30, 90].map((d) => `<button type="button" class="wf-chip ${store.statsRange === d ? "active" : ""}" aria-pressed="${store.statsRange === d}" data-role="statsrange" data-days="${d}">${d} dias</button>`).join("")}
+    </div>
+    <nav class="prog-jump" aria-label="Ir para">
+      <button type="button" class="prog-jump-btn" data-role="progjump" data-target="progTreino">Treino</button>
+      <button type="button" class="prog-jump-btn" data-role="progjump" data-target="progCorpo">Corpo</button>
+    </nav>
+  </div>`;
 }

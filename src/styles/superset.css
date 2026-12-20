@@ -2,19 +2,19 @@
    SUPERSET / CIRCUITO EM BLOCO (v10.10)
    ============================================================ */
 .ss-block {
-  margin: 0 0 12px;
-  padding: 12px 10px 2px;
+  margin: 0 0 var(--s3);
+  padding: var(--s3) var(--s3) 2px;
   border: 1px solid var(--accent-border);
-  border-radius: var(--r-lg);
+  border-radius: var(--r-md);
   background: var(--accent-soft);
 }
 .ss-head {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px 8px;
-  padding: 0 4px;
-  font-size: 14px;
+  gap: var(--s1) var(--s2);
+  padding: 0 var(--s1);
+  font-size: var(--fs-sm);
 }
 .ss-head svg {
   width: 16px;
@@ -23,25 +23,25 @@
 }
 .ss-head b {
   color: var(--accent-text);
-  font-weight: 800;
+  font-weight: 700;
 }
 .ss-n {
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 .ss-round {
   margin-left: auto;
-  padding: 3px 10px;
-  border-radius: 999px;
+  padding: 3px var(--s3);
+  border-radius: var(--r-pill);
   background: var(--surface);
   color: var(--text-primary);
-  font-size: 12px;
-  font-weight: 800;
+  font-size: var(--fs-xs);
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 .ss-hint {
-  margin: 6px 4px 10px;
-  font-size: 12px;
+  margin: var(--s1) var(--s1) var(--s2);
+  font-size: var(--fs-xs);
   line-height: 1.4;
   color: var(--text-secondary);
 }
@@ -59,7 +59,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--s2);
 }
 .footer-btn.share-btn svg {
   width: 18px;

@@ -1,175 +1,80 @@
 /* ---------- home: greet + hero + stats ---------- */
-.greet-row {
-  display: flex;
-  margin: 2px 4px 18px;
-  gap: 12px;
-}
+
 .greet-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--s2);
   flex-shrink: 0;
-}
-.greet-bell {
-  width: var(--tap);
-  height: var(--tap);
-  border-radius: 50%;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  color: var(--text-label);
-  cursor: pointer;
-}
-.greet-avatar {
-  width: var(--tap);
-  height: var(--tap);
-  border-radius: 50%;
-  flex-shrink: 0;
-  padding: 0;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  font-size: 15px;
-  font-weight: 800;
-  cursor: pointer;
 }
 
 /* Hero: o visual (tinta escura, anéis, sombra) mora em design.css */
-.hero-card-v2 {
-  position: relative;
-  overflow: hidden;
-}
-.hero-v2-top {
-  position: relative;
-  z-index: 1;
-  margin-bottom: 14px;
-}
-.hero-v2-badge {
-  font-size: 12px;
+
+.hero-badge {
+  font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--accent);
   background: var(--accent-soft);
-  padding: 5px 10px;
-  border-radius: 20px;
+  padding: var(--s1) var(--s3);
+  border-radius: var(--r-lg);
   border: 1px solid var(--accent-border);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 70%;
 }
-.hero-card-v2 .hero-clock {
+.hero-card .hero-clock {
   flex: none;
 }
-.hero-v2-body {
-  position: relative;
-}
-.hero-v2-actions {
+
+.hero-actions {
   position: relative;
   z-index: 1;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: var(--s2);
 }
-.hero-v2-btn {
-  width: 100%;
-  min-width: 0;
-  font-family: inherit;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  -webkit-appearance: none;
-  border: none;
-  transition:
-    transform 0.12s var(--ease),
-    opacity 0.15s ease;
-}
-.hero-v2-btn:active {
+
+.hero-btn:active {
   transform: scale(0.97);
 }
-.hero-v2-btn svg {
+.hero-btn svg {
   display: block;
 }
-.hero-v2-btn.ghost {
+.hero-btn.ghost {
   border: 1px solid var(--card-border);
-}
-.hero-v2-link {
-  position: relative;
-  display: block;
-  width: 100%;
-  text-align: center;
-  background: none;
-  border: none;
-  font-weight: 600;
-  font-family: inherit;
-  padding-top: 12px;
-}
-.hero-v2-secondary-row {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  gap: 8px;
-  margin-top: 12px;
-}
-.hero-v2-chip {
-  flex: 1;
-  padding: 10px 6px;
-  border-radius: 12px;
-  border: 1px solid var(--card-border);
-  font-weight: 700;
-  font-family: inherit;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-.hero-v2-chip svg {
-  display: block;
 }
 
 /* Stats: 3 cards separados */
-.stats-row-v3 {
-  margin-bottom: var(--s4);
-}
-.stat-card-v3 {
+
+.stat-card {
   text-align: center;
   box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: var(--s1);
 }
-.stat-card-v3 .stat-num {
+.stat-card .stat-num {
   font-weight: 800;
   line-height: 1;
 }
-.stat-card-v3.week .stat-num {
+.stat-card.week .stat-num {
   color: var(--accent-text);
 }
-.stat-card-v3.month .stat-num {
+.stat-card.month .stat-num {
   color: var(--accent-text);
 }
-.stat-card-v3.year .stat-mini {
+.stat-card.year .stat-mini {
   color: var(--fire);
   opacity: 0.85;
-}
-
-.week-dots-card {
-  margin-top: 0;
-}
-.week-dots-card .section-title {
-  margin: 0 0 10px;
-}
-.week-dot-col {
-  flex: 1;
-  display: flex;
-  align-items: center;
 }
 
 .last-record-card {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--s3);
   width: 100%;
   text-align: left;
   -webkit-appearance: none;
@@ -178,13 +83,13 @@
 }
 .lr-title {
   display: block;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
   font-weight: 600;
 }
 .lr-name {
   display: block;
-  font-size: 14px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   margin-top: 2px;
 }
@@ -196,7 +101,7 @@
 
 .quick-actions {
   display: flex;
-  gap: 10px;
+  gap: var(--s2);
   margin-top: 0;
 }
 .quick-action-btn {
@@ -204,13 +109,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: var(--s2);
   background: var(--surface);
   border: 1px solid var(--card-border);
-  border-radius: var(--r-lg);
-  padding: 16px 12px;
+  border-radius: var(--r-md);
+  padding: var(--s4) var(--s3);
   color: var(--text-primary);
-  font-size: 13px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   -webkit-appearance: none;
   box-shadow: var(--shadow-card);
@@ -231,7 +136,7 @@
 .ssh-stat {
   flex: 1;
   text-align: center;
-  padding: 10px 4px;
+  padding: var(--s3) var(--s1);
   border-right: 1px solid var(--card-border);
 }
 .ssh-stat:last-child {
@@ -239,13 +144,13 @@
 }
 .ssh-stat-num {
   display: block;
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 800;
   color: var(--text-primary);
 }
 .ssh-stat-label {
   display: block;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
   margin-top: 2px;
   text-transform: uppercase;
@@ -253,24 +158,122 @@
   font-weight: 600;
 }
 
-/* ---------- dias da semana (week dots) ---------- */
+/* ---------- v10.11: ações do card do treino — principal, secundária e menu "…" ---------- */
+.hero-actions {
+  grid-template-columns: 1fr 1fr auto;
+}
+.hero-more {
+  position: relative;
+}
+.hero-more-btn {
+  width: var(--tap);
+  min-width: var(--tap);
+  height: 100%;
+  min-height: var(--tap);
+  padding: 0;
+}
+.hero-more-btn svg {
+  width: 20px;
+  height: 20px;
+}
+.hero-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + var(--s2));
+  z-index: 5;
+  min-width: 248px;
+  padding: var(--s1);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--shadow-hero);
+}
+.hero-menu[hidden] {
+  display: none;
+}
+.hero-menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-height: var(--tap);
+  padding: 0 var(--s3);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  text-align: left;
+}
+.hero-menu-item svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: var(--text-secondary);
+}
+.hero-menu-item:active,
+.hero-menu-item:focus-visible {
+  background: var(--surface-2);
+}
+.hero-menu-item.danger,
+.hero-menu-item.danger svg {
+  color: var(--danger-text);
+}
 
-/* ---------- Home: treino sem exercícios ---------- */
-.hero-empty-cta {
+/* ---------- v10.11: um único resumo da semana (anel + sequência + dias) ---------- */
+.progress-card .week-dots {
+  margin-top: var(--s4);
+}
+.pc-foot {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s2);
+  margin-top: var(--s4);
+}
+.pc-foot .footer-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  width: 100%;
-  min-height: 40px;
-  margin-top: 10px;
-  border: 1px dashed currentColor;
-  border-radius: var(--r-sm);
-  background: transparent;
-  color: inherit;
-  opacity: 0.85;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
+  gap: var(--s1);
+  min-height: var(--tap);
+  font-size: var(--fs-sm);
+}
+.pc-foot .footer-btn svg {
+  width: 16px;
+  height: 16px;
+}
+.pc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+}
+.pc-ring-num {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+}
+.pc-ring-num small {
+  display: inline;
+}
+.pc-ring-cap {
+  margin-top: var(--s1);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--text-muted);
+}
+
+/* v10.11: menu do "+" de Treinos abre para baixo */
+.pop-wrap {
+  position: relative;
+}
+.hero-menu.pop-down {
+  top: calc(100% + var(--s2));
+  bottom: auto;
+}
+.list-hint {
+  margin: var(--s3) var(--s1) 0;
 }
