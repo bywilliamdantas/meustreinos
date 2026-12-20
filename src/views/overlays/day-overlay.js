@@ -492,7 +492,7 @@ export function renderDayOverlay(root) {
         if (ex && ex.ss) {
           if (!prMsg) showToast("Superset — vá para o próximo exercício");
         } else if (shouldStartRest(ex, sets, setidx, !!root.querySelector(".sheet-set:not(.done)"))) {
-          startRestTimer(exid);
+          startRestTimer(exid, restInfo(ex, exid, dayEx));
         }
       } else {
         haptic(6);
@@ -835,6 +835,23 @@ function focusInnerHtml(dayEx, paused) {
         ${cur ? `<button type="button" class="footer-btn primary" id="focusDoneBtn" data-exid="${escapeAttr(cur.ex.id)}" data-setidx="${cur.idx}">${ICONS.check} Concluir série</button>` : ""}
       </div>
     </div>`;
+}
+
+/* v10.8: o que o timer de descanso mostra (nome do exercício e a próxima série a fazer) */
+function restInfo(ex, exid, dayEx) {
+  let next = "";
+  try {
+    const { cur } = currentFocus(dayEx);
+    if (cur) {
+      const ns = (store.overlay.log[cur.ex.id] || [])[cur.idx] || {};
+      const carga = ns.weight != null && ns.weight !== "" ? ` · ${fmtW(ns.weight)} ${unit()}` + (ns.reps ? ` × ${ns.reps}` : "") : ns.reps ? ` · ${ns.reps} reps` : "";
+      next =
+        cur.ex.id === exid
+          ? `Próxima: ${cur.idx + 1}ª de ${cur.total} séries${carga}`
+          : `Próximo: ${cur.ex.name || "exercício"} · ${cur.idx + 1}ª de ${cur.total} séries${carga}`;
+    }
+  } catch (e) {}
+  return { name: (ex && ex.name) || "", next };
 }
 
 function refreshFocusCard(root, dayEx) {

@@ -61,7 +61,9 @@ export async function bootApp() {
   requestPersistentStorage();
   startImagePrecache();
   if (store.data.settings.restTimerActive) {
-    if (store.data.settings.restTimerActive.endsAt <= Date.now()) {
+    const rt = store.data.settings.restTimerActive;
+    // descanso que acabou com o app fechado some em silêncio; pausado ou em tempo extra continua
+    if (rt.paused == null && !rt.over && !store.data.settings.restOvertime && rt.endsAt <= Date.now()) {
       store.data.settings.restTimerActive = null;
       persist();
     } else {

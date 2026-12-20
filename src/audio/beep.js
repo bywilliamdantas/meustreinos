@@ -45,19 +45,19 @@ export function initAudioUnlock() {
   ["touchend", "pointerup", "click", "keydown"].forEach((ev) => document.addEventListener(ev, onGesture, { capture: true, passive: true }));
 }
 
-function tone() {
+function tone(freq = 880, len = 0.22, vol = 0.35) {
   const t = ctx.currentTime;
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
   osc.type = "sine";
-  osc.frequency.setValueAtTime(880, t);
+  osc.frequency.setValueAtTime(freq, t);
   gain.gain.setValueAtTime(0.0001, t);
-  gain.gain.exponentialRampToValueAtTime(0.35, t + 0.01);
-  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+  gain.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + len);
   osc.connect(gain);
   gain.connect(ctx.destination);
   osc.start(t);
-  osc.stop(t + 0.25);
+  osc.stop(t + len + 0.03);
 }
 
 /* Beep curto (880 Hz, ~0,2 s). Retorna true se tocou na hora; se o áudio ainda
@@ -76,6 +76,18 @@ export function playBeep() {
       }).catch(() => {});
   } catch (e) {}
   return false;
+}
+
+/* Tique curto e mais grave (660 Hz, ~0,08 s) da contagem regressiva dos últimos segundos do descanso.
+   Só toca se o áudio já estiver liberado (não tenta retomar: um tique atrasado não ajuda). */
+export function playTick() {
+  if (!ctx || ctx.state !== "running") return false;
+  try {
+    tone(660, 0.08, 0.22);
+    return true;
+  } catch (e) {
+    return false;
+  }
 }
 
 /* Só para testes: volta ao estado inicial. */

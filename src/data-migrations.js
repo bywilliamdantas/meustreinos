@@ -164,6 +164,10 @@ export function migrateSettings(s) {
   if (s.settings.keepAwake === undefined) s.settings.keepAwake = true;
   /* som (beep) ao fim do descanso; ligado por padrão */
   if (typeof s.settings.beepEnabled !== "boolean") s.settings.beepEnabled = true;
+  /* v10.8: timer de descanso — último modo (expandido ou compacto), bipes nos últimos 3 s e tempo extra */
+  if (typeof s.settings.restTimerExpanded !== "boolean") s.settings.restTimerExpanded = false;
+  if (typeof s.settings.restCountdownBeeps !== "boolean") s.settings.restCountdownBeeps = true;
+  if (typeof s.settings.restOvertime !== "boolean") s.settings.restOvertime = false;
   /* lembrete de backup: a cada N treinos (3, 7 ou 14; 0 = desligado; padrão 7).
      Campos opcionais — arquivos antigos só ganham o padrão, sem subir SCHEMA_VERSION. */
   s.settings.backupEvery = normalizeBackupEvery(s.settings.backupEvery);

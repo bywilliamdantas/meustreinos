@@ -980,6 +980,20 @@ export function attachHandlers() {
       }
       await persist();
     });
+  /* v10.8: opções do timer de descanso */
+  [
+    ["restTickToggle", "restCountdownBeeps"],
+    ["restOverToggle", "restOvertime"],
+    ["restFullToggle", "restTimerExpanded"]
+  ].forEach(([id, key]) => {
+    const el = $(id);
+    if (el)
+      el.addEventListener("change", async (e) => {
+        store.data.settings[key] = e.target.checked;
+        if (key === "restCountdownBeeps" && e.target.checked) unlockAudio();
+        await persist();
+      });
+  });
   const keepAwakeToggle = $("keepAwakeToggle");
   if (keepAwakeToggle)
     keepAwakeToggle.addEventListener("change", async (e) => {

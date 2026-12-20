@@ -73,6 +73,9 @@ export const store = {
       unit: "kg",
       keepAwake: true,
       beepEnabled: true,
+      restTimerExpanded: false,
+      restCountdownBeeps: true,
+      restOvertime: false,
       avatarUrl: null,
       displayName: ""
     }

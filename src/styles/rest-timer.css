@@ -1,0 +1,438 @@
+/* ============================================================
+   TIMER DE DESCANSO (v10.8): barra compacta + tela cheia
+   Os dois modos ficam sempre sobre a tinta (escura) nos dois temas,
+   então as cores de texto usam os tokens "on-ink".
+   ============================================================ */
+
+/* ---------- barra compacta ---------- */
+.rest-timer[hidden],
+.rest-timer .rest-btn[hidden] {
+  display: none;
+}
+.rest-timer {
+  gap: 8px;
+  padding: 10px 10px 10px 12px;
+}
+.rest-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  min-height: var(--tap);
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-appearance: none;
+  border-radius: var(--r-ctl);
+}
+.rest-main:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.rest-ring {
+  display: grid;
+  place-items: center;
+}
+.rest-ring svg {
+  grid-area: 1 / 1;
+}
+.rest-exp-ico {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--on-ink-fill-strong);
+}
+.rest-exp-ico svg,
+.rest-ico svg,
+.rf-icon svg,
+.rf-ctl svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rest-exp-ico svg {
+  width: 16px;
+  height: 16px;
+  transform: none;
+}
+.rest-ico svg .fill,
+.rf-ctl svg .fill,
+.rf-icon svg .fill {
+  fill: currentColor;
+  stroke: none;
+}
+.rest-info {
+  display: flex;
+  flex-direction: column;
+}
+.rest-label {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  letter-spacing: 0.04em;
+}
+.rest-time {
+  font-family: var(--font-score);
+  font-size: 30px;
+}
+.rest-btn {
+  padding: 0 12px;
+  min-width: var(--tap);
+}
+.rest-btn.rest-ico {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  width: var(--tap);
+}
+.rest-ico svg {
+  width: 20px;
+  height: 20px;
+}
+/* fases: últimos 10 s em âmbar, últimos 3 s e tempo extra em vermelho, pausado apagado */
+[data-phase="warn"] .rest-time,
+[data-phase="warn"] .rf-time {
+  color: var(--rest-warn-on-ink);
+}
+[data-phase="crit"] .rest-time,
+[data-phase="crit"] .rf-time,
+[data-phase="over"] .rest-time,
+[data-phase="over"] .rf-time,
+[data-phase="over"] .rf-state {
+  color: var(--danger-on-ink);
+}
+[data-phase="warn"] .rest-ring .ring-fg,
+[data-phase="warn"] .rf-ring .ring-fg {
+  stroke: var(--rest-warn-on-ink);
+  filter: none;
+}
+[data-phase="crit"] .rest-ring .ring-fg,
+[data-phase="crit"] .rf-ring .ring-fg,
+[data-phase="over"] .rest-ring .ring-fg,
+[data-phase="over"] .rf-ring .ring-fg {
+  stroke: var(--danger-on-ink);
+  filter: none;
+}
+[data-phase="paused"] .rest-ring .ring-fg,
+[data-phase="paused"] .rf-ring .ring-fg {
+  stroke: var(--on-ink-text-soft);
+  filter: none;
+}
+[data-phase="paused"] .rest-time,
+[data-phase="paused"] .rf-time {
+  color: var(--on-ink-text);
+}
+/* telas estreitas: o −15 sai da barra (continua na tela cheia) */
+@media (max-width: 400px) {
+  #restMinus15 {
+    display: none;
+  }
+  .rest-time {
+    font-size: 26px;
+  }
+}
+
+/* ---------- tela cheia ---------- */
+.rest-full-on,
+.rest-full-on body {
+  overflow: hidden;
+}
+.rest-full {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  overflow-y: auto;
+  padding: calc(10px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+  background: var(--rest-full-bg);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  color: var(--white);
+  animation: slideUp 0.26s var(--ease);
+}
+.rest-full > * {
+  width: 100%;
+  max-width: 460px;
+}
+.rf-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  touch-action: pan-x;
+}
+.rf-grab {
+  width: 44px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--on-ink-line);
+}
+.rf-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+.rf-titles {
+  flex: 1;
+  min-width: 0;
+}
+.rf-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.rf-ex {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--on-ink-text);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.rf-icon {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  flex-shrink: 0;
+  padding: 0;
+  border: 1px solid var(--on-ink-line);
+  border-radius: var(--r-ctl);
+  background: var(--on-ink-fill);
+  color: var(--white);
+  cursor: pointer;
+  -webkit-appearance: none;
+}
+.rf-icon svg {
+  width: 22px;
+  height: 22px;
+}
+.rf-icon[aria-pressed="false"] {
+  color: var(--on-ink-text-soft);
+}
+
+.rf-clock {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(78vw, 310px);
+  max-width: 310px;
+  aspect-ratio: 1;
+  margin: 4px auto 0;
+}
+.rf-ring {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.rf-ring .ring-bg {
+  fill: none;
+  stroke: var(--on-ink-line);
+  stroke-width: 10;
+}
+.rf-ring .ring-fg {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 10;
+  stroke-linecap: round;
+  transition:
+    stroke-dashoffset 0.25s linear,
+    stroke 0.3s;
+  filter: drop-shadow(0 0 8px var(--accent-border));
+}
+.rf-center {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+.rf-state {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--on-ink-text-soft);
+}
+.rf-time {
+  font-family: var(--font-score);
+  font-size: 80px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.rf-sub {
+  max-width: 78%;
+  font-size: 14px;
+  line-height: 1.35;
+  white-space: pre-line;
+  color: var(--on-ink-text);
+}
+[data-phase="over"] .rf-time {
+  font-size: 62px;
+}
+[data-phase="crit"] .rf-clock {
+  animation: restPulse 1s ease-in-out infinite;
+}
+@keyframes restPulse {
+  50% {
+    transform: scale(1.025);
+  }
+}
+
+.rf-adj,
+.rf-presets {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.rf-chip,
+.rf-preset {
+  min-height: var(--tap);
+  border: 1px solid var(--on-ink-line);
+  border-radius: 999px;
+  background: var(--on-ink-fill-strong);
+  color: var(--white);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  -webkit-appearance: none;
+}
+.rf-chip {
+  flex: 1;
+  max-width: 96px;
+  padding: 0 10px;
+}
+.rf-preset {
+  padding: 0 14px;
+  border-radius: var(--r-ctl);
+  background: var(--on-ink-fill);
+  color: var(--on-ink-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+.rf-preset[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--accent-on);
+}
+.rf-chip:disabled,
+.rf-ctl:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.rf-controls {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 28px;
+  margin-top: 4px;
+}
+.rf-ctl {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 64px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--white);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-appearance: none;
+}
+.rf-ctl svg {
+  box-sizing: content-box;
+  width: 26px;
+  height: 26px;
+  padding: 19px;
+  border-radius: 50%;
+  background: var(--on-ink-fill-strong);
+  border: 1px solid var(--on-ink-line);
+}
+.rf-ctl span {
+  color: var(--on-ink-text);
+}
+.rf-main svg {
+  width: 34px;
+  height: 34px;
+  padding: 25px;
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--accent-on);
+  box-shadow: var(--glow-accent);
+}
+.rf-main {
+  color: var(--accent-on);
+}
+.rf-ctl:focus {
+  outline: none;
+}
+.rf-ctl:focus-visible svg,
+.rf-chip:focus-visible,
+.rf-preset:focus-visible,
+.rf-icon:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.rf-next {
+  margin: 0;
+  min-height: 20px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--on-ink-text);
+}
+
+@media (max-width: 380px) {
+  .rf-time {
+    font-size: 66px;
+  }
+  [data-phase="over"] .rf-time {
+    font-size: 52px;
+  }
+  .rf-controls {
+    gap: 18px;
+  }
+}
+
+/* telas baixas (celular deitado / iPhone SE): tudo mais junto */
+@media (max-height: 680px) {
+  .rest-full {
+    gap: 12px;
+  }
+  .rf-clock {
+    width: min(60vw, 240px);
+  }
+  .rf-time {
+    font-size: 58px;
+  }
+}

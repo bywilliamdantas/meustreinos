@@ -104,7 +104,28 @@ export function renderAjustesTab() {
           <span class="slider"></span>
         </span>
       </label>
-      <div class="idle-hint" id="restEndHint">O aviso de fim de descanso só aparece com o app aberto.</div>
+      <label class="reminder-row mt-14">
+        <span>Bipes nos últimos 3 segundos</span>
+        <span class="switch">
+          <input type="checkbox" id="restTickToggle" ${store.data.settings.restCountdownBeeps !== false ? "checked" : ""} aria-label="Tocar um bipe curto em cada um dos 3 últimos segundos do descanso">
+          <span class="slider"></span>
+        </span>
+      </label>
+      <label class="reminder-row mt-14">
+        <span>Contar o tempo extra depois do fim</span>
+        <span class="switch">
+          <input type="checkbox" id="restOverToggle" ${store.data.settings.restOvertime === true ? "checked" : ""} aria-label="Depois do fim, o timer continua na tela contando quanto tempo passou">
+          <span class="slider"></span>
+        </span>
+      </label>
+      <label class="reminder-row mt-14">
+        <span>Abrir o timer em tela cheia</span>
+        <span class="switch">
+          <input type="checkbox" id="restFullToggle" ${store.data.settings.restTimerExpanded === true ? "checked" : ""} aria-label="Abrir o timer de descanso já expandido, em tela cheia">
+          <span class="slider"></span>
+        </span>
+      </label>
+      <div class="idle-hint" id="restEndHint">O aviso de fim de descanso só aparece com o app aberto. No timer, toque no relógio para expandir ou minimizar; o último modo usado vale para os próximos descansos.</div>
       <div class="reminder-row mt-14">
         <span>Manter a tela ligada no treino</span>
         <span class="switch">

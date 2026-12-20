@@ -196,6 +196,9 @@ test("migrateSettings: dados antigos recebem todos os padrões", () => {
     unit: "kg",
     keepAwake: true,
     beepEnabled: true,
+    restTimerExpanded: false, // v10.8: timer de descanso
+    restCountdownBeeps: true,
+    restOvertime: false,
     avatarUrl: null,
     displayName: "",
     heightCm: null, // v10.7: Perfil → Meus dados

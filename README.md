@@ -256,6 +256,15 @@ Os arquivos ficam na pasta "Meus Treinos - backups" do seu Drive: um atual por u
 
 ## Novidades desta versão
 
+### v10.8 — Timer de descanso profissional
+- **Dois modos:** barra compacta (acima da tab bar) e **tela cheia**. Toque no relógio da barra para expandir; na tela cheia, o botão ⌄, arrastar o topo para baixo ou Esc minimizam. O último modo usado vale para os próximos descansos (também em Ajustes → Treino → "Abrir o timer em tela cheia").
+- **Tela cheia:** anel grande com o tempo, total e "termina às", nome do exercício e a próxima série ("Próxima: 3ª de 4 séries · 60 kg × 10"); ajustes −30/−15/+15/+30 s; tempos prontos (0:30, 0:45, 1, 1:30, 2 e 3 min); Reiniciar, Pausar/Continuar e Pular; som liga/desliga ali mesmo.
+- **Pausar:** congela o tempo (continua pausado mesmo fechando e abrindo o app).
+- **Últimos segundos:** últimos 10 s em âmbar, últimos 3 s em vermelho com um bipe curto por segundo (Ajustes → Treino → "Bipes nos últimos 3 segundos").
+- **Tempo extra (opcional):** Ajustes → Treino → "Contar o tempo extra depois do fim" — o timer fica na tela contando quanto passou do fim (+00:12) até você tocar em "ok" (some sozinho depois de 10 min).
+- Barra compacta: −15 s (some em telas estreitas), +15 s, pausar e pular. Teclado na tela cheia: Esc minimiza, espaço pausa, Tab fica dentro do timer.
+- Testes novos em `tests/rest-timer.test.mjs`.
+
 ### v10.7.1 — Limpeza do login antigo e publicação com testes
 - **Removidos do repositório e do site:** `public/users.json` (que ainda estava público, com os hashes do login antigo), `public/gerar-hash.html`, `tools/gerar-hash.html` e `src/auth/crypto.js`. O envio pelo site do GitHub tinha adicionado os arquivos novos da v10.5 sem apagar os antigos.
 - **Publicação só com testes passando:** o workflow (`.github/workflows/deploy.yml`) voltou a rodar `npm test` (que já faz o build) antes de publicar, com Node 22, e falha se `users.json` ou `gerar-hash.html` aparecerem no `dist/`.
