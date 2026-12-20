@@ -80,6 +80,9 @@ function performedLetters() {
     .sort()
     .forEach((k) => {
       sessionsFor(k).forEach((s) => {
+        /* v10.10: depois de trocar de rotina, o ciclo conta só do momento da troca */
+        const since = store.data.routineSince;
+        if (since && (s.startedAt || s.endedAt || 0) < since) return;
         if (s.letter && !isRestLetter(s.letter)) out.push(s.letter);
       });
     });

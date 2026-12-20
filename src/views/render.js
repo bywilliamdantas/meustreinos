@@ -6,7 +6,7 @@ import { renderBodyCard } from "./body-view.js";
 import { renderLogin } from "./login-view.js";
 import { renderOverlay } from "./overlays/overlay-manager.js";
 import { renderRestTimer } from "./overlays/rest-timer.js";
-import { renderRecordsCard, renderStatsCard } from "./stats-view.js";
+import { renderRecordsCard, renderStatsCard, renderWeekGroupsCard } from "./stats-view.js";
 import { refreshStorageUsage } from "./storage-usage-view.js";
 import { renderTabBar } from "./tabbar-view.js";
 import { renderHomeTab } from "./tabs/home-tab.js";
@@ -57,7 +57,7 @@ export function render() {
         : `<div class="tab-title-row"><h1 class="tab-title">${TAB_TITLES.treinos}</h1><button type="button" class="tab-title-add" id="addWorkoutBtn" aria-label="Novo treino">${ICONS.plus}</button></div>${workoutsHtml}`;
   } else if (store.activeTab === "historico") content = `<h1 class="tab-title">${TAB_TITLES.historico}</h1>${renderHistoricoTab()}`;
   else if (store.activeTab === "progresso")
-    content = `<h1 class="tab-title">${TAB_TITLES.progresso}</h1>${renderStatsCard() + renderRecordsCard() + renderBodyCard()}`;
+    content = `<h1 class="tab-title">${TAB_TITLES.progresso}</h1>${renderStatsCard() + renderWeekGroupsCard() + renderRecordsCard() + renderBodyCard()}`;
   else if (store.activeTab === "ajustes")
     content = renderAjustesTab(); // o título fica dentro (some nas subtelas)
   else {

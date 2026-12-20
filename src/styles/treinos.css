@@ -1465,3 +1465,67 @@ textarea:focus-visible {
 .workout-list-card.reordering .reorder-btn:disabled {
   opacity: 0.3;
 }
+
+/* ---------- v10.9.1: o número do peso nunca corta ----------
+   A linha da série tem número + peso (−, valor, kg, +) + reps (−, valor, +) + check. Antes os dois controles
+   dividiam a largura meio a meio e o valor do peso ficava com 8–22px (cortava "102,5").
+   Agora o peso ganha mais espaço que as reps, os −/+ ficam mais estreitos (a altura continua 46px)
+   e o "kg" só aparece quando sobra espaço. Valores muito longos diminuem a fonte (fitStepValue). */
+.sheet-set {
+  gap: 6px;
+}
+.sheet-set > .step-group {
+  flex: 1 1 0;
+}
+/* reps: só o necessário para 2 dígitos; o peso fica com o resto da linha */
+.sheet-set > .step-group:has([data-field="reps"]) {
+  flex: 0 0 auto;
+}
+.sheet-set > .step-group:has([data-field="reps"]) .step-value.input {
+  width: 32px;
+  flex: 0 0 32px;
+}
+.sheet-set .step-btn {
+  width: 30px;
+}
+.sheet-set .step-value.input {
+  padding: 0 2px;
+  font-size: 19px;
+  text-overflow: clip;
+}
+@media (max-width: 400px) {
+  .sheet-set .step-unit {
+    display: none;
+  }
+  /* −/+ com 26px de largura (altura continua 46px; acima do mínimo de 24px do WCAG 2.2) */
+  .sheet-set .step-btn {
+    width: 26px;
+  }
+  .sheet-set > .step-group:has([data-field="reps"]) .step-value.input {
+    width: 28px;
+    flex-basis: 28px;
+  }
+}
+@media (max-width: 350px) {
+  .sheet-set {
+    gap: 4px;
+  }
+  .sheet-set .step-btn {
+    width: 24px;
+  }
+  .sheet-set .sheet-set-num {
+    width: 30px;
+    height: 30px;
+  }
+  .sheet-set .sheet-set-check {
+    width: 34px;
+    height: 34px;
+  }
+  .sheet-set .step-value.input {
+    font-size: 16px;
+  }
+  .sheet-set > .step-group:has([data-field="reps"]) .step-value.input {
+    width: 24px;
+    flex-basis: 24px;
+  }
+}

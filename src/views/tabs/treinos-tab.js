@@ -10,6 +10,7 @@ import { sessionsFor } from "../../workouts/sessions.js";
 import { badgeText, categoryForWorkout, estimateWorkoutMs, extraKeys, isExtraKey, nextWorkoutLetter } from "../../workouts/workouts.js";
 import { isLinkedNext } from "../overlays/day-overlay.js";
 import { workoutGroups } from "./workout-groups.js";
+import { activeRoutineName } from "../overlays/routines-overlay.js";
 
 /* Aba Treinos (lista e edição) — separado de render.js na v10.4 (antes, render() montava TODAS as abas a cada toque). */
 export function renderTreinosTab() {
@@ -127,7 +128,10 @@ export function renderTreinosTab() {
     const reordering = !!store.treinosReorder && store.data.order.length > 1;
     const canStart = !hasActive;
     const canDelete = store.data.order.length > 1;
-    workoutsHtml = filterChipsHtml;
+    /* v10.10: mais de uma rotina — mostra qual está em uso e abre a troca */
+    workoutsHtml =
+      `<button type="button" class="routine-btn" id="routineBtn" aria-label="Rotina em uso: ${escapeAttr(activeRoutineName())}. Trocar ou criar rotina">${ICONS.exCore}<span class="routine-btn-txt"><span class="routine-btn-k">Rotina</span><b>${escapeHtml(activeRoutineName())}</b></span><span class="routine-btn-go">trocar</span></button>` +
+      filterChipsHtml;
     const cardHtml = (key, idx, extra) => {
       const w = store.data.workouts[key];
       const cat = categoryForWorkout(w);
@@ -139,7 +143,7 @@ export function renderTreinosTab() {
         ? "Dia de recuperação no ciclo"
         : extra && !nEx
           ? "Sem exercícios ainda · toque para montar"
-        : `${nEx} exercício${nEx === 1 ? "" : "s"}${estMs ? ` · ~${Math.round(estMs / 60000)} min` : ""}`;
+          : `${nEx} exercício${nEx === 1 ? "" : "s"}${estMs ? ` · ~${Math.round(estMs / 60000)} min` : ""}`;
       const groups = workoutGroups(w);
       const tagsHtml = groups.length ? `<span class="wl-tags">${groups.map((g) => `<span class="wl-tag">${escapeHtml(g)}</span>`).join("")}</span>` : "";
       const doneToday = key === lastDoneLetter;

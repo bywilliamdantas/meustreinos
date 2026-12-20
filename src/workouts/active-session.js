@@ -87,7 +87,12 @@ export function endActiveSession() {
   haptic([20, 40, 20]);
   render();
   persist();
-  showToast(`${workoutLabel(letter)[0].toUpperCase()}${workoutLabel(letter).slice(1)} finalizado · ${fmtDuration(totalMs)}`);
+  // v10.10: o toast oferece a imagem de resumo para compartilhar
+  const doneId = (target || arr[arr.length - 1]).id;
+  showToast(`${workoutLabel(letter)[0].toUpperCase()}${workoutLabel(letter).slice(1)} finalizado · ${fmtDuration(totalMs)}`, {
+    label: "Compartilhar",
+    fn: () => shareFromUi(dateKey, doneId)
+  });
   // v10.4: backup na nuvem automático (só se configurado); espera o persist para enviar o histórico já gravado
   setTimeout(() => {
     autoAccountBackup(); // v10.5: backup na conta (Firebase)
@@ -178,4 +183,15 @@ export function runCountUp() {
     }
     requestAnimationFrame(tick);
   });
+}
+
+/* v10.10: imagem de resumo (carregada só quando pedida) */
+export async function shareFromUi(dateKey, sessionId) {
+  try {
+    const m = await import("./share-card.js");
+    const r = await m.shareSessionImage(dateKey, sessionId);
+    if (r === "downloaded") showToast("Imagem do resumo baixada");
+  } catch (e) {
+    showToast("Não deu para gerar a imagem");
+  }
 }

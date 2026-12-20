@@ -14,7 +14,7 @@ import { escapeAttr, escapeHtml, haptic, safeUrl } from "../../utils/dom.js";
 import { fmtClock, fmtDuration, fmtW, fromDisp, toDisp, todayKey, unit, weightStep } from "../../utils/format.js";
 import { newSessionId } from "../../utils/ids.js";
 import { isCardio, isWork, parseNum, roundToStep } from "../../utils/numbers.js";
-import { activeElapsedMs, pauseActiveSession, startActiveSession, syncWakeLock } from "../../workouts/active-session.js";
+import { activeElapsedMs, pauseActiveSession, startActiveSession, shareFromUi, syncWakeLock } from "../../workouts/active-session.js";
 import {
   describeIntensity,
   intensityBaseline,
@@ -28,6 +28,7 @@ import { DEFAULT_SETS, previousSetValues, shouldStartRest } from "../../workouts
 import { badgeText, extraKeys, isExtraKey, workoutLabel } from "../../workouts/workouts.js";
 import { render } from "../render.js";
 import { closeOverlay, renderOverlay } from "./overlay-manager.js";
+import { openPlates } from "./plates-panel.js";
 import { startRestTimer } from "./rest-timer.js";
 
 const HINT_KEY = "gym-hint-settype-dismissed";
@@ -112,6 +113,41 @@ export function sessionExerciseList(w, log, sess, dateKey) {
   };
 }
 
+/* v10.10: blocos de superset/circuito — índices seguidos ligados por ex.ss (o último do bloco não tem ss) */
+export function ssBlocks(w) {
+  const out = [];
+  let cur = [];
+  (w.exercises || []).forEach((ex, i) => {
+    cur.push(i);
+    if (!isLinkedNext(w, i)) {
+      out.push(cur);
+      cur = [];
+    }
+  });
+  if (cur.length) out.push(cur);
+  return out;
+}
+/* "rodada 2 de 3": rodada = séries de trabalho feitas no exercício mais atrasado do bloco, + 1 */
+export function ssRoundText(exs, log) {
+  const counts = exs.map((ex) => {
+    const sets = (log && log[ex.id]) || [];
+    const work = sets.filter((x) => x.type !== "warm");
+    return { total: Math.max(work.length, parseInt(ex.sets, 10) || 0), done: work.filter((x) => x.done).length };
+  });
+  const total = Math.max(1, ...counts.map((c) => c.total));
+  const done = Math.min(...counts.map((c) => c.done));
+  if (done >= total) return "rodadas concluídas";
+  return `rodada ${done + 1} de ${total}`;
+}
+function refreshSsRounds(root, dayEx) {
+  root.querySelectorAll(".ss-block").forEach((b) => {
+    const ids = (b.dataset.ss || "").split(",");
+    const exs = ids.map((id) => dayEx.find((e) => e.id === id)).filter(Boolean);
+    const el = b.querySelector("[data-ss-round]");
+    if (el && exs.length) el.textContent = ssRoundText(exs, store.overlay.log);
+  });
+}
+
 export function isLinkedNext(w, idx) {
   const ex = w.exercises[idx];
   return !!(ex && ex.ss && idx < w.exercises.length - 1);
@@ -185,14 +221,34 @@ export function setNumHtml(s, i) {
   return (t === "normal" ? String(i + 1) : SET_TYPE_LABEL[t]) + (s.pr ? `<span class="set-pr">${ICONS.trophy}</span>` : "");
 }
 
+/* v10.9.1: valor que não cabe no campo (ex.: "102,5" num celular estreito) diminui a fonte só daquele
+   campo, até 11px, em vez de cortar o número. Sem medida de layout (jsdom), não faz nada. */
+const FIT_MIN_PX = 11;
+export function fitStepValue(el) {
+  if (!el || !el.clientWidth) return;
+  el.style.removeProperty("font-size");
+  if (el.scrollWidth <= el.clientWidth + 1) return;
+  let fs = parseFloat(getComputedStyle(el).fontSize) || 19;
+  while (el.scrollWidth > el.clientWidth + 1 && fs > FIT_MIN_PX) {
+    fs -= 1;
+    el.style.fontSize = fs + "px";
+  }
+}
+export function fitStepValues(root) {
+  if (!root) return;
+  root.querySelectorAll("input.step-value.input").forEach(fitStepValue);
+}
+
 export function refreshSetInputs(root, exid, setidx) {
   const set = store.overlay.log[exid] && store.overlay.log[exid][setidx];
   if (!set) return;
   const q = (f) => root.querySelector(`[data-field="${f}"][data-exid="${exid}"][data-setidx="${setidx}"]`);
   const w = q("weight");
   if (w && set.weight != null) w.value = fmtW(set.weight);
+  fitStepValue(w);
   const r = q("reps");
   if (r && set.reps != null) r.value = String(set.reps);
+  fitStepValue(r);
   const m = q("minutes");
   if (m && set.minutes != null) m.textContent = set.minutes;
 }
@@ -211,6 +267,15 @@ function applyFocus(root, focusId) {
     const n = r.querySelector(".sheet-ex-name");
     if (n) n.dataset.progress = r.querySelectorAll(".sheet-set.done").length + "/" + r.querySelectorAll(".sheet-set").length;
   });
+  fitStepValues(cur); // o exercício que abriu agora tem largura para medir
+}
+
+/* v10.10: só sessão finalizada e com séries tem resumo para compartilhar */
+function shareableSession() {
+  const o = store.overlay;
+  if (!o || !o.sessionId) return false;
+  const s = sessionsFor(o.dateKey).find((x) => x.id === o.sessionId);
+  return !!(s && s.endedAt && sessionHasData(s.log));
 }
 
 export function renderDayOverlay(root) {
@@ -237,11 +302,28 @@ export function renderDayOverlay(root) {
   const exercisesHtml = w.isRest
     ? `<div class="sheet-empty">Dia de descanso — nada para registrar.</div>`
     : dayEx.length
-      ? `<div class="sheet-exercises">${dayEx
-          .map((ex, i) => {
-            const linked = isLinkedNext(wv, i) || (i > 0 && isLinkedNext(wv, i - 1));
-            if (isCardio(ex)) return renderCardioRow(ex, log, dateKey, linked);
-            return renderStrengthRow(ex, log, dateKey, linked);
+      ? `<div class="sheet-exercises">${ssBlocks(wv)
+          .map((blk) => {
+            const rows = blk
+              .map((i) => {
+                const ex = dayEx[i];
+                const linked = isLinkedNext(wv, i) || (i > 0 && isLinkedNext(wv, i - 1));
+                if (isCardio(ex)) return renderCardioRow(ex, log, dateKey, linked);
+                return renderStrengthRow(ex, log, dateKey, linked);
+              })
+              .join("");
+            if (blk.length < 2) return rows;
+            const names = blk.map((i) => dayEx[i].name || "exercício");
+            return `<section class="ss-block" data-ss="${escapeAttr(blk.map((i) => dayEx[i].id).join(","))}" aria-label="${escapeAttr((blk.length > 2 ? "Circuito: " : "Superset: ") + names.join(" + "))}">
+              <div class="ss-head">${ICONS.link}<b>${blk.length > 2 ? "Circuito" : "Superset"}</b><span class="ss-n">${blk.length} exercícios</span><span class="ss-round" data-ss-round>${escapeHtml(
+                ssRoundText(
+                  blk.map((i) => dayEx[i]),
+                  log
+                )
+              )}</span></div>
+              <p class="ss-hint">Faça uma série de cada, em sequência. O descanso começa só no fim da rodada.</p>
+              ${rows}
+            </section>`;
           })
           .join("")}</div>`
       : `<div class="empty-state">
@@ -314,10 +396,17 @@ export function renderDayOverlay(root) {
     }
     <div class="sheet-actions">
       ${mode === "new" ? `<button class="cta-btn" id="sheetCreate">Salvar treino</button>` : ""}
+      ${mode !== "new" && shareableSession() ? `<button type="button" class="footer-btn share-btn" id="sheetShare">${ICONS.share} Compartilhar resumo</button>` : ""}
     </div>
   </div>`;
   root.innerHTML = html;
   applyFocus(root);
+  const shareBtn = root.querySelector("#sheetShare");
+  if (shareBtn)
+    shareBtn.addEventListener("click", () => {
+      haptic(6);
+      shareFromUi(store.overlay.dateKey, store.overlay.sessionId);
+    });
   root.querySelectorAll(".sheet-ex-name").forEach((n) =>
     n.addEventListener("click", (e) => {
       if (e.target.closest("a")) return;
@@ -351,6 +440,7 @@ export function renderDayOverlay(root) {
     }, 1000);
   }
   bindFocusCard(root, dayEx);
+  fitStepValues(root); // v10.9.1: números longos não cortam
   document.querySelectorAll('[data-role="sheetletter"]').forEach((b) => {
     b.addEventListener("click", () => {
       if (store.overlay.frozen && b.dataset.letter !== store.overlay.letter) {
@@ -397,6 +487,7 @@ export function renderDayOverlay(root) {
       const sets = store.overlay.log[exid];
       if (!sets || !sets[setidx]) return;
       sets[setidx].weight = fromDisp(parseNum(inp.value));
+      fitStepValue(inp);
       autoSaveOverlay();
     });
     inp.addEventListener("blur", () => {
@@ -406,6 +497,7 @@ export function renderDayOverlay(root) {
       if (!sets || !sets[setidx]) return;
       const wv = sets[setidx].weight;
       inp.value = wv == null ? "" : fmtW(wv);
+      fitStepValue(inp);
     });
   });
   root.querySelectorAll('input.step-value.input[data-field="reps"]').forEach((inp) => {
@@ -415,6 +507,7 @@ export function renderDayOverlay(root) {
       const sets = store.overlay.log[exid];
       if (!sets || !sets[setidx]) return;
       sets[setidx].reps = parseNum(inp.value);
+      fitStepValue(inp);
       autoSaveOverlay();
     });
     inp.addEventListener("blur", () => {
@@ -481,6 +574,7 @@ export function renderDayOverlay(root) {
       const numBtn = row.querySelector('[data-role="settype"]');
       if (numBtn) numBtn.innerHTML = setNumHtml(set, setidx);
       refreshFocusCard(root, dayEx);
+      refreshSsRounds(root, dayEx);
       autoSaveOverlay();
       if (set.done) {
         if (prMsg) {
@@ -514,6 +608,33 @@ export function renderDayOverlay(root) {
       refreshSetInputs(root, exid, setidx);
       haptic(8);
       autoSaveOverlay();
+    });
+  });
+  /* v10.10: calculadora de anilhas com o peso da série atual (a primeira ainda não feita) */
+  root.querySelectorAll('[data-role="plates"]').forEach((btn) => {
+    btn.addEventListener("click", () => {
+      haptic(6);
+      const exid = btn.dataset.exid;
+      const ex = findExercise(exid);
+      const sets = store.overlay.log[exid] || [];
+      let idx = sets.findIndex((x) => !x.done);
+      if (idx < 0) idx = Math.max(0, sets.length - 1);
+      const def = ex ? setDefaults(ex, store.overlay.dateKey) : {};
+      const kg = sets[idx] && sets[idx].weight != null ? sets[idx].weight : def.weight;
+      openPlates({
+        exId: exid,
+        name: ex ? ex.name : "",
+        weight: kg != null ? toDisp(Number(kg)) : 0,
+        opener: btn,
+        onApply: sets[idx]
+          ? (disp) => {
+              commitSetDefaults(ex, sets[idx], store.overlay.dateKey);
+              sets[idx].weight = fromDisp(disp);
+              refreshSetInputs(root, exid, idx);
+              autoSaveOverlay();
+            }
+          : null
+      });
     });
   });
   root.querySelectorAll('[data-role="applysuggest"]').forEach((btn) => {
@@ -672,6 +793,7 @@ export function renderStrengthRow(ex, log, dateKey, linked) {
   return `<div class="sheet-ex-row${linked ? " linked" : ""}" data-exid="${escapeAttr(ex.id)}">
     ${exNameHtml(ex, "Exercício", linked, allDone)}
     <div class="sheet-ex-last">${lastLabel} · ${restLabel}${pr ? ` · recorde ${fmtW(pr.maxWeight)} ${unit()}` : ""}</div>
+    <button type="button" class="ex-tool-btn" data-role="plates" data-exid="${escapeAttr(ex.id)}" aria-label="Calcular anilhas de ${escapeAttr(ex.name)}">${ICONS.dumbbell || ""}<span>Anilhas</span></button>
     ${sug ? `<button type="button" class="suggest-chip" data-role="applysuggest" data-exid="${escapeAttr(ex.id)}"><span>${escapeHtml(sug.text)}</span><b>aplicar</b></button>` : ""}
     <div class="sheet-sets" data-exid="${escapeAttr(ex.id)}">
       ${sets
@@ -845,7 +967,8 @@ function restInfo(ex, exid, dayEx) {
     const { cur } = currentFocus(dayEx);
     if (cur) {
       const ns = (store.overlay.log[cur.ex.id] || [])[cur.idx] || {};
-      const carga = ns.weight != null && ns.weight !== "" ? ` · ${fmtW(ns.weight)} ${unit()}` + (ns.reps ? ` × ${ns.reps}` : "") : ns.reps ? ` · ${ns.reps} reps` : "";
+      const carga =
+        ns.weight != null && ns.weight !== "" ? ` · ${fmtW(ns.weight)} ${unit()}` + (ns.reps ? ` × ${ns.reps}` : "") : ns.reps ? ` · ${ns.reps} reps` : "";
       next =
         cur.ex.id === exid
           ? `Próxima: ${cur.idx + 1}ª de ${cur.total} séries${carga}`
@@ -870,11 +993,14 @@ function bindFocusCard(root, dayEx) {
       if (st.state === "running") pauseActiveSession();
       else if (st.state === "paused") startActiveSession(st.letter);
       refreshFocusCard(root, dayEx);
+      refreshSsRounds(root, dayEx);
     });
   const doneBtn = document.getElementById("focusDoneBtn");
   if (doneBtn)
     doneBtn.addEventListener("click", () => {
-      const target = root.querySelector(`[data-role="toggleSet"][data-exid="${doneBtn.dataset.exid.replace(/"/g, "")}"][data-setidx="${doneBtn.dataset.setidx}"]`);
+      const target = root.querySelector(
+        `[data-role="toggleSet"][data-exid="${doneBtn.dataset.exid.replace(/"/g, "")}"][data-setidx="${doneBtn.dataset.setidx}"]`
+      );
       if (target) {
         target.click(); // mesmo caminho do ✓ da série: recorde, descanso, salvamento
         target.closest(".sheet-ex-row")?.scrollIntoView({ block: "center", behavior: "smooth" });

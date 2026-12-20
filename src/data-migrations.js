@@ -1,3 +1,4 @@
+import { ensureRoutines } from "./workouts/routines.js";
 import { normalizeBackupEvery } from "./backup/backup-reminder.js";
 import { SCHEMA_VERSION } from "./data/constants.js";
 import { newSessionId } from "./utils/ids.js";
@@ -219,6 +220,8 @@ export function migrateWorkouts(w) {
       if (!ex.type) ex.type = "strength";
     });
   });
+  /* v10.10: mais de uma rotina — campo opcional; só normaliza se existir */
+  if (w.routines !== undefined) ensureRoutines(w);
   if (!Array.isArray(w.body)) w.body = [];
   w.body = w.body.filter((b) => b && typeof b === "object" && /^\d{4}-\d{2}-\d{2}$/.test(b.date || ""));
   w.body.forEach((b) => {

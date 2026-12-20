@@ -1,12 +1,13 @@
 import { store } from "../../store.js";
 import { syncWakeLock } from "../../workouts/active-session.js";
 import { renderBackupsOverlay } from "../backups-view.js";
-import { renderBodyOverlay } from "../body-view.js";
+import { renderBodyOverlay, renderPhotosOverlay } from "../body-view.js";
 import { renderConfirmOverlay } from "./confirm-overlay.js";
 import { flushAutoSave, renderDayOverlay } from "./day-overlay.js";
 import { renderDaySessionsOverlay } from "./day-sessions-overlay.js";
 import { renderImportChoiceOverlay } from "./import-choice-overlay.js";
 import { renderExercisePickerOverlay, renderPickerOverlay } from "./picker-overlay.js";
+import { renderRoutinesOverlay } from "./routines-overlay.js";
 import { renderPinOverlay } from "../pin-view.js";
 import { renderProgressOverlay } from "./progress-overlay.js";
 import { renderWeekDayOverlay } from "./week-day-overlay.js";
@@ -54,6 +55,7 @@ export function openExercisePicker(opts) {
     type: "exercisePicker",
     mode: opts.mode,
     letter: opts.letter,
+    dateKey: opts.dateKey || null,
     exId: opts.exId || null,
     query: "",
     selected: new Set(),
@@ -100,6 +102,8 @@ function rendererFor(type) {
   if (type === "weekDay") return renderWeekDayOverlay;
   if (type === "exercisePicker") return renderExercisePickerOverlay;
   if (type === "body") return renderBodyOverlay;
+  if (type === "photos") return renderPhotosOverlay;
+  if (type === "routines") return renderRoutinesOverlay;
   if (type === "backups") return renderBackupsOverlay;
   if (type === "pin") return renderPinOverlay;
   return null;
@@ -139,7 +143,7 @@ const FOCUSABLE = 'a[href], button, input:not([type="hidden"]), select, textarea
 
 /* Fora do "fundo" inerte: o próprio painel, o timer de descanso (continua operável sobre a folha do
    dia), o aviso (toast, com o "Desfazer") e a região aria-live que anuncia o fim do descanso. */
-const KEEP_ACTIVE = new Set(["sheetRoot", "restTimerRoot", "toast", "restLive", "exLightbox"]);
+const KEEP_ACTIVE = new Set(["sheetRoot", "restTimerRoot", "toast", "restLive", "exLightbox", "platesRoot"]);
 const NEVER_MUTED = /^(SCRIPT|STYLE|LINK|TEMPLATE)$/;
 
 /* opener/openerSel: quem abriu o painel (e como reencontrá-lo se o render() o recriou);
@@ -305,7 +309,7 @@ function onFocusIn(ev) {
     const el = document.getElementById(id);
     return !!el && el.contains(t);
   };
-  if (panel.contains(t) || inside("restTimerRoot") || inside("toast") || inside("exLightbox")) return;
+  if (panel.contains(t) || inside("restTimerRoot") || inside("toast") || inside("exLightbox") || inside("platesRoot")) return;
   focusInitial(panel);
 }
 

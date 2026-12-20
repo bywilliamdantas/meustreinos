@@ -17,10 +17,10 @@ import { colorFor, toneVars } from "../../ui/helpers.js";
 import { showToast } from "../../ui/toast.js";
 import { escapeAttr, escapeHtml, haptic } from "../../utils/dom.js";
 import { startActiveSession } from "../../workouts/active-session.js";
-import { badgeText, extraKeys, nextWorkoutLetter, workoutLabel } from "../../workouts/workouts.js";
+import { badgeText, extraKeys, newExtraKey, nextWorkoutLetter, workoutLabel } from "../../workouts/workouts.js";
 import { openDaySheet } from "../calendar.js";
 import { render } from "../render.js";
-import { closeOverlay } from "./overlay-manager.js";
+import { closeOverlay, openExercisePicker } from "./overlay-manager.js";
 
 export function renderPickerOverlay(root) {
   const { dateKey } = store.overlay;
@@ -59,10 +59,20 @@ export function renderPickerOverlay(root) {
               .join("")
           : ""
       }
+      <button class="sheet-picker-item spi-quick" data-role="pickquick">
+        <div class="spi-chip spi-chip-quick">${ICONS.plus}</div>
+        <div class="spi-name">Treino rápido em branco<span class="spi-sub">Escolha os exercícios agora; ele fica salvo nos avulsos</span></div>
+      </button>
     </div>
   </div>`;
   document.getElementById("sheetBackdrop").addEventListener("click", closeOverlay);
   document.getElementById("sheetClose").addEventListener("click", closeOverlay);
+  const quick = document.querySelector('[data-role="pickquick"]');
+  if (quick)
+    quick.addEventListener("click", () => {
+      haptic(6);
+      openExercisePicker({ mode: "quick", dateKey });
+    });
   document.querySelectorAll('[data-role="pickletter"]').forEach((b) => {
     b.addEventListener("click", () => {
       haptic(6);
@@ -83,12 +93,12 @@ export function renderExercisePickerOverlay(root) {
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
     <div class="sheet-handle"></div>
     <div class="sheet-header">
-      <div class="sheet-date" id="sheetTitle">${mode === "rename" ? "Escolher exercício" : "Adicionar exercícios"}</div>
+      <div class="sheet-date" id="sheetTitle">${mode === "rename" ? "Escolher exercício" : mode === "quick" ? "Treino rápido" : "Adicionar exercícios"}</div>
       <button class="icon-btn" id="sheetClose" aria-label="fechar">${ICONS.close}</button>
     </div>
     <input type="text" id="exPickerSearch" class="ex-picker-search" data-autofocus placeholder="Buscar ou digitar um novo nome…" value="${escapeAttr(store.overlay.query)}" autocomplete="off" autocapitalize="sentences">
     <div class="ex-picker-list" id="exPickerList"></div>
-    ${mode === "add" ? `<button class="footer-btn primary picker-confirm" id="exPickerConfirm">Adicionar selecionados</button>` : ""}
+    ${mode === "add" || mode === "quick" ? `<button class="footer-btn primary picker-confirm" id="exPickerConfirm">${mode === "quick" ? "Começar treino" : "Adicionar selecionados"}</button>` : ""}
   </div>`;
   document.getElementById("sheetBackdrop").addEventListener("click", closeOverlay);
   document.getElementById("sheetClose").addEventListener("click", closeOverlay);
@@ -98,7 +108,7 @@ export function renderExercisePickerOverlay(root) {
     renderExercisePickerList();
   });
   renderExercisePickerList();
-  if (mode === "add") {
+  if (mode === "add" || mode === "quick") {
     const confirmBtn = document.getElementById("exPickerConfirm");
     confirmBtn.addEventListener("click", async () => {
       const names = Array.from(store.overlay.selected);
@@ -110,6 +120,20 @@ export function renderExercisePickerOverlay(root) {
         showToast("Selecione ao menos um exercício");
         return;
       }
+      /* v10.10: treino rápido — cria um avulso com os escolhidos e já começa */
+      const quickDate = mode === "quick" ? store.overlay.dateKey : null;
+      if (mode === "quick") {
+        const key = newExtraKey();
+        if (!Array.isArray(store.data.extras)) store.data.extras = [];
+        const d = new Date();
+        store.data.workouts[key] = {
+          name: `Treino rápido ${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`,
+          exercises: []
+        };
+        store.data.extras.push(key);
+        store.overlay.letter = key;
+      }
+      const quickKey = mode === "quick" ? store.overlay.letter : null;
       const w = store.data.workouts[store.overlay.letter];
       const typedCustom = store.overlay.customChecked && q ? q.toLowerCase() : null;
       names.forEach((n) => {
@@ -127,6 +151,14 @@ export function renderExercisePickerOverlay(root) {
         w.exercises.push(ex);
       });
       haptic([10, 30, 10]);
+      if (quickKey) {
+        store.overlay = null;
+        startActiveSession(quickKey);
+        openDaySheet(quickDate, { mode: "new", letter: quickKey });
+        await persist();
+        showToast("Treino rápido salvo nos avulsos");
+        return;
+      }
       closeOverlay();
       render();
       await persist();
@@ -168,8 +200,9 @@ export function renderExercisePickerList() {
   const { mode, selected } = store.overlay;
   const qRaw = store.overlay.query.trim();
   const q = qRaw.toLowerCase();
+  const multi = mode === "add" || mode === "quick";
   const itemHtml = (n) => {
-    if (mode === "add") {
+    if (multi) {
       return `<label class="ex-picker-item">
         <input type="checkbox" data-name="${escapeAttr(n)}" ${selected.has(n) ? "checked" : ""}>
         ${exThumbHtml(
@@ -192,7 +225,7 @@ export function renderExercisePickerList() {
     </button>`;
   };
   const customRowHtml = () => {
-    if (mode === "add") {
+    if (multi) {
       return `<label class="ex-picker-item ex-picker-custom">
         <input type="checkbox" id="exPickerCustomCheck" ${store.overlay.customChecked ? "checked" : ""}>
         <span>${ICONS.plus} Adicionar “${escapeHtml(qRaw)}”</span>
@@ -247,7 +280,7 @@ export function renderExercisePickerList() {
     groupSel.addEventListener("change", (e) => {
       store.overlay.customGroup = e.target.value;
     });
-  if (mode === "add") {
+  if (multi) {
     const customCheck = document.getElementById("exPickerCustomCheck");
     if (customCheck)
       customCheck.addEventListener("change", (e) => {

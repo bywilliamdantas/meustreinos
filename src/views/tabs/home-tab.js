@@ -101,9 +101,7 @@ export function renderHomeTab() {
     heroActionsHtml = `<div class="hero-v2-actions">
       <button type="button" class="hero-v2-btn primary" id="startBtn">${ICONS.playSm} Iniciar</button>
       <button type="button" class="hero-v2-btn ghost" id="statusBtn">${ICONS.calendarSmall} Detalhes</button>
-    </div>${heroEmpty ? `<button type="button" class="hero-empty-cta" id="buildWorkoutBtn">${ICONS.plus} Montar este treino</button>` : ""}${
-      extraKeys().length ? `<button type="button" class="hero-v2-link" id="extraStartBtn">Fazer um treino avulso (fora do ciclo)</button>` : ""
-    }`;
+    </div>${heroEmpty ? `<button type="button" class="hero-empty-cta" id="buildWorkoutBtn">${ICONS.plus} Montar este treino</button>` : ""}${`<button type="button" class="hero-v2-link" id="extraStartBtn">${extraKeys().length ? "Fazer um treino avulso ou rápido" : "Fazer um treino rápido"} (fora do ciclo)</button>`}`;
   } else if (isRunning) {
     heroActionsHtml = `<div class="hero-v2-actions">
       <button type="button" class="hero-v2-btn primary" id="stopBtn">${ICONS.pauseSm} Pausar</button>

@@ -43,7 +43,7 @@ export function renderDaySessionsOverlay(root) {
           return `<div class="sheet-day-session" role="button" data-role="opensession" data-sessionid="${escapeAttr(sess.id)}">
           <div class="sds-chip" style="${toneVars(colorFor(sess.letter, store.data.order))}">${isRest ? ICONS.moonSmall : escapeHtml(badgeText(sess.letter))}</div>
           <div class="sds-info">
-            <div class="sds-name">${escapeHtml(wk?.name || workoutLabel(sess.letter))}</div>
+            <div class="sds-name">${escapeHtml(sess.wname || wk?.name || workoutLabel(sess.letter))}</div>
             <div class="sds-meta">${metaBits.join(" · ")}</div>
           </div>
           <button class="sds-del" data-role="delsession" data-sessionid="${escapeAttr(sess.id)}" aria-label="remover sessão">${ICONS.close}</button>

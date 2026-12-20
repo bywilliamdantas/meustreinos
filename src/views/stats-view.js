@@ -1,5 +1,5 @@
 import { ICONS } from "../data/icons.js";
-import { collectRecords, collectStats, weeklyVolume } from "../stats/stats.js";
+import { collectRecords, collectStats, WEEK_SETS_MAX, WEEK_SETS_MIN, weekGroupSets, weeklyVolume } from "../stats/stats.js";
 import { store } from "../store.js";
 import { colorFor, isCollapsed, sectionHeader, toneVars } from "../ui/helpers.js";
 import { escapeAttr, escapeHtml } from "../utils/dom.js";
@@ -81,6 +81,39 @@ export function renderRecordsCard() {
       </button>`;
       })
       .join("")}
+  </div>`
+  );
+}
+
+/* v10.10: séries desta semana por grupo, com a faixa de 10–20 */
+export function renderWeekGroupsCard() {
+  const { start, end, groups } = weekGroupSets();
+  if (!groups.length) return "";
+  const title = "Séries da semana por grupo";
+  if (isCollapsed("weekgroups")) return sectionHeader("weekgroups", title);
+  const scale = Math.max(WEEK_SETS_MAX + 4, ...groups.map((g) => g.sets));
+  const pct = (n) => Math.round((n / scale) * 100);
+  const lbl = { low: "abaixo", ok: "na faixa", high: "acima" };
+  const low = groups.filter((g) => g.status === "low").length;
+  const ok = groups.filter((g) => g.status === "ok").length;
+  const high = groups.filter((g) => g.status === "high").length;
+  return (
+    sectionHeader("weekgroups", title) +
+    `<div class="card wg-card">
+    <p class="wg-sub">${pad(start.getDate())}/${pad(start.getMonth() + 1)} a ${pad(end.getDate())}/${pad(end.getMonth() + 1)} · faixa de referência ${WEEK_SETS_MIN}–${WEEK_SETS_MAX} séries por grupo</p>
+    <div class="wg-sum">${ok ? `<span class="wg-pill ok">${ok} na faixa</span>` : ""}${low ? `<span class="wg-pill low">${low} abaixo</span>` : ""}${high ? `<span class="wg-pill">${high} acima</span>` : ""}</div>
+    <div class="wg-list">
+      ${groups
+        .map(
+          (g) => `<div class="wg-row ${g.status}">
+        <span class="wg-name">${escapeHtml(g.group)}</span>
+        <span class="wg-track" aria-hidden="true"><span class="wg-fill" style="--pct:${Math.max(g.sets ? 3 : 0, pct(g.sets))}%"></span><span class="wg-tick" style="--pct:${pct(WEEK_SETS_MIN)}%"></span><span class="wg-tick" style="--pct:${pct(WEEK_SETS_MAX)}%"></span></span>
+        <span class="wg-val">${g.sets}<span class="sr-only"> séries, ${lbl[g.status]} da faixa</span></span>
+        <span class="wg-st" aria-hidden="true">${lbl[g.status]}</span>
+      </div>`
+        )
+        .join("")}
+    </div>
   </div>`
   );
 }

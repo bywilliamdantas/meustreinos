@@ -1,0 +1,320 @@
+/* ============================================================
+   CALCULADORA DE ANILHAS (v10.10)
+   ============================================================ */
+.ex-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  margin: 2px 0 8px;
+  padding: 0 12px;
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-appearance: none;
+}
+.ex-tool-btn svg {
+  width: 16px;
+  height: 16px;
+}
+.ex-tool-btn::after {
+  content: "";
+  position: absolute;
+}
+.ex-tool-btn:active {
+  background: var(--surface-2);
+}
+
+.pl-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  background: rgba(10, 8, 14, 0.55);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+.pl-panel {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  z-index: 151;
+  width: 100%;
+  max-width: 430px;
+  max-height: 88vh;
+  overflow-y: auto;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 18px calc(20px + env(safe-area-inset-bottom));
+  border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  background: var(--surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sheet);
+  animation: slideUp 0.24s var(--ease);
+}
+.pl-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.pl-titles {
+  flex: 1;
+  min-width: 0;
+}
+.pl-titles h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+.pl-titles p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--text-muted);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.pl-x {
+  width: var(--tap);
+  height: var(--tap);
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface-3);
+  color: var(--text-primary);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.pl-weight {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+.pl-step {
+  width: calc(var(--tap) + 12px);
+  min-height: calc(var(--tap) + 12px);
+  border: 1px solid var(--card-border);
+  border-radius: var(--r-ctl);
+  background: var(--surface-3);
+  color: var(--text-primary);
+  font-size: 24px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.pl-w {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--r-ctl);
+  background: var(--surface-3);
+}
+.pl-w input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font-family: var(--font-score);
+  font-size: 30px;
+  font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.pl-w input:focus {
+  outline: none;
+}
+.pl-w span {
+  flex: 0 0 auto;
+  padding-right: 14px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+.pl-w:focus-within {
+  border-color: var(--accent-border);
+}
+
+.pl-bars,
+.pl-avail-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pl-chip {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pl-chip[aria-checked="true"],
+.pl-chip[aria-pressed="true"] {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--text-primary);
+  font-weight: 700;
+}
+.pl-avail-list .pl-chip {
+  min-width: 52px;
+  font-variant-numeric: tabular-nums;
+}
+.pl-avail-list .pl-chip[aria-pressed="false"] {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+
+.pl-result {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: var(--r-md);
+  background: var(--surface-3);
+}
+.pl-side-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.pl-text {
+  font-size: 22px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+/* um lado da barra: colar, anilhas (da maior, no centro, para a menor) e a ponta */
+.pl-bar-visual {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 96px;
+  padding-left: 6px;
+}
+.pl-bar-visual::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: 4px;
+  background: var(--plate-bar);
+}
+.pl-collar {
+  position: relative;
+  width: 10px;
+  height: 30px;
+  border-radius: 3px;
+  background: var(--plate-bar);
+}
+.pl-sleeve {
+  flex: 1;
+}
+.pl-plate {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: var(--pl-h, 60%);
+  border-radius: 5px;
+  background: var(--plate-1);
+  color: var(--plate-2);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
+}
+.pl-plate b {
+  font-size: 12px;
+  font-weight: 800;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+.pl-25 {
+  --pl-c: var(--plate-25);
+}
+.pl-20 {
+  --pl-c: var(--plate-20);
+}
+.pl-15 {
+  --pl-c: var(--plate-15);
+}
+.pl-10 {
+  --pl-c: var(--plate-10);
+}
+.pl-5 {
+  --pl-c: var(--plate-5);
+}
+.pl-2 {
+  --pl-c: var(--plate-2);
+}
+.pl-1 {
+  --pl-c: var(--plate-1);
+}
+.pl-plate[class*="pl-"] {
+  background: var(--pl-c);
+}
+.pl-plate.pl-25,
+.pl-plate.pl-20,
+.pl-plate.pl-10,
+.pl-plate.pl-2 {
+  color: var(--white);
+}
+.pl-avail-list .pl-chip[class*="pl-"]::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--pl-c);
+  vertical-align: -1px;
+}
+.pl-ok,
+.pl-warn {
+  margin: 0;
+  font-size: 14px;
+}
+.pl-ok {
+  color: var(--text-secondary);
+}
+.pl-warn {
+  color: var(--accent-text);
+}
+.pl-apply {
+  align-self: flex-start;
+  min-height: var(--tap);
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r-ctl);
+  background: var(--accent);
+  color: var(--accent-on);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.pl-avail summary {
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  cursor: pointer;
+}

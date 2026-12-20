@@ -1,0 +1,190 @@
+/* ============================================================
+   FOTOS DE PROGRESSO (v10.10)
+   ============================================================ */
+.ph-wrap {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--card-border);
+}
+.ph-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+}
+.ph-link {
+  min-height: var(--tap);
+  padding: 0 4px;
+  background: none;
+  border: 0;
+  color: var(--accent-text);
+  font-size: 13px;
+  font-weight: 700;
+}
+.ph-strip {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  overflow-x: auto;
+}
+.ph-thumb,
+.ph-add {
+  position: relative;
+  flex: 0 0 68px;
+  width: 68px;
+  height: 90px;
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--card-border);
+  background: var(--surface-2);
+}
+.ph-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.ph-thumb span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 2px 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--white);
+  background: var(--photo-scrim);
+}
+.ph-add {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-style: dashed;
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ph-add svg {
+  width: 20px;
+  height: 20px;
+}
+.ph-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+.ph-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.ph-compare.one {
+  grid-template-columns: 1fr;
+}
+.ph-fig {
+  margin: 0;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: var(--surface-2);
+  border: 1px solid var(--card-border);
+}
+.ph-fig img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  display: block;
+}
+.ph-compare.one .ph-fig img {
+  aspect-ratio: auto;
+  max-height: 60vh;
+  object-fit: contain;
+}
+.ph-fig figcaption {
+  padding: 6px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+.ph-days {
+  margin: 8px 0 0;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent-text);
+}
+.ph-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+.ph-cell {
+  position: relative;
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  border: 2px solid transparent;
+  background: var(--surface-2);
+}
+.ph-cell.sel {
+  border-color: var(--accent);
+}
+.ph-cell img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  display: block;
+}
+.ph-cell-date {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--white);
+  background: var(--photo-scrim);
+}
+.ph-cell-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+}
+.ph-mini {
+  padding: 0 2px;
+  min-height: var(--tap);
+  border-radius: 8px;
+  border: 1px solid var(--card-border);
+  background: var(--surface);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+.ph-del {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: var(--tap);
+  height: var(--tap);
+  border-radius: 8px;
+  border: 1px solid var(--card-border);
+  background: var(--surface);
+  color: var(--danger-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ph-del svg {
+  width: 16px;
+  height: 16px;
+}
+.ph-del.armed {
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+}

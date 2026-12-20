@@ -8,11 +8,12 @@
    ============================================================ */
 
 export const DB_NAME = "meus-treinos";
-export const DB_VERSION = 2; // v2 (v8.6): + store "sessions"
+export const DB_VERSION = 3; // v2 (v8.6): + store "sessions"; v3 (v10.10): + store "photos"
 export const ST_AVATARS = "avatars"; // chave: user
 export const ST_BACKUPS = "autobackups"; // chave: id (índice por user)
 export const ST_META = "meta"; // chave: key
 export const ST_SESSIONS = "sessions"; // chave: "user|AAAA-MM-DD" (índice por user)
+export const ST_PHOTOS = "photos"; // v10.10: fotos de progresso, chave: id (índice por user) — só neste aparelho
 
 let dbPromise = null;
 
@@ -50,6 +51,10 @@ export function openDb() {
         s.createIndex("user", "user", { unique: false });
       }
       if (!db.objectStoreNames.contains(ST_META)) db.createObjectStore(ST_META, { keyPath: "key" });
+      if (!db.objectStoreNames.contains(ST_PHOTOS)) {
+        const s = db.createObjectStore(ST_PHOTOS, { keyPath: "id" });
+        s.createIndex("user", "user", { unique: false });
+      }
     };
     req.onsuccess = () => {
       const db = req.result;

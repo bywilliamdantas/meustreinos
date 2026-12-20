@@ -53,7 +53,7 @@ function sessionHtml(sess, dateKey) {
     <div class="wd-head">
       <span class="ssh-badge" style="${toneVars(colorFor(sess.letter, store.data.order))}">${escapeHtml(badgeText(sess.letter))}</span>
       <div class="ssh-titles">
-        <div class="wd-name">${escapeHtml(wk?.name || workoutLabel(sess.letter))}</div>
+        <div class="wd-name">${escapeHtml(sess.wname || wk?.name || workoutLabel(sess.letter))}</div>
         ${bits ? `<div class="ssh-date">${bits}</div>` : ""}
       </div>
     </div>

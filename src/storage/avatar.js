@@ -15,6 +15,7 @@ export function writeAvatar(dataUrl, user = userId()) {
 /* Preenche store.avatarUrl (usado por avatarInnerHtml). Se o IndexedDB não
    responder, cai para a foto inline que ainda estiver nos dados. */
 export async function loadAvatarIntoStore() {
+  store.photos = null; // troca de conta: as fotos de progresso recarregam sob demanda
   let url = null;
   try {
     url = await readAvatar();

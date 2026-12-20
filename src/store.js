@@ -97,6 +97,7 @@ export const store = {
   wakeLock: null,
   storagePersisted: null,
   avatarUrl: null,
+  photos: null, // v10.10: fotos de progresso (IndexedDB, só neste aparelho)
   backupCount: 0,
   backupList: [],
   autoBackupError: null,

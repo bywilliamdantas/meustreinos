@@ -100,7 +100,7 @@ export function renderHistoricoTab() {
             const isRest = isRestLetter(s.letter);
             const bg = s.letter && store.data.workouts[s.letter] && !isRest ? colorFor(s.letter, store.data.order) : REST_COLOR;
             const wk = s.letter && store.data.workouts[s.letter];
-            const title = (wk && wk.name) || (s.letter ? workoutLabel(s.letter) : "");
+            const title = s.wname || (wk && wk.name) || (s.letter ? workoutLabel(s.letter) : "");
             return `<span class="ms-item"><span class="ms-chip" style="${toneVars(bg)}">${isRest ? ICONS.moonSmall : escapeHtml(badgeText(s.letter) || "?")}</span>${title ? `<span class="ms-title">${escapeHtml(title)}</span>` : ""}</span>`;
           })
           .join("")}</span>
@@ -137,7 +137,7 @@ function allSessionsHtml() {
       const wd = WEEKDAY_FULL[new Date(y, m - 1, d).getDay()].slice(0, 3);
       const rest = isRestLetter(sess.letter);
       const wk = sess.letter && store.data.workouts[sess.letter];
-      const title = rest ? "Descanso" : (wk && wk.name) || (sess.letter ? workoutLabel(sess.letter) : "Treino");
+      const title = rest ? "Descanso" : sess.wname || (wk && wk.name) || (sess.letter ? workoutLabel(sess.letter) : "Treino");
       const ms = sessionDurationMs(sess);
       const done = !!sess.endedAt;
       const bg = !rest && wk ? colorFor(sess.letter, store.data.order) : REST_COLOR;

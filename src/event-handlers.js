@@ -18,7 +18,8 @@ import { haptic, safeUrl } from "./utils/dom.js";
 import { todayKey } from "./utils/format.js";
 import { resizeImageFile } from "./utils/image.js";
 import { openBackupsSheet } from "./views/backups-view.js";
-import { openBodySheet } from "./views/body-view.js";
+import { bindPhotosStrip, openBodySheet } from "./views/body-view.js";
+import { openRoutinesSheet } from "./views/overlays/routines-overlay.js";
 import { openDaySheet } from "./views/calendar.js";
 import { undoToday } from "./views/overlays/day-overlay.js";
 import {
@@ -1043,6 +1044,13 @@ export function attachHandlers() {
   document.querySelectorAll('[data-role="openrecord"]').forEach((el) => {
     el.addEventListener("click", () => openProgressSheet(el.dataset.exid, el.dataset.name));
   });
+  bindPhotosStrip();
+  const routineBtn = $("routineBtn");
+  if (routineBtn)
+    routineBtn.addEventListener("click", () => {
+      haptic(6);
+      openRoutinesSheet();
+    });
   const openBodyBtn = $("openBodyBtn");
   if (openBodyBtn)
     openBodyBtn.addEventListener("click", () => {

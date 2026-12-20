@@ -110,3 +110,42 @@ export function collectRecords() {
   });
   return out;
 }
+
+/* ---------- v10.10: séries da semana por grupo muscular ----------
+   Faixa de referência (séries válidas por grupo por semana) comum para hipertrofia: 10 a 20.
+   Conta séries de trabalho feitas (sem aquecimento, sem cardio) da semana atual (respeita o início da semana)
+   e inclui com zero os grupos que aparecem nos seus treinos — é aí que se vê quem ficou para trás. */
+export const WEEK_SETS_MIN = 10;
+export const WEEK_SETS_MAX = 20;
+const SKIP_GROUPS = new Set(["Cardio", "Outros"]);
+
+export function weekGroupSets(ref = new Date()) {
+  const start = weekStartOf(ref);
+  const end = new Date(start);
+  end.setDate(end.getDate() + 6);
+  const startKey = dateKeyFromDate(start),
+    endKey = dateKeyFromDate(end);
+  const counts = {};
+  const keys = (store.data.order || []).concat(store.data.extras || []);
+  keys.forEach((k) => {
+    const w = store.data.workouts[k];
+    if (!w || w.isRest) return;
+    (w.exercises || []).forEach((ex) => {
+      if (isCardio(ex)) return;
+      const g = muscleGroupOf(ex.name, ex);
+      if (!SKIP_GROUPS.has(g) && counts[g] == null) counts[g] = 0;
+    });
+  });
+  forEachLoggedSet((s, k, ex) => {
+    if (k < startKey || k > endKey) return;
+    if (!isPerformed(s) || isCardio(ex) || !isWork(s)) return;
+    const g = muscleGroupOf(ex && ex.name, ex);
+    if (SKIP_GROUPS.has(g)) return;
+    counts[g] = (counts[g] || 0) + 1;
+  });
+  const status = (n) => (n < WEEK_SETS_MIN ? "low" : n > WEEK_SETS_MAX ? "high" : "ok");
+  const groups = Object.keys(counts)
+    .map((g) => ({ group: g, sets: counts[g], status: status(counts[g]) }))
+    .sort((a, b) => b.sets - a.sets || a.group.localeCompare(b.group));
+  return { start, end, groups };
+}

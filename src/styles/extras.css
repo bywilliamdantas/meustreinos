@@ -74,3 +74,16 @@
   font-weight: 500;
   color: var(--text-muted);
 }
+/* v10.10: "Treino rápido em branco" no Escolher treino */
+.sheet-picker-item.spi-quick {
+  margin-top: 8px;
+  border-style: dashed;
+}
+.spi-chip.spi-chip-quick {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.spi-chip.spi-chip-quick svg {
+  width: 18px;
+  height: 18px;
+}

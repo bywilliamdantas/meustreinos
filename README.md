@@ -256,6 +256,17 @@ Os arquivos ficam na pasta "Meus Treinos - backups" do seu Drive: um atual por u
 
 ## Novidades desta versão
 
+### v10.10 — Anilhas, superset em bloco, treino rápido, séries por grupo, fotos, resumo e rotinas
+- **Campo de peso não corta mais o número:** os botões − / + ficaram mais estreitos, as repetições têm largura fixa e o peso ganha o espaço que sobra; em telas estreitas a unidade some e a fonte do número diminui sozinha até caber (ex.: "102,5" em 360 px).
+- **Calculadora de anilhas:** botão "Anilhas" em cada exercício de força na folha do dia. Mostra o que colocar em **cada lado** (texto e desenho colorido), com escolha da barra (olímpica 20 kg, 15 kg, W/curta 10 kg ou máquina sem barra) e das anilhas que a academia tem. "Usar X kg na série" passa o peso para a série atual. A barra escolhida fica salva por exercício (`settings.plates`). Testes em `tests/plates.test.mjs`.
+- **Superset / circuito em bloco:** exercícios ligados aparecem dentro de um bloco "Superset" (2) ou "Circuito" (3+), com a explicação e o contador **"rodada X de N"**. O descanso continua só no fim da rodada.
+- **Treino rápido em branco:** "Escolher treino" (e o atalho da Início) tem "Treino rápido em branco": escolha os exercícios e o treino começa na hora. Ele fica salvo nos avulsos (dá para renomear ou apagar depois).
+- **Séries da semana por grupo** (aba Progresso): séries de trabalho da semana atual por grupo muscular, com a faixa de referência de 10 a 20 séries por semana marcada na barra (abaixo / na faixa / acima). Testes em `tests/week-groups.test.mjs`.
+- **Fotos de progresso** (card Corpo): adicione fotos e compare **antes e depois** lado a lado. As fotos ficam **só neste aparelho** (IndexedDB, store `photos`, comprimidas em ~1080 px): não vão para o backup nem para a nuvem.
+- **Resumo para compartilhar:** ao finalizar um treino, o aviso traz "Compartilhar"; numa sessão finalizada, a folha do dia tem "Compartilhar resumo". Gera uma imagem no estilo do app (duração, séries, volume e a melhor série de cada exercício) e abre o compartilhar do celular (ou baixa o PNG). Testes em `tests/share-card.test.mjs`.
+- **Mais de uma rotina:** em Treinos, o botão "Rotina" abre a lista para criar (vazia ou cópia da atual), renomear, apagar e **trocar** de rotina. Ao trocar, as sessões antigas guardam o nome do treino e os exercícios da época (o histórico não muda) e o ciclo recomeça na rotina escolhida. Os avulsos valem para todas. Campos novos `routines`, `activeRoutine` e `routineSince`. Testes em `tests/routines.test.mjs`.
+- **Formatação:** de volta o `.prettierrc` (160 colunas, aspas duplas, sem vírgula final), o `.editorconfig` e o `.prettierignore` (`npm run format` / `format:check`).
+
 ### v10.9 — Treinos avulsos (fora do ciclo)
 - **Treinos → Treinos avulsos → "Novo treino avulso":** para um dia só de cardio ou um treino específico que não está na rotina. Monta como qualquer treino (exercícios, cardio, séries).
 - **Fora do ciclo:** fazer um avulso **não** conta como treino do ciclo nem muda o "Próximo treino" (o ciclo só considera os treinos da ordem). No histórico, na semana e nos recordes ele aparece com o selo **AV** e cor própria (laranja), e conta na meta da semana como qualquer treino.
