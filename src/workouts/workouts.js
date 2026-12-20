@@ -7,7 +7,32 @@ import { isRestLetter, sessionsFor } from "./sessions.js";
 export function workoutLabel(key) {
   const w = store.data.workouts[key];
   if (!w) return key;
+  if (isExtraKey(key)) return w.name || "Treino avulso";
   return w.isRest ? "descanso" : `Treino ${key}`;
+}
+
+/* ---------- v10.9: treinos avulsos (fora do ciclo) ----------
+   Ficam em store.data.workouts como os outros, mas a chave está em store.data.extras e não em
+   store.data.order: o ciclo (cycle.js) ignora letras fora da ordem, então fazer um avulso não
+   conta como treino do ciclo nem muda o "Próximo treino". O histórico registra normalmente. */
+export const EXTRA_PREFIX = "AV";
+export function extraKeys() {
+  return (store.data.extras || []).filter((k) => store.data.workouts[k]);
+}
+export function isExtraKey(key) {
+  return (store.data.extras || []).includes(key);
+}
+export function newExtraKey() {
+  let max = 0;
+  Object.keys(store.data.workouts).forEach((k) => {
+    const m = /^AV(\d+)$/.exec(k);
+    if (m) max = Math.max(max, parseInt(m[1], 10));
+  });
+  return EXTRA_PREFIX + (max + 1);
+}
+/* texto curto do selo do treino (chip/etiqueta): a letra do ciclo ou "AV" para avulso */
+export function badgeText(key) {
+  return isExtraKey(key) ? EXTRA_PREFIX : key;
 }
 
 export function categoryForWorkout(w) {

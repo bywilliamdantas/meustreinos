@@ -45,6 +45,7 @@ export const store = {
         exercises: []
       }
     },
+    extras: [], // v10.9: treinos avulsos (fora do ciclo)
     sessions: {},
     body: [],
     schemaVersion: SCHEMA_VERSION,

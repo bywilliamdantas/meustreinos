@@ -7,7 +7,7 @@ import { escapeAttr, escapeHtml } from "../../utils/dom.js";
 import { todayKey } from "../../utils/format.js";
 import { isCardio } from "../../utils/numbers.js";
 import { sessionsFor } from "../../workouts/sessions.js";
-import { categoryForWorkout, estimateWorkoutMs, nextWorkoutLetter } from "../../workouts/workouts.js";
+import { badgeText, categoryForWorkout, estimateWorkoutMs, extraKeys, isExtraKey, nextWorkoutLetter } from "../../workouts/workouts.js";
 import { isLinkedNext } from "../overlays/day-overlay.js";
 import { workoutGroups } from "./workout-groups.js";
 
@@ -24,12 +24,13 @@ export function renderTreinosTab() {
     const color = colorFor(key, store.data.order);
     return `<div class="card workout-card" data-letter="${escapeAttr(key)}">
       <div class="workout-head">
-        <div class="workout-chip" style="${toneVars(color)}">${w.isRest ? ICONS.moonSmall : key}</div>
+        <div class="workout-chip" style="${toneVars(color)}">${w.isRest ? ICONS.moonSmall : escapeHtml(badgeText(key))}</div>
         <input class="workout-title-input" data-role="wname" data-letter="${escapeAttr(key)}" value="${escapeAttr(w.name)}" placeholder="${w.isRest ? "Nome do descanso" : "Nome do treino"}" aria-label="Nome de ${w.isRest ? "descanso" : "treino " + escapeAttr(key)}">
         <span class="edit-pencil">${ICONS.pencil}</span>
         ${w.isRest ? "" : `<button class="icon-btn" data-role="dupworkout" data-letter="${escapeAttr(key)}" aria-label="duplicar treino ${escapeAttr(key)}">${ICONS.copy}</button>`}
-        ${store.data.order.length > 1 ? `<button class="icon-btn" data-role="delworkout" data-letter="${escapeAttr(key)}" aria-label="remover ${w.isRest ? "descanso" : "treino " + escapeAttr(key)}">${ICONS.close}</button>` : ""}
+        ${store.data.order.length > 1 || isExtraKey(key) ? `<button class="icon-btn" data-role="delworkout" data-letter="${escapeAttr(key)}" aria-label="remover ${w.isRest ? "descanso" : "treino " + escapeAttr(key)}">${ICONS.close}</button>` : ""}
       </div>
+      ${isExtraKey(key) ? `<div class="extra-note">${ICONS.info}<span>Treino avulso: fica no histórico, mas não entra no ciclo nem muda o próximo treino.</span></div>` : ""}
       ${
         w.isRest
           ? `<div class="rest-note">Dia de descanso — sem exercícios para registrar.</div>`
@@ -109,7 +110,8 @@ export function renderTreinosTab() {
   } else {
     store.treinosView = "list";
     const cats = [];
-    store.data.order.forEach((k) => {
+    const extras = extraKeys();
+    store.data.order.concat(extras).forEach((k) => {
       const c = categoryForWorkout(store.data.workouts[k]);
       if (!cats.includes(c)) cats.push(c);
     });
@@ -126,22 +128,24 @@ export function renderTreinosTab() {
     const canStart = !hasActive;
     const canDelete = store.data.order.length > 1;
     workoutsHtml = filterChipsHtml;
-    store.data.order.forEach((key, idx) => {
+    const cardHtml = (key, idx, extra) => {
       const w = store.data.workouts[key];
       const cat = categoryForWorkout(w);
-      if (store.treinosFilter !== "all" && cat !== store.treinosFilter) return;
+      if (store.treinosFilter !== "all" && cat !== store.treinosFilter) return "";
       const color = colorFor(key, store.data.order);
       const estMs = estimateWorkoutMs(w);
       const nEx = w.exercises.length;
       const metaTxt = w.isRest
         ? "Dia de recuperação no ciclo"
+        : extra && !nEx
+          ? "Sem exercícios ainda · toque para montar"
         : `${nEx} exercício${nEx === 1 ? "" : "s"}${estMs ? ` · ~${Math.round(estMs / 60000)} min` : ""}`;
       const groups = workoutGroups(w);
       const tagsHtml = groups.length ? `<span class="wl-tags">${groups.map((g) => `<span class="wl-tag">${escapeHtml(g)}</span>`).join("")}</span>` : "";
       const doneToday = key === lastDoneLetter;
-      const isNext = !w.isRest && key === next && !doneToday;
+      const isNext = !extra && !w.isRest && key === next && !doneToday;
       let sideHtml = "";
-      if (reordering) {
+      if (reordering && !extra) {
         sideHtml = `<span class="wl-reorder">
           <button type="button" class="reorder-btn" data-role="moveup" data-letter="${escapeAttr(key)}" ${idx === 0 ? "disabled" : ""} aria-label="mover para cima">${ICONS.up}</button>
           <button type="button" class="reorder-btn" data-role="movedown" data-letter="${escapeAttr(key)}" ${idx === store.data.order.length - 1 ? "disabled" : ""} aria-label="mover para baixo">${ICONS.down}</button>
@@ -154,15 +158,15 @@ export function renderTreinosTab() {
         sideHtml = `<span class="wl-side"><span class="wl-next">Próximo</span></span>`;
       }
       const swipeable = !reordering;
-      workoutsHtml += `<div class="wl-swipe${w.isRest ? " rest" : ""}" data-letter="${escapeAttr(key)}"${swipeable ? ' data-swipe="1"' : ""}>
+      return `<div class="wl-swipe${w.isRest ? " rest" : ""}" data-letter="${escapeAttr(key)}"${swipeable ? ' data-swipe="1"' : ""}>
         ${
           swipeable
             ? `<button type="button" class="wl-swipe-action edit" data-role="swipeedit" data-letter="${escapeAttr(key)}" tabindex="-1" aria-label="Editar ${escapeAttr(w.name || key)}">${ICONS.pencil}<span>Editar</span></button>
-        <button type="button" class="wl-swipe-action delete" data-role="swipedelete" data-letter="${escapeAttr(key)}" tabindex="-1" aria-label="Excluir ${escapeAttr(w.name || key)}"${canDelete ? "" : " disabled"}>${ICONS.trash}<span>Delete</span></button>`
+        <button type="button" class="wl-swipe-action delete" data-role="swipedelete" data-letter="${escapeAttr(key)}" tabindex="-1" aria-label="Excluir ${escapeAttr(w.name || key)}"${canDelete || extra ? "" : " disabled"}>${ICONS.trash}<span>Delete</span></button>`
             : ""
         }
         <div class="workout-list-card${reordering ? " reordering" : ""}${w.isRest ? " rest" : ""}" data-role="openworkout" data-letter="${escapeAttr(key)}" role="button" tabindex="0">
-          <span class="wl-letter" style="${toneVars(color)}">${w.isRest ? ICONS.moon : escapeHtml(key)}</span>
+          <span class="wl-letter${extra ? " extra" : ""}" style="${toneVars(color)}">${w.isRest ? ICONS.moon : escapeHtml(badgeText(key))}</span>
           <span class="wl-info">
             <span class="wl-name">${escapeHtml(w.name)}</span>
             <span class="wl-meta">${metaTxt}</span>
@@ -171,6 +175,9 @@ export function renderTreinosTab() {
           ${sideHtml}
         </div>
       </div>`;
+    };
+    store.data.order.forEach((key, idx) => {
+      workoutsHtml += cardHtml(key, idx, false);
     });
     const cycleTxt = store.data.order.map((k) => (store.data.workouts[k]?.isRest ? "Descanso" : escapeHtml(k))).join(" → ");
     workoutsHtml += `<div class="wl-footer">
@@ -181,6 +188,18 @@ export function renderTreinosTab() {
     <div class="row-2">
       <button class="add-workout-btn" id="addRestBtn">${ICONS.moonSmall} Adicionar descanso</button>
     </div>`;
+    /* v10.9: treinos avulsos — fora do ciclo (um dia só de cardio, um treino específico...) */
+    const extrasShown = extras.filter((k) => store.treinosFilter === "all" || categoryForWorkout(store.data.workouts[k]) === store.treinosFilter);
+    workoutsHtml += `<section class="extras-section" aria-labelledby="extrasTitle">
+      <div class="extras-head">
+        <h2 class="section-title m-0" id="extrasTitle">Treinos avulsos</h2>
+        <span class="extras-tag">fora do ciclo</span>
+      </div>
+      <p class="extras-hint">Para um dia só de cardio ou um treino específico. Fica no histórico e conta na meta da semana, mas não entra no ciclo nem muda o próximo treino.</p>
+      ${extrasShown.map((k) => cardHtml(k, -1, true)).join("")}
+      ${extras.length && !extrasShown.length ? `<p class="extras-hint">Nenhum treino avulso neste filtro.</p>` : ""}
+      <button class="add-workout-btn extra" id="addExtraBtn">${ICONS.plus} Novo treino avulso</button>
+    </section>`;
   }
   return workoutsHtml;
 }

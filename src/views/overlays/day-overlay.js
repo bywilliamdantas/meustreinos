@@ -25,7 +25,7 @@ import {
   stampSnapshot
 } from "../../workouts/sessions.js";
 import { DEFAULT_SETS, previousSetValues, shouldStartRest } from "../../workouts/rest-rules.js";
-import { workoutLabel } from "../../workouts/workouts.js";
+import { badgeText, extraKeys, isExtraKey, workoutLabel } from "../../workouts/workouts.js";
 import { render } from "../render.js";
 import { closeOverlay, renderOverlay } from "./overlay-manager.js";
 import { startRestTimer } from "./rest-timer.js";
@@ -271,7 +271,7 @@ export function renderDayOverlay(root) {
   const focusHtml = hasActiveHere && hasExercises ? `<div class="focus-card" id="focusCard">${focusInnerHtml(dayEx, a.state === "paused")}</div>` : "";
   const sessionHeadHtml = `<div class="sheet-session-head">
     <div class="ssh-top">
-      <span class="ssh-badge" style="${toneVars(color)}">${w.isRest ? ICONS.moonSmall : letter}</span>
+      <span class="ssh-badge" style="${toneVars(color)}">${w.isRest ? ICONS.moonSmall : escapeHtml(badgeText(letter))}</span>
       <div class="ssh-titles">
         <div class="ssh-name" id="sheetTitle"><span class="sr-only">Registrar treino: </span>${escapeHtml(w.name || workoutLabel(letter))}</div>
         <div class="ssh-date" id="sheetSubtitle">${isToday ? "Hoje" : escapeHtml(dateLabel)}${hasActiveHere ? ` · <span class="ssh-live">em andamento</span>` : ""}</div>
@@ -295,9 +295,10 @@ export function renderDayOverlay(root) {
     ${focusHtml}
     <div class="sheet-chips">
       ${store.data.order
+        .concat(extraKeys())
         .map((k) => {
           const wk = store.data.workouts[k];
-          const label = wk?.isRest ? "Desc." : k;
+          const label = wk?.isRest ? "Desc." : isExtraKey(k) ? (wk?.name || "Avulso").slice(0, 14) : k;
           const active = k === letter;
           return `<button class="chip${active ? " on" : ""}" data-role="sheetletter" data-letter="${escapeAttr(k)}" aria-pressed="${active}"${active ? ` style="${toneVars(colorFor(k, store.data.order))}"` : ""}>${escapeHtml(label)}</button>`;
         })

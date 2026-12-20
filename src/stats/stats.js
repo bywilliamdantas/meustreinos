@@ -90,7 +90,7 @@ export function weeklyVolume(n) {
 
 export function collectRecords() {
   const out = [];
-  store.data.order.forEach((key) => {
+  store.data.order.concat(store.data.extras || []).forEach((key) => {
     const w = store.data.workouts[key];
     if (!w || w.isRest) return;
     let best = null;

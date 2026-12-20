@@ -4,6 +4,7 @@ import { store } from "../store.js";
 import { colorFor, isCollapsed, sectionHeader, toneVars } from "../ui/helpers.js";
 import { escapeAttr, escapeHtml } from "../utils/dom.js";
 import { fmtVolume, fmtW, pad, unit } from "../utils/format.js";
+import { badgeText } from "../workouts/workouts.js";
 
 export function renderStatsCard() {
   if (isCollapsed("stats")) return sectionHeader("stats", "Estatísticas");
@@ -74,7 +75,7 @@ export function renderRecordsCard() {
         return `<button type="button" class="record-row" data-role="openrecord" data-exid="${escapeAttr(ex.id)}" data-name="${escapeAttr(ex.name)}">
         <span class="record-ico">${ICONS.trophy}</span>
         <span class="record-name">${escapeHtml(ex.name)}</span>
-        <span class="record-w" style="${toneVars(colorFor(key, store.data.order))}">${escapeHtml(key)}</span>
+        <span class="record-w" style="${toneVars(colorFor(key, store.data.order))}">${escapeHtml(badgeText(key))}</span>
         <span class="record-val">${fmtW(pr.maxWeight)} ${unit()}${pr.maxWeightReps ? " × " + pr.maxWeightReps : ""}</span>
         <span class="record-date">${d}/${m}</span>
       </button>`;

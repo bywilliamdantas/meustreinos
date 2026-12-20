@@ -252,6 +252,43 @@ if (MODE === "login") {
   gsel2.dispatchEvent(new window.Event("change", { bubbles: true }));
   await wait(400);
   check("9. voltar para 'Outros' remove ex.group", stored().workouts.B.exercises.find((e) => e.name === "Exercício sem grupo").group === undefined);
+
+  // 10. treinos avulsos (v10.9): fora do ciclo, registrados no histórico
+  await tab("treinos");
+  if ($("#treinosBackBtn")) {
+    $("#treinosBackBtn").click();
+    await wait();
+  }
+  const nextBefore = $(".wl-next")?.closest(".wl-swipe")?.dataset.letter;
+  check("10. seção 'Treinos avulsos' com o botão de criar", !!$(".extras-section") && !!$("#addExtraBtn"));
+  $("#addExtraBtn").click();
+  await wait(400);
+  const st1 = stored();
+  check("10. novo avulso: chave em extras, fora da ordem do ciclo", Array.isArray(st1.extras) && st1.extras.length === 1 && !st1.order.includes(st1.extras[0]) && !!st1.workouts[st1.extras[0]], JSON.stringify({ extras: st1.extras, order: st1.order }));
+  const avKey = st1.extras[0];
+  check("10. abre o editor do avulso com o aviso de fora do ciclo", !!$(`[data-role="wname"][data-letter="${avKey}"]`) && !!$(".extra-note"));
+  $("#treinosBackBtn").click();
+  await wait();
+  check("10. avulso aparece na seção com o selo AV", $(`.extras-section .wl-swipe[data-letter="${avKey}"] .wl-letter`)?.textContent.trim() === "AV");
+  check("10. lista sem texto 'undefined'", !/undefined/.test($("#app").textContent));
+  check("10. o ciclo não mostra o avulso", !/AV/.test($(".wl-cycle")?.textContent || ""), $(".wl-cycle")?.textContent);
+  check("10. o próximo do ciclo não mudou", ($(".wl-next")?.closest(".wl-swipe")?.dataset.letter || null) === (nextBefore || null));
+  // o "Escolher treino" (Início → + Novo) lista os avulsos no fim
+  await tab("inicio");
+  const overlayMgr = $("#extraStartBtn") || $("#addSecondBtn");
+  if (overlayMgr) {
+    overlayMgr.click();
+    await wait();
+    check("10. 'Escolher treino' lista o avulso", !!$(`[data-role="pickletter"][data-letter="${avKey}"]`) && /Avulsos/.test($(".spi-group")?.textContent || ""));
+    $("#sheetClose")?.click();
+    await wait();
+  }
+  // excluir o avulso não mexe no ciclo
+  await tab("treinos");
+  const orderBefore = JSON.stringify(stored().order);
+  $(`.extras-section [data-role="swipedelete"][data-letter="${avKey}"]`).click();
+  await wait(400);
+  check("10. excluir o avulso tira de extras e de workouts, ciclo igual", !stored().extras.includes(avKey) && !stored().workouts[avKey] && JSON.stringify(stored().order) === orderBefore);
 }
 check("sem erros de JavaScript", errors.length === 0, errors.join("\n"));
 process.exit(fails ? 1 : 0);

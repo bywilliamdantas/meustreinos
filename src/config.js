@@ -50,3 +50,5 @@ export const SET_TYPE_NAME = {
 };
 
 export const REST_COLOR = "#8b8b94";
+/* v10.9: cor de dado dos treinos avulsos (fora do ciclo) */
+export const EXTRA_COLOR = "#fb923c";

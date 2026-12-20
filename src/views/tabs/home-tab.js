@@ -20,7 +20,7 @@ import {
   totalDays,
   totalDurationForDay
 } from "../../workouts/sessions.js";
-import { cycleProgress, estimateWorkoutMs, nextWorkoutLetter, workoutLabel } from "../../workouts/workouts.js";
+import { badgeText, cycleProgress, estimateWorkoutMs, extraKeys, nextWorkoutLetter, workoutLabel } from "../../workouts/workouts.js";
 import { workoutGroups } from "./workout-groups.js";
 
 /* Aba Início — separado de render.js na v10.4 (antes, render() montava TODAS as abas a cada toque). */
@@ -101,7 +101,9 @@ export function renderHomeTab() {
     heroActionsHtml = `<div class="hero-v2-actions">
       <button type="button" class="hero-v2-btn primary" id="startBtn">${ICONS.playSm} Iniciar</button>
       <button type="button" class="hero-v2-btn ghost" id="statusBtn">${ICONS.calendarSmall} Detalhes</button>
-    </div>${heroEmpty ? `<button type="button" class="hero-empty-cta" id="buildWorkoutBtn">${ICONS.plus} Montar este treino</button>` : ""}`;
+    </div>${heroEmpty ? `<button type="button" class="hero-empty-cta" id="buildWorkoutBtn">${ICONS.plus} Montar este treino</button>` : ""}${
+      extraKeys().length ? `<button type="button" class="hero-v2-link" id="extraStartBtn">Fazer um treino avulso (fora do ciclo)</button>` : ""
+    }`;
   } else if (isRunning) {
     heroActionsHtml = `<div class="hero-v2-actions">
       <button type="button" class="hero-v2-btn primary" id="stopBtn">${ICONS.pauseSm} Pausar</button>
@@ -242,7 +244,7 @@ export function renderHomeTab() {
       : restOnly
         ? `<span class="week-day-mark" aria-hidden="true">${ICONS.moonSmall}</span>`
         : "";
-    const main = `<span class="week-day-main">${done ? `<span class="week-day-letter">${escapeHtml(doneLetter || "✓")}</span>` : ""}<span class="week-day-num">${d.getDate()}</span></span>`;
+    const main = `<span class="week-day-main">${done ? `<span class="week-day-letter">${escapeHtml(badgeText(doneLetter) || "✓")}</span>` : ""}<span class="week-day-num">${d.getDate()}</span></span>`;
     const label = `${WEEKDAY_FULL[d.getDay()]}, ${d.getDate()}${done ? ` — ${store.data.workouts[doneLetter]?.name || workoutLabel(doneLetter)}, concluído` : restOnly ? " — descanso" : ""}`;
     const tile = done
       ? `<button type="button" class="${cls}"${dayStyle} data-role="weekdaydetail" data-datekey="${dk}" aria-label="${escapeAttr(label)}">${mark}${main}</button>`

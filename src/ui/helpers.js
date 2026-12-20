@@ -1,4 +1,4 @@
-import { REST_COLOR } from "../config.js";
+import { EXTRA_COLOR, REST_COLOR } from "../config.js";
 import { PALETTE } from "../data/constants.js";
 import { ICONS } from "../data/icons.js";
 import { store } from "../store.js";
@@ -16,6 +16,7 @@ export function toneVars(color, soft) {
 
 export function colorFor(key, order) {
   if (store.data.workouts[key]?.isRest) return REST_COLOR;
+  if ((store.data.extras || []).includes(key)) return EXTRA_COLOR; // v10.9: avulso
   const idx = order.indexOf(key);
   return PALETTE[idx >= 0 ? idx % PALETTE.length : 0];
 }

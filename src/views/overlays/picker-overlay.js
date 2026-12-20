@@ -17,7 +17,7 @@ import { colorFor, toneVars } from "../../ui/helpers.js";
 import { showToast } from "../../ui/toast.js";
 import { escapeAttr, escapeHtml, haptic } from "../../utils/dom.js";
 import { startActiveSession } from "../../workouts/active-session.js";
-import { nextWorkoutLetter, workoutLabel } from "../../workouts/workouts.js";
+import { badgeText, extraKeys, nextWorkoutLetter, workoutLabel } from "../../workouts/workouts.js";
 import { openDaySheet } from "../calendar.js";
 import { render } from "../render.js";
 import { closeOverlay } from "./overlay-manager.js";
@@ -44,6 +44,21 @@ export function renderPickerOverlay(root) {
         </button>`;
         })
         .join("")}
+      ${
+        extraKeys().length
+          ? `<div class="spi-group" role="presentation">Avulsos · fora do ciclo</div>` +
+            extraKeys()
+              .map((k) => {
+                const wk = store.data.workouts[k];
+                const n = (wk.exercises || []).length;
+                return `<button class="sheet-picker-item" data-role="pickletter" data-letter="${escapeAttr(k)}">
+          <div class="spi-chip" style="${toneVars(colorFor(k, store.data.order))}">${escapeHtml(badgeText(k))}</div>
+          <div class="spi-name">${escapeHtml(wk.name || workoutLabel(k))}<span class="spi-sub">${n} exercício${n === 1 ? "" : "s"}</span></div>
+        </button>`;
+              })
+              .join("")
+          : ""
+      }
     </div>
   </div>`;
   document.getElementById("sheetBackdrop").addEventListener("click", closeOverlay);

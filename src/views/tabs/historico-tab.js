@@ -1,5 +1,5 @@
 import { forEachLoggedSet } from "../../stats/stats.js";
-import { REST_COLOR } from "../../config.js";
+import { EXTRA_COLOR, REST_COLOR } from "../../config.js";
 import { ICONS } from "../../data/icons.js";
 import { store } from "../../store.js";
 import { colorFor, toneVars } from "../../ui/helpers.js";
@@ -7,7 +7,7 @@ import { escapeAttr, escapeHtml } from "../../utils/dom.js";
 import { fmtDurationShort } from "../../utils/format.js";
 import { isRestLetter, sessionDurationMs, sessionsFor, totalDurationForDay } from "../../workouts/sessions.js";
 import { WEEKDAY_FULL } from "../../data/constants.js";
-import { workoutLabel } from "../../workouts/workouts.js";
+import { badgeText, extraKeys, workoutLabel } from "../../workouts/workouts.js";
 import { buildMonthCalendar } from "../calendar.js";
 
 function sameMonthKey(dk, y, m) {
@@ -55,6 +55,7 @@ export function renderHistoricoTab() {
     <div class="legend">
       ${legendWorkouts.map((l) => `<div class="legend-item"><span class="legend-dot" style="${toneVars(colorFor(l, store.data.order))}"></span>${l}</div>`).join("")}
       ${hasRest ? `<div class="legend-item"><span class="legend-dot" style="${toneVars(REST_COLOR)}"></span>descanso</div>` : ""}
+      ${extraKeys().length ? `<div class="legend-item"><span class="legend-dot" style="${toneVars(EXTRA_COLOR)}"></span>avulso</div>` : ""}
 
     </div>
     ${buildMonthCalendar(store.historyMonth)}
@@ -100,7 +101,7 @@ export function renderHistoricoTab() {
             const bg = s.letter && store.data.workouts[s.letter] && !isRest ? colorFor(s.letter, store.data.order) : REST_COLOR;
             const wk = s.letter && store.data.workouts[s.letter];
             const title = (wk && wk.name) || (s.letter ? workoutLabel(s.letter) : "");
-            return `<span class="ms-item"><span class="ms-chip" style="${toneVars(bg)}">${isRest ? ICONS.moonSmall : s.letter || "?"}</span>${title ? `<span class="ms-title">${escapeHtml(title)}</span>` : ""}</span>`;
+            return `<span class="ms-item"><span class="ms-chip" style="${toneVars(bg)}">${isRest ? ICONS.moonSmall : escapeHtml(badgeText(s.letter) || "?")}</span>${title ? `<span class="ms-title">${escapeHtml(title)}</span>` : ""}</span>`;
           })
           .join("")}</span>
         ${dur ? `<span class="ms-duration">${fmtDurationShort(dur)}</span>` : ""}
@@ -142,7 +143,7 @@ function allSessionsHtml() {
       const bg = !rest && wk ? colorFor(sess.letter, store.data.order) : REST_COLOR;
       return `<button type="button" class="tl-row" data-role="openhistoryday" data-datekey="${escapeAttr(dk)}">
         <span class="tl-check${done ? " done" : ""}" aria-hidden="true">${done ? ICONS.check : ICONS.timer}</span>
-        <span class="tl-info"><span class="tl-title"><span class="ms-chip" style="${toneVars(bg)}">${rest ? ICONS.moonSmall : escapeHtml(sess.letter || "?")}</span>${escapeHtml(title)}</span>
+        <span class="tl-info"><span class="tl-title"><span class="ms-chip" style="${toneVars(bg)}">${rest ? ICONS.moonSmall : escapeHtml(badgeText(sess.letter) || "?")}</span>${escapeHtml(title)}</span>
         <span class="tl-sub">${wd}, ${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}/${y}${ms ? ` · ${fmtDurationShort(ms)}` : ""}</span></span>
         <span class="tl-status${done ? "" : " open"}">${done ? "Concluído" : "Em aberto"}</span>
       </button>`;

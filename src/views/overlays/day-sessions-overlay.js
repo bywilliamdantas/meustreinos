@@ -8,7 +8,7 @@ import { showToast } from "../../ui/toast.js";
 import { escapeAttr, escapeHtml } from "../../utils/dom.js";
 import { fmtDuration } from "../../utils/format.js";
 import { sessionDurationMs, sessionsFor } from "../../workouts/sessions.js";
-import { workoutLabel } from "../../workouts/workouts.js";
+import { badgeText, workoutLabel } from "../../workouts/workouts.js";
 import { openDaySheet } from "../calendar.js";
 import { render } from "../render.js";
 import { closeOverlay } from "./overlay-manager.js";
@@ -41,7 +41,7 @@ export function renderDaySessionsOverlay(root) {
           if (dur) metaBits.push(fmtDuration(dur));
           if (setsCount) metaBits.push(setsCount + " série(s)");
           return `<div class="sheet-day-session" role="button" data-role="opensession" data-sessionid="${escapeAttr(sess.id)}">
-          <div class="sds-chip" style="${toneVars(colorFor(sess.letter, store.data.order))}">${isRest ? ICONS.moonSmall : sess.letter}</div>
+          <div class="sds-chip" style="${toneVars(colorFor(sess.letter, store.data.order))}">${isRest ? ICONS.moonSmall : escapeHtml(badgeText(sess.letter))}</div>
           <div class="sds-info">
             <div class="sds-name">${escapeHtml(wk?.name || workoutLabel(sess.letter))}</div>
             <div class="sds-meta">${metaBits.join(" · ")}</div>

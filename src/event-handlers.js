@@ -37,7 +37,7 @@ import { authErrorMessage, loadProvider, MIN_PASSWORD } from "./auth/provider.js
 import { cancelActiveSession, endActiveSession, pauseActiveSession, startActiveSession, syncWakeLock } from "./workouts/active-session.js";
 import { currentWeeklyGoal, isRestLetter, sessionsFor } from "./workouts/sessions.js";
 import { MAX_WEEKLY_GOAL, MIN_WEEKLY_GOAL } from "./workouts/weekly-goal.js";
-import { nextAvailableLetter, nextWorkoutLetter, workoutLabel } from "./workouts/workouts.js";
+import { isExtraKey, newExtraKey, nextAvailableLetter, nextWorkoutLetter, workoutLabel } from "./workouts/workouts.js";
 
 /* ============================================================
    HANDLERS
@@ -118,6 +118,13 @@ export function attachHandlers() {
     });
   const undoBtn = $("undoTodayBtn");
   if (undoBtn) undoBtn.addEventListener("click", undoToday);
+  /* v10.9: atalho da Início para os treinos avulsos (abre o "Escolher treino", que lista os avulsos no fim) */
+  const extraStartBtn = $("extraStartBtn");
+  if (extraStartBtn)
+    extraStartBtn.addEventListener("click", () => {
+      haptic(6);
+      openWorkoutPicker(todayKey());
+    });
   const addSecondBtn = $("addSecondBtn");
   if (addSecondBtn)
     addSecondBtn.addEventListener("click", () => {
@@ -440,7 +447,8 @@ export function attachHandlers() {
   const deleteWorkout = async (key) => {
     const wk = store.data.workouts[key];
     if (!wk) return;
-    if (store.data.order.length <= 1) {
+    const extra = isExtraKey(key);
+    if (!extra && store.data.order.length <= 1) {
       showToast("Mantenha pelo menos um treino");
       return;
     }
@@ -449,9 +457,10 @@ export function attachHandlers() {
       showToast("Finalize o treino em andamento antes de excluir");
       return;
     }
-    const idx = store.data.order.indexOf(key);
-    const label = wk.isRest ? "Descanso" : `Treino ${key}`;
-    store.data.order = store.data.order.filter((l) => l !== key);
+    const list = extra ? "extras" : "order";
+    const idx = store.data[list].indexOf(key);
+    const label = extra ? wk.name || "Treino avulso" : wk.isRest ? "Descanso" : `Treino ${key}`;
+    store.data[list] = store.data[list].filter((l) => l !== key);
     delete store.data.workouts[key];
     if (store.treinosEditKey === key) {
       store.treinosEditKey = null;
@@ -464,7 +473,7 @@ export function attachHandlers() {
       fn: async () => {
         if (store.data.workouts[key]) return;
         store.data.workouts[key] = wk;
-        store.data.order.splice(Math.min(idx, store.data.order.length), 0, key);
+        store.data[list].splice(Math.min(idx, store.data[list].length), 0, key);
         render();
         await persist();
         showToast("Restaurado");
@@ -539,7 +548,8 @@ export function attachHandlers() {
     el.addEventListener("click", async () => {
       haptic(6);
       const src = store.data.workouts[el.dataset.letter];
-      const nl = nextAvailableLetter();
+      const extra = isExtraKey(el.dataset.letter);
+      const nl = extra ? newExtraKey() : nextAvailableLetter();
       if (!src || !nl) {
         showToast("Limite atingido");
         return;
@@ -551,10 +561,11 @@ export function attachHandlers() {
           id: newExId()
         }))
       };
-      store.data.order.push(nl);
+      if (extra) store.data.extras.push(nl);
+      else store.data.order.push(nl);
       render();
       await persist();
-      showToast(`Duplicado como Treino ${nl}`);
+      showToast(extra ? "Treino avulso duplicado" : `Duplicado como Treino ${nl}`);
     });
   });
   document.querySelectorAll('[data-role="extype"]').forEach((el) => {
@@ -698,6 +709,27 @@ export function attachHandlers() {
       };
       render();
       await persist();
+    });
+  /* v10.9: novo treino avulso (fora do ciclo) — já abre o editor para montar */
+  const addExtraBtn = $("addExtraBtn");
+  if (addExtraBtn)
+    addExtraBtn.addEventListener("click", async () => {
+      haptic(6);
+      const key = newExtraKey();
+      if (!Array.isArray(store.data.extras)) store.data.extras = [];
+      store.data.workouts[key] = { name: "Treino avulso", exercises: [] };
+      store.data.extras.push(key);
+      store.treinosEditKey = key;
+      store.treinosView = "edit";
+      render();
+      await persist();
+      const scroller = document.getElementById("app");
+      if (scroller) scroller.scrollTop = 0;
+      const nm = document.querySelector(`[data-role="wname"][data-letter="${key}"]`);
+      if (nm) {
+        nm.focus();
+        nm.select();
+      }
     });
   const addRestBtn = $("addRestBtn");
   if (addRestBtn)

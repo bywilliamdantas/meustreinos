@@ -10,7 +10,7 @@ import { escapeHtml } from "../../utils/dom.js";
 import { fmtDuration, fmtW, unit } from "../../utils/format.js";
 import { isCardio } from "../../utils/numbers.js";
 import { isRestLetter, sessionDurationMs, sessionsFor } from "../../workouts/sessions.js";
-import { workoutLabel } from "../../workouts/workouts.js";
+import { badgeText, workoutLabel } from "../../workouts/workouts.js";
 import { sessionExerciseList } from "./day-overlay.js";
 import { closeOverlay } from "./overlay-manager.js";
 
@@ -51,7 +51,7 @@ function sessionHtml(sess, dateKey) {
   const bits = [exCount ? `${exCount} exercício${exCount === 1 ? "" : "s"}` : "", dur ? fmtDuration(dur) : ""].filter(Boolean).join(" · ");
   return `<section class="wd-session">
     <div class="wd-head">
-      <span class="ssh-badge" style="${toneVars(colorFor(sess.letter, store.data.order))}">${escapeHtml(sess.letter)}</span>
+      <span class="ssh-badge" style="${toneVars(colorFor(sess.letter, store.data.order))}">${escapeHtml(badgeText(sess.letter))}</span>
       <div class="ssh-titles">
         <div class="wd-name">${escapeHtml(wk?.name || workoutLabel(sess.letter))}</div>
         ${bits ? `<div class="ssh-date">${bits}</div>` : ""}

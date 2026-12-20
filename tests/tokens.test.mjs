@@ -109,7 +109,7 @@ const HEX_ALLOW = {
   "src/theme.js": ["#f2f3f5", "#090b0a"], // theme-color da barra do navegador: literal por exigência do <meta>; igualdade com --bg conferida acima
   "index.html": ["#090b0a"], // idem (valor estático do <meta name=\"theme-color\">)
   "src/data/constants.js": ["#c5ff00", "#38bdf8", "#a78bfa", "#fbbf24", "#f472b6", "#2dd4bf"], // PALETTE: cor de dado do treino (vira --tone inline, com alfa hex anexado)
-  "src/config.js": ["#8b8b94"], // REST_COLOR: cor de dado do descanso (idem)
+  "src/config.js": ["#8b8b94", "#fb923c"], // REST_COLOR e EXTRA_COLOR: cor de dado do descanso e do treino avulso (idem)
   "src/icons-svg.js": "*" // ilustração do logo (gradientes do desenho, não UI)
 };
 const blank = (m) => m.replace(/[^\n]/g, ""); // some o comentário mas mantém as quebras de linha (o número da linha do relatório continua certo)

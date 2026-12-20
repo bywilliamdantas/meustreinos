@@ -256,6 +256,13 @@ Os arquivos ficam na pasta "Meus Treinos - backups" do seu Drive: um atual por u
 
 ## Novidades desta versão
 
+### v10.9 — Treinos avulsos (fora do ciclo)
+- **Treinos → Treinos avulsos → "Novo treino avulso":** para um dia só de cardio ou um treino específico que não está na rotina. Monta como qualquer treino (exercícios, cardio, séries).
+- **Fora do ciclo:** fazer um avulso **não** conta como treino do ciclo nem muda o "Próximo treino" (o ciclo só considera os treinos da ordem). No histórico, na semana e nos recordes ele aparece com o selo **AV** e cor própria (laranja), e conta na meta da semana como qualquer treino.
+- **Como fazer:** botão ▶ do avulso na aba Treinos, "Fazer um treino avulso" na Início (aparece quando existe algum) ou "Escolher treino" (+ Novo), que lista os avulsos no fim. Na folha do dia, os avulsos aparecem depois das letras do ciclo.
+- Editar, duplicar e excluir (com desfazer) como os outros. Os avulsos vão junto nos backups (campo `extras`); ao mesclar um backup, avulsos que não existem aqui entram como avulsos.
+- Testes novos em `tests/extras.test.mjs` e no `behavior.test.mjs`.
+
 ### v10.8.1 — Tela de login
 - Saiu o rodapé "Ainda não tem uma conta? Fale com o seu treinador". O "Esqueci minha senha" continua, e o copyright fica no fim da tela.
 

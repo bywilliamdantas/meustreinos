@@ -1,0 +1,76 @@
+/* ============================================================
+   TREINOS AVULSOS (v10.9): fora do ciclo
+   ============================================================ */
+.extras-section {
+  margin-top: var(--s5);
+  padding-top: var(--s4);
+  border-top: 1px solid var(--divider);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.extras-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.extras-tag {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--card-border);
+  background: var(--surface-3);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+}
+.extras-hint {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+.wl-letter.extra {
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+.add-workout-btn.extra {
+  gap: 6px;
+}
+.add-workout-btn.extra svg {
+  width: 16px;
+  height: 16px;
+}
+.extra-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 4px 0 10px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: var(--surface-3);
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.extra-note svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+}
+/* "Escolher treino": avulsos agrupados no fim da lista */
+.spi-group {
+  margin: 8px 2px 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.sheet-picker-item .spi-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+}

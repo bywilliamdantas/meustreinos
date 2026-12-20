@@ -19,6 +19,13 @@ export async function mergeImportData(parsed) {
   migrateActiveSession(parsed);
   migrateWorkouts(parsed);
   migrateSessionSnapshots(parsed);
+  /* v10.9: treinos avulsos do backup que não existem aqui entram como avulsos (o ciclo não muda) */
+  if (!Array.isArray(store.data.extras)) store.data.extras = [];
+  (parsed.extras || []).forEach((k) => {
+    if (store.data.workouts[k] || !parsed.workouts[k]) return;
+    store.data.workouts[k] = parsed.workouts[k];
+    store.data.extras.push(k);
+  });
   Object.keys(parsed.sessions || {}).forEach((k) => {
     const incoming = parsed.sessions[k] || [];
     const existing = sessionsFor(k);

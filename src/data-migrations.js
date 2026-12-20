@@ -202,6 +202,18 @@ export function migrateActiveSession(s) {
 
 export function migrateWorkouts(w) {
   if (!w) return;
+  /* v10.9: treinos avulsos — chaves de w.workouts fora do ciclo (w.order); nunca descanso, sem repetição.
+     Campo opcional: arquivos antigos só ganham a lista vazia, sem subir SCHEMA_VERSION. */
+  {
+    const order = Array.isArray(w.order) ? w.order : [];
+    const wk = w.workouts && typeof w.workouts === "object" ? w.workouts : {};
+    const seen = new Set();
+    w.extras = (Array.isArray(w.extras) ? w.extras : []).filter((k) => {
+      const ok = typeof k === "string" && wk[k] && typeof wk[k] === "object" && !wk[k].isRest && !order.includes(k) && !seen.has(k);
+      if (ok) seen.add(k);
+      return ok;
+    });
+  }
   Object.values(w.workouts || {}).forEach((wk) => {
     (wk.exercises || []).forEach((ex) => {
       if (!ex.type) ex.type = "strength";
